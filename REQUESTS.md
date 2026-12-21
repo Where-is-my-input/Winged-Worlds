@@ -9,5 +9,3 @@ its link in the roadmap item, and the file.
 Don't edit this file while it has changes not committed: the dashboard may be
 writing it.
 
-- **Sent 21 December 2026:** Make this game more visually appealing, generate assets if necessary
-- **Sent 21 December 2026:** Also add online multiplayer
