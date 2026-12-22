@@ -143,6 +143,7 @@ Bugs and gaps found while building something else, not fixed on the way.
 
 - `system/debug.tscn` and the `debug_*` scenes can't be reached from the game any more.
 - Files nothing uses: `WINGED_WORLDS.png`, `jump_07.wav` to `jump_11.wav`.
+- A tap on the grid shorter than one physics frame (1/60 s) is lost: `CharacterBody2D.gd` only reads what is held.
 - Most of the scripts in `world/` are untyped; type them as items touch them.
 
 ## Later
