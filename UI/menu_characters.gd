@@ -11,6 +11,7 @@ var swapped := false
 var _time := 0.0
 var _hop := 1.0
 var _figures: Array[Sprite2D] = []
+var _names: Array[Label] = []
 
 
 func _ready() -> void:
@@ -27,6 +28,20 @@ func _ready() -> void:
 		_figures.append(figure)
 
 
+## Who plays each character, over its head; [] for one player.
+func name_players(names: Array) -> void:
+	for label in _names:
+		label.queue_free()
+	_names.clear()
+	for text: String in names:
+		var label := WimiUiFactory.label(text, &"", false, HORIZONTAL_ALIGNMENT_CENTER)
+		label.add_theme_constant_override("outline_size", 8)
+		label.add_theme_color_override("font_outline_color", Color("0c0a14"))
+		label.size.x = 240.0
+		add_child(label)
+		_names.append(label)
+
+
 func swap() -> void:
 	swapped = not swapped
 	_hop = 0.0
@@ -41,6 +56,8 @@ func _process(delta: float) -> void:
 		var foot := _block(i).position + Vector2(_block(i).size.x / 2.0, 0)
 		figure.frame = CharacterLook.AIR if _hop < 1.0 else (CharacterLook.STAND if fmod(_time + i * 0.3, 1.1) < 0.55 else CharacterLook.BREATHE)
 		figure.position = foot - Vector2(0, figure.texture.get_height() * BIG / 2.0 - BIG + up)
+	for i in _names.size():
+		_names[i].position = Vector2(_block(i).get_center().x - 120.0, _block(i).position.y - 246.0)
 	queue_redraw()
 
 

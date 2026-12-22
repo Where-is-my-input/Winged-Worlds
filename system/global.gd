@@ -37,6 +37,9 @@ var progress := Progress.new("" if WimiSettings.is_script_run() else Progress.FI
 ## The run's clock. It runs on in the pause menu and stops while a stage loads.
 var timer := WimiGameTimer.new()
 
+## One player or two, and on what. Kept until the game closes.
+var players := Players.new()
+
 var _music: AudioStreamPlayer = null
 ## True from a run's start until it is left or ends.
 var _in_run := false
@@ -50,6 +53,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	timer.count_while_paused = true
 	add_child(timer)
+	add_child(players)
 	useColors()
 	setBGM(true)
 

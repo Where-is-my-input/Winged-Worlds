@@ -25,7 +25,7 @@ func _physics_process(delta):
 
 	# Handle jump.
 	
-	if Input.is_action_just_pressed("platformer_up"): tmr_jump_buffer.start(0.2)
+	if Input.is_action_just_pressed(Global.players.action(&"platformer_up")): tmr_jump_buffer.start(0.2)
 	
 	if !tmr_jump_buffer.is_stopped() and is_on_floor():
 		velocity.y = JUMP_VELOCITY
@@ -36,7 +36,7 @@ func _physics_process(delta):
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.
 	# A stick half pushed walks at full speed, like the keys.
-	var direction := signf(Input.get_axis("platformer_left", "platformer_right"))
+	var direction := signf(Input.get_axis(Global.players.action(&"platformer_left"), Global.players.action(&"platformer_right")))
 	if direction:
 		velocity.x = direction * SPEED
 		if facing != direction:

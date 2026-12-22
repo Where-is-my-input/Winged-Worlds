@@ -19,6 +19,7 @@ const MOVES: Array[StringName] = [
 var is_open := false
 
 var _panel: Control
+var _missing: Label
 var _resume: Button
 var _stage_select: Button
 var _settings_button: Button
@@ -38,15 +39,23 @@ func open() -> void:
 	is_open = true
 	get_tree().paused = true
 	_stage_select.visible = Global.progress.has_choice()
+	_show_missing()
 	visible = true
 	_resume.grab_focus()
+
+
+## Says which player's controller is unplugged.
+func _show_missing() -> void:
+	var who := Global.players.missing()
+	_missing.visible = not who.is_empty()
+	_missing.text = tr("%s is unplugged") % who
 
 
 func resume() -> void:
 	if not visible:
 		return
 	visible = false
-	while MOVES.any(func(action: StringName) -> bool: return Input.is_action_pressed(action)):
+	while MOVES.any(func(action: StringName) -> bool: return Input.is_action_pressed(Global.players.action(action))):
 		await get_tree().process_frame
 	is_open = false
 	get_tree().paused = false
@@ -99,6 +108,10 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 12)
 	card.add_child(column)
 	column.add_child(WimiUiFactory.label("Paused", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER))
+	_missing = WimiUiFactory.label("", &"", false, HORIZONTAL_ALIGNMENT_CENTER)
+	_missing.name = "Missing"
+	column.add_child(_missing)
+	Global.players.changed.connect(_show_missing)
 	_resume = _add(column, "Resume", resume)
 	_add(column, "Restart", _on_restart)
 	_stage_select = _add(column, "Stage select", _leave_to.bind(STAGE_SELECT))

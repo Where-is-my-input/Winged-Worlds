@@ -14,7 +14,7 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var pushed := Vector2(Input.get_axis("topdown_left", "topdown_right"), Input.get_axis("topdown_up", "topdown_down"))
+	var pushed := Vector2(_axis(&"topdown_left", &"topdown_right"), _axis(&"topdown_up", &"topdown_down"))
 	if pushed == Vector2.ZERO:
 		return
 	# On a stick the stronger axis wins; two keys together step sideways.
@@ -22,6 +22,10 @@ func _physics_process(_delta: float) -> void:
 	if absf(pushed.y) > absf(pushed.x):
 		step = Vector2i(0, int(signf(pushed.y)))
 	mover.try_move(step)
+
+
+func _axis(less: StringName, more: StringName) -> float:
+	return Input.get_axis(Global.players.action(less), Global.players.action(more))
 
 
 func _moved(from: Vector2, to: Vector2) -> void:

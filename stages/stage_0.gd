@@ -34,6 +34,7 @@ func _ready() -> void:
 	add_child(_over)
 	loading.add_child(WorldsBackdrop.new(platformer.resource_path.contains("/topdow/")))
 	pause_menu.restart_chosen.connect(restart)
+	Global.players.lost.connect(_pad_lost)
 	add_child(pause_menu)
 	if Global.currentStage == 0:
 		add_child(ControlsHint.new(platformer.resource_path.contains("/topdow/")))
@@ -54,6 +55,8 @@ func loadStage() -> void:
 	loading.visible = false
 	busy = false
 	Global.timer.start()
+	if not Global.players.missing().is_empty():
+		pause_menu.open()
 
 
 func finished(value: Global.WORLD) -> void:
@@ -95,6 +98,12 @@ func restart() -> void:
 	deloadStage()
 	await get_tree().create_timer(0.1).timeout
 	loadStage()
+
+
+## The game waits for a player whose controller was unplugged.
+func _pad_lost() -> void:
+	if not busy:
+		pause_menu.open()
 
 
 func deloadStage() -> void:

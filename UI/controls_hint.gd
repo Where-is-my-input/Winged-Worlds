@@ -27,16 +27,35 @@ func _ready() -> void:
 	halves.add_child(_backed(_side_view if _grid_left else _grid))
 	_settings.device.device_changed.connect(_write.unbind(1))
 	_settings.bindings_changed.connect(_write)
+	Global.players.changed.connect(_write)
 	_write()
 
 
 func _write() -> void:
+	if Global.players.are_two():
+		_write_two()
+		return
 	_side_view.text = "\n".join([
 		tr("Move: %s") % _settings.shown_input(["platformer_left", "platformer_right"]),
 		tr("Jump: %s") % _settings.shown_input(["platformer_up"]),
 	])
 	_grid.text = "\n".join([
 		tr("Step: %s") % _settings.shown_input(["topdown_up", "topdown_left", "topdown_down", "topdown_right"]),
+		tr("Restart: %s   Pause: %s") % [_settings.shown_input(["restart"]), _settings.shown_input(["pause"])],
+	])
+
+
+## Each half in the words of its own player's device.
+func _write_two() -> void:
+	var players := Global.players
+	var side := players.seat(Players.Seat.SIDE)
+	var grid := players.seat(Players.Seat.GRID)
+	_side_view.text = "\n".join([
+		tr("Move: %s") % players.shown(Players.Seat.SIDE, side, grid, [&"platformer_left", &"platformer_right"]),
+		tr("Jump: %s") % players.shown(Players.Seat.SIDE, side, grid, [&"platformer_up"]),
+	])
+	_grid.text = "\n".join([
+		tr("Step: %s") % players.shown(Players.Seat.GRID, grid, side, [&"topdown_up", &"topdown_left", &"topdown_down", &"topdown_right"]),
 		tr("Restart: %s   Pause: %s") % [_settings.shown_input(["restart"]), _settings.shown_input(["pause"])],
 	])
 
