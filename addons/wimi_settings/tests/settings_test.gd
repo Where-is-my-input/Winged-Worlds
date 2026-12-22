@@ -149,6 +149,15 @@ func test_moving_shows_both_the_stick_and_the_d_pad() -> void:
 	check_eq(settings.action_label("wt_jump"), "Wt Jump", "or by its name")
 
 
+func test_an_input_bound_for_two_pads_is_named_once() -> void:
+	var settings := _make()
+	var second := _pad(JOY_BUTTON_A)
+	second.device = 1
+	InputMap.action_add_event("wt_jump", second)
+	check_eq(settings.binding_label("wt_jump", PAD, WimiInputEvents.PadStyle.XBOX), "A", "one button")
+	check(not settings.is_rebound("wt_jump", PAD), "and nothing to save")
+
+
 func test_a_key_already_in_use_is_reported_as_a_clash() -> void:
 	var settings := _make()
 	check_eq(settings.conflicts_for("wt_jump", KB, WimiInputEvents.key(KEY_W)), PackedStringArray(["wt_move_forward", "wt_drive"]), "W walks and drives")
@@ -941,6 +950,33 @@ func test_a_reserved_input_cannot_be_bound() -> void:
 	check_eq(settings.binding_label("wt_jump", PAD), "Right stick down", "the stick's other way is free")
 
 
+func test_one_column_of_an_action_can_be_the_games_own() -> void:
+	var settings := _make(WimiSettings.ConflictPolicy.SWAP)
+	settings.reserved_slots = {"wt_look_left": PAD}
+	var stick := WimiInputEvents.pad_axis(JOY_AXIS_RIGHT_X, -1.0)
+	settings.set_binding("wt_look_left", PAD, WimiInputEvents.pad_button(JOY_BUTTON_B))
+	settings.clear_binding("wt_look_left", PAD)
+	settings.set_binding("wt_look_left", PAD, null)
+	check_eq(settings.binding_label("wt_look_left", PAD), "Right stick left", "neither changed nor cleared")
+	check_eq(settings.reserved_by(stick), "wt_look_left", "it says whose the stick is")
+	settings.set_binding("wt_jump", PAD, stick)
+	check(InputMap.event_is_action(_pad(JOY_BUTTON_A), "wt_jump"), "no other action takes it")
+	check_eq(settings.reserved_by(_pressed_key(KEY_LEFT)), "", "its key is free")
+	check_eq(settings.set_binding("wt_jump", KB, _pressed_key(KEY_LEFT)), PackedStringArray(["wt_look_left"]), "and clashes as any")
+	check_eq(settings.binding_label("wt_look_left", KB), "Space", "a swap")
+
+	var config := settings.to_config()
+	var bindings: Dictionary = config.get_value("input", "bindings")
+	check(not (bindings["wt_look_left"] as Dictionary).has("pad"), "the file has only the key")
+	(bindings["wt_look_left"] as Dictionary)["pad"] = [WimiInputEvents.to_dict(WimiInputEvents.pad_button(JOY_BUTTON_B))]
+	config.set_value("input", "bindings", bindings)
+	settings.from_config(config)
+	check_eq(settings.binding_label("wt_look_left", KB), "Space", "the key is read back")
+	check_eq(settings.binding_label("wt_look_left", PAD), "Right stick left", "a pad's button written in by hand isn't")
+	settings.reset_bindings()
+	check_eq(settings.binding_label("wt_look_left", KB), "Left", "the reset brings the key back")
+
+
 func test_a_file_that_cannot_be_read_is_kept_beside_the_new_one() -> void:
 	var broken := "[audio]\n\nMaster=0.4\n[input\nbindings={{{".to_utf8_buffer()
 	FileAccess.open(_path, FileAccess.WRITE).store_buffer(broken)
@@ -953,3 +989,131 @@ func test_a_file_that_cannot_be_read_is_kept_beside_the_new_one() -> void:
 	WimiStorage.delete(_path)
 	add_node(_old_layout())
 	check(not FileAccess.file_exists(_path + ".broken"), "no file, no copy")
+
+
+## A later build, started afresh, that ships interact on J, where the player has jump.
+func _ship_interact_on_j() -> void:
+	WimiInputActions.register(ACTIONS, true)
+	WimiInputActions.add(&"wt_interact", [KEY_J, {"type": "joy_button", "button": JOY_BUTTON_Y}], 0.2, true)
+
+
+func test_the_players_key_wins_over_a_default_of_a_later_build() -> void:
+	var settings := _make(WimiSettings.ConflictPolicy.SWAP)
+	settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_J))
+	settings.save()
+	for time: String in ["loaded", "saved and loaded again"]:
+		_ship_interact_on_j()
+		settings = _make(WimiSettings.ConflictPolicy.SWAP)
+		check_eq(settings.binding_label("wt_jump", KB), "J", "%s: the player's jump stays" % time)
+		check_eq(settings.binding_label("wt_interact", KB), "Space", "...interact takes the key jump left, as a swap would")
+		check_eq(settings.conflicts_for("wt_jump", KB, WimiInputEvents.key(KEY_J)), PackedStringArray(), "...one owner")
+		settings.save()
+
+
+func test_a_default_that_gives_way_follows_the_conflict_policy() -> void:
+	for policy: WimiSettings.ConflictPolicy in [WimiSettings.ConflictPolicy.UNBIND, WimiSettings.ConflictPolicy.SWAP_LAST,
+			WimiSettings.ConflictPolicy.ALLOW]:
+		WimiInputActions.register(ACTIONS, true)
+		WimiStorage.delete(_path)
+		var settings := _make(policy)
+		settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_J))
+		settings.save()
+		_ship_interact_on_j()
+		settings = _make(policy)
+		check_eq(settings.binding_label("wt_jump", KB), "J", "the player's own, always (%d)" % policy)
+		var expected := {WimiSettings.ConflictPolicy.UNBIND: WimiInputEvents.NONE_LABEL,
+			WimiSettings.ConflictPolicy.SWAP_LAST: "Space", WimiSettings.ConflictPolicy.ALLOW: "J"}
+		check_eq(settings.binding_label("wt_interact", KB), expected[policy], "the new default (%d)" % policy)
+	# With a key somebody else has now, there is nothing to hand over.
+	WimiInputActions.register(ACTIONS, true)
+	WimiStorage.delete(_path)
+	var taken := _make(WimiSettings.ConflictPolicy.SWAP)
+	taken.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_J))
+	taken.set_binding("wt_attack", KB, WimiInputEvents.key(KEY_SPACE))
+	taken.save()
+	_ship_interact_on_j()
+	taken = _make(WimiSettings.ConflictPolicy.SWAP)
+	check_eq(taken.binding_label("wt_attack", KB), "Space", "the player's attack stays")
+	check_eq(taken.binding_label("wt_interact", KB), WimiInputEvents.NONE_LABEL, "interact is left without a key, never a shared one")
+
+
+func test_actions_that_ship_or_were_left_on_one_key_still_share_it() -> void:
+	WimiInputActions.add(&"wt_look_left", [KEY_LEFT, KEY_W], 0.2, true)
+	var settings := _make(WimiSettings.ConflictPolicy.UNBIND)
+	settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_LEFT))
+	check_eq(settings.binding_label("wt_look_left", KB), "W", "look left keeps W, which moving and driving ship on too")
+	settings.save()
+	WimiInputActions.register(ACTIONS, true)
+	WimiInputActions.add(&"wt_look_left", [KEY_LEFT, KEY_W], 0.2, true)
+	settings = _make(WimiSettings.ConflictPolicy.UNBIND)
+	for action: String in ["wt_look_left", "wt_move_forward", "wt_drive"]:
+		check_eq(settings.binding_label(action, KB), "W", "%s: shipped so, loaded so" % action)
+	# The player puts one action back by itself, onto a key they gave away.
+	settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_E))
+	settings.reset_action("wt_interact")
+	settings.save()
+	WimiInputActions.register(ACTIONS, true)
+	settings = _make(WimiSettings.ConflictPolicy.UNBIND)
+	check_eq([settings.binding_label("wt_jump", KB), settings.binding_label("wt_interact", KB)], ["E", "E"], "both as they were left")
+
+
+func test_bindings_of_actions_this_build_lacks_are_kept() -> void:
+	var glide := {"keyboard": [{"type": "key", "physical": KEY_G}], "pad": []}
+	var config := ConfigFile.new()
+	var bindings := {"wt_glide": glide, "wt_jump": {"keyboard": [{"type": "key", "physical": KEY_J}]},
+		"wt_junk": "nonsense", "wt_half": {"keyboard": ["?", {"type": "key", "physical": KEY_H}], "wheel": [1]},
+		"x".repeat(200): glide}
+	config.set_value("meta", "version", 1)
+	config.set_value("input", "bindings", bindings)
+	WimiStorage.write_config(_path, config)
+	var settings := _make()
+	settings.set_binding("wt_interact", KB, WimiInputEvents.key(KEY_R))
+	settings.save()
+	var written: Dictionary = WimiStorage.read_config(_path).get_value("input", "bindings", {})
+	check_eq(written.get("wt_glide"), glide, "written back as it was")
+	check_eq(written.get("wt_half"), {"keyboard": [{"type": "key", "physical": KEY_H}]}, "...the well-formed part of one")
+	check_eq(written.size(), 4, "...and no junk: %s" % [written.keys()])
+	# The build that has it again.
+	var before := WimiInputActions.snapshot(["wt_glide"])
+	WimiInputActions.add(&"wt_glide", [KEY_T], 0.2, true)
+	var groups: Array[Dictionary] = GROUPS.duplicate()
+	groups.append({"title": "Air", "actions": ["wt_glide"]})
+	settings = WimiSettings.new()
+	settings.file_path = _path
+	settings.use_profile_arg = false
+	settings.save_on_quit = false
+	settings.manage_window = false
+	settings.bindable_groups = groups
+	add_node(settings)
+	check_eq(settings.binding_label("wt_glide", KB), "G", "the player's key is there")
+	settings.set_binding("wt_glide", KB, WimiInputEvents.key(KEY_B))
+	settings.save()
+	written = WimiStorage.read_config(_path).get_value("input", "bindings", {})
+	check_eq((written.get("wt_glide") as Dictionary).get("keyboard"), [{"type": "key", "physical": KEY_B}], "and changes as any other")
+	WimiInputActions.restore(before)
+	# A file with far too many, and a reset.
+	var many := {}
+	for i in 500:
+		many["wt_gone_%d" % i] = glide
+	config.set_value("input", "bindings", many)
+	WimiStorage.write_config(_path, config)
+	settings = _make()
+	settings.save()
+	check_eq((WimiStorage.read_config(_path).get_value("input", "bindings", {}) as Dictionary).size(), WimiSettings.MAX_UNKNOWN_ACTIONS, "a limit")
+	settings.reset_bindings()
+	settings.save()
+	check_eq(WimiStorage.read_config(_path).get_value("input", "bindings", {}), {}, "a reset forgets them")
+
+
+func test_an_update_never_takes_an_input_the_game_keeps() -> void:
+	var settings := _make(WimiSettings.ConflictPolicy.SWAP)
+	settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_J))
+	var saved := settings.to_config()
+	_ship_interact_on_j()
+	settings = _make(WimiSettings.ConflictPolicy.SWAP)
+	settings.reserved_slots = {"wt_interact": KB}
+	settings.from_config(saved)
+	check_eq(settings.binding_label("wt_interact", KB), "J", "the game's own column stays as it ships")
+	check_eq(settings.binding_label("wt_jump", KB), "J", "...and the player's key too: both have it")
+	var written: Dictionary = settings.to_config().get_value("input", "bindings", {})
+	check(not written.has("wt_interact"), "nothing of the game's own is written")

@@ -158,8 +158,11 @@ func _exit_tree() -> void:
 
 ## Starts looking, with this player's `my_tags` (key -> text). False, and
 ## nothing done, without a session, without Steam, or while the session is in
-## (or on its way into) a session: leave it first.
-func start(my_tags: Dictionary) -> bool:
+## (or on its way into) a session: leave it first. The first search goes out
+## after `wait` seconds: a game that starts again by itself when a partner leaves
+## gives a longer one each time, so two who keep meeting and losing each other
+## don't go round and round.
+func start(my_tags: Dictionary, wait: float = 0.0) -> bool:
 	if session == null or session.steam == null or not session.steam.available():
 		return false
 	if session.in_session() or session.is_connecting():
@@ -172,6 +175,7 @@ func start(my_tags: Dictionary) -> bool:
 	joining_id = 0
 	_set_state(State.SEARCHING)
 	_restart()
+	_next_round_at += int(maxf(wait, 0.0) * 1000.0)
 	_tag_session(false)
 	return true
 

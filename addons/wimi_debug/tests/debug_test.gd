@@ -210,3 +210,38 @@ func test_debug_overlay_in_a_release_build() -> void:
 	kept.release_too = true
 	add_node(kept)
 	check(kept.visible and kept.text().contains("FPS"), "release_too keeps it")
+
+
+## Counts the times its text is written.
+class WrittenOverlay extends WimiDebugOverlay:
+	var written: int = 0
+
+	func _refresh() -> void:
+		written += 1
+		super()
+
+
+func test_debug_overlay_hidden_does_no_work() -> void:
+	var overlay := WrittenOverlay.new()
+	overlay.start_visible = false
+	overlay.refresh_seconds = 0.0
+	add_node(overlay)
+	await frames(3)
+	check(not overlay.visible, "starts hidden")
+	check(not overlay.is_processing(), "with no _process")
+	check_eq(overlay.written, 0, "and nothing written")
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_F3
+	press.pressed = true
+	overlay._unhandled_input(press)
+	check(overlay.visible and overlay.is_processing(), "its key shows it, and it processes")
+	check_has(overlay.text(), "FPS", "written at once, not a refresh later")
+	await frames(3)
+	check(overlay.written > 1, "and kept up to date")
+	overlay._unhandled_input(press)
+	var before := overlay.written
+	await frames(3)
+	check(not overlay.visible and not overlay.is_processing(), "its key hides it, and it stops")
+	check_eq(overlay.written, before, "nothing written while hidden")
+	overlay.visible = true
+	check(overlay.is_processing(), "shown from code it processes too")

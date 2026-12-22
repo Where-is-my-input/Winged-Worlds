@@ -44,6 +44,9 @@ signal opened
 ## capitals of what it can. Replace them for another alphabet.
 const LETTERS: Array[String] = ["1234567890", "qwertyuiop", "asdfghjklç", "zxcvbnm,.?"]
 const ACCENTS: Array[String] = ["áàâãäéèêëí", "ìîïóòôõöúù", "ûüñßæœøåý¿", "¡ºª«»“”‘’…"]
+## Russian, laid out as its keyboard is (not among the default pages: a game whose
+## players write it adds it to `pages`, with a name such as "абв").
+const CYRILLIC: Array[String] = ["йцукенгшщз", "фывапролдх", "ячсмитьбюж", "ёъэ.,?!-«»"]
 const SYMBOLS: Array[String] = ["1234567890", "!?.,:;'\"()", "-_+=*/@#%&", "[]{}<>$€£~"]
 ## A held delete button waits this long (s), then deletes this often.
 const DELETE_BEFORE := 0.4

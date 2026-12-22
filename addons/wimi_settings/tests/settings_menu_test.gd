@@ -204,6 +204,67 @@ func test_finds_the_settings_by_path() -> void:
 	lonely.close()
 
 
+func test_values_on_the_controls_tab_and_a_column_the_game_keeps() -> void:
+	var settings := _settings(WimiSettings.ConflictPolicy.SWAP)
+	settings.reserved_slots = {"wm_interact": PAD}
+	var speed := {"default": 1.0, "min": 0.25, "max": 3.0, "step": 0.05, "percent": true, "tab": "Controls"}
+	settings.define("turn_speed", 1.0, speed.merged({"label": "Turn speed", "group": "Hands"}))
+	settings.define("invert", false, {"label": "Invert", "tab": "Controls", "group": "Hands"})
+	settings.define("hold_time", 1.0, speed.merged({"label": "Hold time", "group": "No such group"}))
+	var menu := _menu(settings)
+	var page := menu.binding_button("wm_jump", KB).get_parent().get_parent()
+	var order: Array[int] = []
+	for node: Control in [menu.binding_button("wm_jump", KB), menu.find_child("Value_turn_speed", true, false), menu.binding_button("wm_interact", KB), menu.binding_button("wm_drop", KB), menu.find_child("Value_hold_time", true, false), menu.find_child("Deadzone_move", true, false)]:
+		check_eq(node.get_parent().get_parent(), page, "%s is on the Controls tab" % node.name)
+		order.append(node.get_parent().get_index())
+	var sorted := order.duplicate()
+	sorted.sort()
+	check_eq(order, sorted, "a group's values over its bindings, the others after them all")
+
+	var slider := menu.find_child("Value_turn_speed", true, false) as HSlider
+	var shown := slider.get_parent().get_child(slider.get_index() + 1) as Label
+	check_eq(shown.text, "100%", "a percentage")
+	(menu.find_child("Tabs", true, false) as TabContainer).current_tab = 3
+	var scroll := page.get_parent() as ScrollContainer
+	await frames(2)
+	for row: String in ["Value_turn_speed", "Value_hold_time", "Deadzone_move"]:
+		var control := menu.find_child(row, true, false) as Control
+		var label := control.get_parent().get_child(control.get_index() - 1) as Label
+		scroll.scroll_vertical = 0
+		await frames(1)
+		scroll.scroll_vertical = int(label.global_position.y - scroll.global_position.y - scroll.size.y + label.size.y / 2.0)
+		await frames(1)
+		control.grab_focus()
+		await frames(2)
+		check(scroll.get_global_rect().grow(1.0).encloses(label.get_global_rect()), "%s has its whole row in sight" % row)
+	slider.value = 1.35
+	check_near(settings.get_float("turn_speed"), 1.35, 0.0001, "the slider sets it")
+	check_eq(shown.text, "135%", "and says so")
+	(menu.find_child("Value_invert", true, false) as CheckButton).button_pressed = true
+	check(settings.get_bool("invert"), "so does a switch")
+
+	var kept := menu.binding_button("wm_interact", PAD)
+	check(kept.disabled and kept.focus_mode == Control.FOCUS_NONE, "the kept column can't be picked")
+	check_eq(kept.text, settings.binding_label("wm_interact", PAD), "but it shows what it is")
+	kept.gui_input.emit(_pad(JOY_BUTTON_X))
+	check(InputMap.event_is_action(_pad(JOY_BUTTON_Y), "wm_interact"), "nor cleared")
+	menu.binding_button("wm_jump", PAD).pressed.emit()
+	menu._input(_pad(JOY_BUTTON_Y))
+	check(menu.is_capturing(), "another action can't have its button")
+	menu._input(_pad(JOY_BUTTON_B))
+	check(not menu.is_capturing(), "and waits for one that is free")
+
+	(menu.find_child("ResetControls", true, false) as Button).pressed.emit()
+	check_eq(settings.get_float("turn_speed"), 1.0, "the tab's reset takes its values back")
+	check_eq(settings.get_bool("invert"), false, "all of them")
+	check_eq(slider.value, 1.0, "and shows it")
+	settings.bindable_groups = [{"title": "", "actions": []}]
+	var bare: WimiSettingsMenu = MenuScene.instantiate()
+	bare.settings = settings
+	add_node(bare)
+	check(bare.find_child("Value_turn_speed", true, false) != null, "with nothing to rebind the tab is there for its values")
+
+
 # --- rebinding ---------------------------------------------------------------
 
 func test_pressing_a_binding_then_a_key_rebinds_it() -> void:

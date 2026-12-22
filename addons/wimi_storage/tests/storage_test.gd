@@ -623,3 +623,199 @@ func test_an_append_that_does_not_fit_is_taken_back() -> void:
 	WimiStorage.simulated_free_bytes = -1
 	check_eq(_text(path), "a,b\n1,2\n", "the row is in")
 	check(WimiStorage.append_line(path.path_join("under_a_file.csv"), "1") != OK, "a folder that can't be made is an error")
+
+
+func test_a_save_can_be_read_at_every_moment_of_a_write() -> void:
+	# What is there before the write (the file, its backup), whether a backup is asked for, what the write leaves.
+	var cases: Array[Dictionary] = [
+		{"file": "two", "backup": "one", "keep": true, "limit": 1000, "gap": "two", "after": "two"},
+		{"file": "two", "backup": "", "keep": true, "limit": 1000, "gap": "two", "after": "two"},
+		{"file": "two", "backup": "", "keep": false, "limit": 1000, "gap": "two", "after": ""},
+		{"file": "two", "backup": "one", "keep": false, "limit": 1000, "gap": "two", "after": "one"},
+		{"file": "past the limit", "backup": "", "keep": true, "limit": 5, "gap": "past the limit", "after": ""},
+		{"file": "past the limit", "backup": "one", "keep": true, "limit": 5, "gap": "past the limit", "after": "one"},
+		{"file": "", "backup": "one", "keep": true, "limit": 1000, "gap": "one", "after": "one"},
+	]
+	var path := temp_dir().path_join("moments.txt")
+	for case in cases:
+		var seen: Dictionary = {}
+		var before := func() -> void:
+			WimiStorage.delete(path)
+			for part: Array in [[path, case["file"]], [path + ".bak", case["backup"]]]:
+				if part[0] == path or not String(part[1]).is_empty():
+					FileAccess.open(String(part[0]), FileAccess.WRITE).store_string(String(part[1]))
+		before.call()
+		WimiStorage.replace_step = func(step: String) -> bool:
+			seen[step] = [WimiStorage.read_text(path), WimiStorage.read_text(path, Callable(), 1000, false)]
+			# What stands in while the new one goes over the file (Windows takes that away first).
+			if step == "moved":
+				seen["stand_in"] = FileAccess.get_file_as_string(path + ".bak") if FileAccess.file_exists(path + ".bak") else ""
+			return false
+		var label := "%s" % [case]
+		check_eq(WimiStorage.write_text(path, "three", case["keep"], case["limit"]), OK, "written: " + label)
+		check_eq(seen.get("moved"), [case["gap"], case["gap"]], "before the new one is in, the old one reads: " + label)
+		check_eq(seen.get("stand_in"), "one" if case["file"] == "" or case["backup"] == "one" and case["after"] == "one" else case["file"],
+				"with a backup standing in: " + label)
+		check_eq(seen.get("placed"), ["three", "three"], "then the new one: " + label)
+		var left := FileAccess.get_file_as_string(path + ".bak") if FileAccess.file_exists(path + ".bak") else ""
+		check_eq(left, case["after"], "the backup left: " + label)
+		# The game killed at each of those moments, and saving again when it is next played.
+		for step: String in ["moved", "placed"]:
+			before.call()
+			WimiStorage.replace_step = func(at: String) -> bool: return at == step
+			WimiStorage.write_text(path, "three", case["keep"], case["limit"])
+			WimiStorage.replace_step = Callable()
+			var expected: String = case["gap"] if step == "moved" else "three"
+			check_eq(WimiStorage.read_text(path), expected, "killed when %s: %s" % [step, label])
+			check_eq(WimiStorage.write_text(path, "four"), OK, "...and it saves again")
+			check_eq(WimiStorage.read_text(path), "four", "...reading that")
+	WimiStorage.replace_step = Callable()
+	WimiStorage.delete(path)
+
+
+func test_the_backup_is_the_old_file_itself_never_a_fresh_copy() -> void:
+	# After a power cut only what was written a while before is sure to be on the disk: a backup copied as the new
+	# file is written could be lost with it.
+	var path := temp_dir().path_join("moved.json")
+	WimiStorage.write_json(path, {"n": 1})
+	WimiStorage.write_json(path, {"n": 2})
+	var there: Array = []
+	WimiStorage.replace_step = func(step: String) -> bool:
+		if step == "moved":
+			there.append_array([FileAccess.file_exists(path), WimiStorage.read_json_dict(path + ".bak").get("n"),
+					WimiStorage.cut_off(path)])
+		return false
+	WimiStorage.write_json(path, {"n": 3})
+	WimiStorage.replace_step = Callable()
+	check_eq(there, [false, 2.0, true], "the file was renamed to its backup, with the new one's temp beside it")
+	WimiStorage.delete(path)
+
+
+func test_a_file_that_cannot_be_replaced_is_left_as_it_was() -> void:
+	var path := temp_dir().path_join("held.txt")
+	WimiStorage.write_text(path, "one")
+	WimiStorage.write_text(path, "two")
+	# Held open (an antivirus, another program): Windows won't move it, other systems do.
+	var held := FileAccess.open(path, FileAccess.READ)
+	var error := WimiStorage.write_text(path, "three")
+	check_eq(FileAccess.get_file_as_string(path), "three" if error == OK else "two", "held open: the new one, or the old one whole")
+	check_eq(WimiStorage.read_text(path + ".bak"), "two", "...and a backup")
+	check(WimiStorage.temps_of(path).is_empty(), "...no temp left")
+	held.close()
+	check_eq(WimiStorage.write_text(path, "four"), OK, "let go of, it is written")
+	# The new file can't be put in: here, its temp disappears once the old one is out of the way.
+	WimiStorage.replace_step = func(step: String) -> bool:
+		if step == "moved":
+			DirAccess.remove_absolute(path + ".tmp")
+		return false
+	check(WimiStorage.write_text(path, "five") != OK, "a temp lost on the way: the write fails")
+	WimiStorage.replace_step = Callable()
+	check_eq(FileAccess.get_file_as_string(path), "four", "...and the file is put back")
+	if FileAccess.set_read_only_attribute(path, true) == OK and FileAccess.get_read_only_attribute(path):
+		check(WimiStorage.write_text(path, "six") != OK, "a read-only file is not written over")
+		check_eq(FileAccess.get_file_as_string(path), "four", "...nor moved away")
+		check(WimiStorage.temps_of(path).is_empty(), "...no temp left")
+		FileAccess.set_read_only_attribute(path, false)
+	WimiStorage.delete(path)
+
+
+func test_a_save_left_only_as_its_backup_is_listed() -> void:
+	var dir := temp_dir().path_join("half_saved")
+	WimiStorage.write_json(dir.path_join("a.save"), {"n": 1})
+	WimiStorage.write_json(dir.path_join("b.save"), {"n": 1})
+	WimiStorage.write_json(dir.path_join("b.save"), {"n": 2})
+	WimiStorage.replace_step = func(step: String) -> bool: return step == "moved"
+	WimiStorage.write_json(dir.path_join("a.save"), {"n": 2})
+	WimiStorage.replace_step = Callable()
+	check(not FileAccess.file_exists(dir.path_join("a.save")), "a save cut off with the file moved away")
+	for backup_if_missing in [true, false]:
+		var listed := WimiStorage.list_files(dir, ".save", backup_if_missing)
+		var names := listed.map(func(entry: Dictionary) -> String: return entry["name"])
+		names.sort()
+		check_eq(names, ["a", "b"], "both saves are listed, once each")
+		for entry in listed:
+			check_eq(String(entry["path"]).get_extension(), "save", "...by their own path")
+			check(int(entry["modified"]) > 0, "...with a time")
+			check(not WimiStorage.read_json_dict(entry["path"]).is_empty(), "...which reads")
+	DirAccess.remove_absolute(dir.path_join("a.save.tmp"))
+	check_eq(WimiStorage.list_files(dir, ".save").size(), 2, "with no temp left, still listed, as it still reads")
+	check_eq(WimiStorage.list_files(dir, ".save", false).size(), 1, "but not where a file the player deletes is gone")
+	WimiStorage.delete(dir.path_join("a.save"))
+	WimiStorage.delete(dir.path_join("b.save"))
+
+
+func test_json_store_reads_the_backup_of_a_file_of_another_shape() -> void:
+	var path := temp_dir().path_join("shape.json")
+	var store := WimiJsonStore.new(path, 1)
+	for stage: String in ["a", "b"]:
+		store.set_value("stage", stage)
+		check(store.write(), "saved")
+	for bad: String in ["{}", "{\"data\": []}", "[1]", "{ cut", "{\"data\": {\"stage\""]:
+		FileAccess.open(path, FileAccess.WRITE).store_string(bad)
+		check(store.read(), "%s: the backup is read" % bad)
+		check_eq(store.get_value("stage"), "a", "...its data")
+		check(store.write(), "...saved again")
+		check_eq(WimiStorage.read_json_dict(path + ".bak").get("data"), {"stage": "a"}, "...and %s never became the backup" % bad)
+	WimiStorage.delete(path)
+	FileAccess.open(path, FileAccess.WRITE).store_string("{}")
+	check(not store.read(), "with no backup it is still unreadable")
+	check_eq(store.last_error, "unreadable file", "...and says so")
+	WimiStorage.delete(path)
+
+
+func test_a_file_a_power_cut_left_full_of_zeros_reads_its_backup() -> void:
+	var zeros := PackedByteArray()
+	zeros.resize(40)
+	var path := temp_dir().path_join("zeros.json")
+	var config_path := temp_dir().path_join("zeros.cfg")
+	var config := ConfigFile.new()
+	for n in 2:
+		WimiStorage.write_json(path, {"n": n})
+		config.set_value("a", "n", n)
+		WimiStorage.write_config(config_path, config)
+	for damaged: String in [path, config_path]:
+		FileAccess.open(damaged, FileAccess.WRITE).store_buffer(zeros)
+	check_eq(WimiStorage.read_json_dict(path).get("n"), 0.0, "JSON")
+	check_eq(WimiStorage.read_config(config_path).get_value("a", "n"), 0, "a ConfigFile")
+	WimiStorage.write_json(path, {"n": 5})
+	check_eq(WimiStorage.read_json_dict(path + ".bak").get("n"), 0.0, "and the damaged file never becomes the backup")
+	WimiStorage.delete(path)
+	WimiStorage.delete(config_path)
+
+
+func test_a_file_name_comes_out_of_any_text() -> void:
+	var cases := {
+		"Casa da Ana": "Casa da Ana", "Ação & Emoção": "Ação & Emoção", "野菜の部屋": "野菜の部屋", "ガレージ2": "ガレージ2",
+		"../../etc/passwd": "etc_passwd", "..\\..\\Startup\\x": "Startup_x", "C:\\Windows\\win": "C__Windows_win", "/tmp/a": "tmp_a",
+		"user://settings": "user___settings", "a:b*c?d\"e<f>g|h": "a_b_c_d_e_f_g_h", "Fim...": "Fim", "  .oculta. ": "oculta", "a..b": "a.b",
+		"CON": "_CON", "nul": "_nul", "Com1": "_Com1", "LPT9.txt": "_LPT9.txt", "AUX .x": "_AUX .x", "COM¹": "_COM¹", "Console": "Console",
+		"": "", "...": "", " . . ": "", "★☆!?": "", "🏠": "", "/": "", "a\nb\tc\u202e\u0007d": "abcd", "7": "7",
+	}
+	for text: String in cases:
+		check_eq(WimiStorage.safe_file_name(text), cases[text], "the name out of \"%s\"" % text.c_escape())
+	check_eq(WimiStorage.safe_file_name("野".repeat(300)).length(), 60, "a huge one is cut")
+	check_eq(WimiStorage.safe_file_name("abc def", 4), "abc", "...at the length asked for, no space left at the end")
+
+
+func test_a_free_path_is_nobodys_file() -> void:
+	var dir := temp_dir().path_join("names/in/levels")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	WimiStorage.write_text(dir.path_join("casa.json"), "mine")
+	WimiStorage.write_text(dir.path_join("Lone copy.json.bak"), "somebody's", false)
+	DirAccess.make_dir_absolute(ProjectSettings.globalize_path(dir.path_join("Folder.json")))
+	var names := ["Casa", "Casa", "CASA", "Lone copy", "Folder", "../../out", "..\\..\\out", "C:\\out", "CON", "aux.json", "野菜の部屋"]
+	for text: String in names:
+		var path := WimiStorage.free_path(dir, WimiStorage.safe_file_name(text))
+		check(not FileAccess.file_exists(path), "%s: not there yet" % path)
+		check_eq(WimiStorage.write_text(path, text), OK, "%s: can be written" % path)
+		check(DirAccess.get_files_at(dir).has(path.get_file()), "...right in the folder")
+		check_eq(WimiStorage.read_text(path), text, "...with its own text")
+	var files := DirAccess.get_files_at(dir)
+	for file: String in ["Casa (2).json", "Casa (3).json", "CASA (4).json", "Lone copy (2).json", "Folder (2).json", "out.json",
+			"out (2).json", "C__out.json", "_CON.json", "_aux.json.json", "野菜の部屋.json"]:
+		check(files.has(file), "there is %s: %s" % [file, files])
+	check_eq(files.size(), names.size() + 2, "a file each")
+	check_eq(WimiStorage.read_text(dir.path_join("casa.json")), "mine", "the one that had the name is as it was")
+	check_eq(DirAccess.get_files_at(temp_dir().path_join("names")).size() + DirAccess.get_files_at(temp_dir().path_join("names/in")).size(), 0,
+		"nothing outside the folder")
+	check_eq(WimiStorage.free_path(dir, "Casa", ".json", 3), "", "no free one within the limit")

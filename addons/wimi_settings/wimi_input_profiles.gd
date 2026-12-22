@@ -28,9 +28,14 @@ extends RefCounted
 ##   buttons when `mouse_buttons` is on;
 ## - profiles that share a device (`shares`: two players on one keyboard)
 ##   can't take one another's inputs: bind() says TAKEN;
-## - a profile in the file that breaks a rule reads as its defaults, and
-##   profiles sharing a device whose saved inputs overlap all go back to
-##   theirs together.
+## - a profile in the file that breaks a rule (a malformed or reserved input,
+##   one input saved twice) reads as its defaults, and profiles sharing a
+##   device whose inputs overlap all go back to theirs together;
+## - the player's own inputs win over a default: an action the file doesn't
+##   mention (new in this build, or shipping on another input now) whose
+##   default a saved action has takes the default that action left, as if the
+##   two had been swapped. Bindings of actions this build doesn't have are kept
+##   and written back.
 ##
 ## Profiles are named by the game (a String id), and can be added at any
 ## time: a file can hold the bindings of a profile the game has not added yet
@@ -58,6 +63,10 @@ const FILE_VERSION := 1
 const META := "meta"
 const PROFILES := "profiles"
 const DEADZONES := "deadzones"
+## The most bindings of actions this build doesn't have kept per profile, and
+## the longest such name: a file is anyone's to edit.
+const MAX_UNKNOWN_ACTIONS := 64
+const MAX_UNKNOWN_NAME := 64
 ## What _stored() gives for no binding (a constant, so read-only too).
 const _NO_BINDING := {}
 
@@ -95,7 +104,8 @@ var file_path := ""
 
 ## Slot -> Array of plain-data inputs no profile of that slot may bind.
 var _reserved: Dictionary = {}
-## id -> {"slot": int, "shares": String, "defaults": Array, "inputs": Array}
+## id -> {"slot": int, "shares": String, "defaults": Array, "inputs": Array,
+## "unknown": {action: plain data} for actions this build doesn't have}
 ## (inputs and defaults: one plain-data dictionary per action, read-only and
 ## shared between the two, so held() can read them without a copy).
 var _profiles: Dictionary = {}
@@ -142,7 +152,7 @@ func add_profile(id: String, slot: int, defaults: Array, shares: String = "") ->
 			return false
 		data.make_read_only()
 		inputs.append(data)
-	_profiles[id] = {"slot": slot, "shares": shares, "defaults": inputs, "inputs": inputs.duplicate()}
+	_profiles[id] = {"slot": slot, "shares": shares, "defaults": inputs, "inputs": inputs.duplicate(), "unknown": {}}
 	if not _order.has(id):
 		_order.append(id)
 	if _saved.has(id):
@@ -157,9 +167,9 @@ func add_profile(id: String, slot: int, defaults: Array, shares: String = "") ->
 func remove_profile(id: String) -> void:
 	if not _profiles.has(id):
 		return
-	var rebound := _rebound_data(id)
-	if not rebound.is_empty():
-		_saved[id] = rebound
+	var kept := _file_data(id)
+	if not kept.is_empty():
+		_saved[id] = kept
 	_profiles.erase(id)
 	_order.remove_at(_order.find(id))
 	changed.emit()
@@ -345,6 +355,7 @@ func reset(id: String) -> void:
 	for other in shared_with(id):
 		var profile: Dictionary = _profiles[other]
 		profile["inputs"] = (profile["defaults"] as Array).duplicate()
+		profile["unknown"] = {}
 	changed.emit()
 
 
@@ -354,6 +365,7 @@ func reset_all() -> void:
 	for id in _order:
 		var profile: Dictionary = _profiles[id]
 		profile["inputs"] = (profile["defaults"] as Array).duplicate()
+		profile["unknown"] = {}
 	_saved.clear()
 	stick_deadzone = default_stick_deadzone
 	trigger_deadzone = default_trigger_deadzone
@@ -398,7 +410,8 @@ func save_file(path: String = "") -> Error:
 
 ## Everything as a ConfigFile: [meta] version, [profiles] id = {action:
 ## input} with only the inputs that differ from the defaults (so a default
-## changed in a later build still reaches players who never touched it),
+## changed in a later build still reaches players who never touched it)
+## and those read for actions this build doesn't have,
 ## and [deadzones] stick and trigger.
 func to_config() -> ConfigFile:
 	var config := ConfigFile.new()
@@ -409,9 +422,9 @@ func to_config() -> ConfigFile:
 			written[id] = (_saved[id] as Dictionary).duplicate(true)
 	for id in _order:
 		written.erase(id)
-		var rebound := _rebound_data(id)
-		if not rebound.is_empty():
-			written[id] = rebound
+		var kept := _file_data(id)
+		if not kept.is_empty():
+			written[id] = kept
 	for id: String in written:
 		config.set_value(PROFILES, id, written[id])
 	config.set_value(DEADZONES, "stick", stick_deadzone)
@@ -432,6 +445,7 @@ func from_config(config: ConfigFile) -> void:
 	for id in _order:
 		var profile: Dictionary = _profiles[id]
 		profile["inputs"] = (profile["defaults"] as Array).duplicate()
+		profile["unknown"] = {}
 		if _saved.has(id):
 			_apply_saved(id)
 		if not shared.has(profile["shares"]):
@@ -472,29 +486,54 @@ func _fits(slot: int, data: Dictionary) -> bool:
 
 
 ## Puts the saved bindings of `id` over its defaults, or leaves the defaults
-## when any of them is malformed, not bindable, or gives one input twice.
-## The saved entry is used up.
+## when any of them is malformed, not bindable, or gives one input twice. The
+## defaults of actions the file doesn't mention give way to them (see the
+## rules at the top). The saved entry is used up.
 func _apply_saved(id: String) -> void:
 	var saved: Dictionary = _saved[id]
 	_saved.erase(id)
 	var profile: Dictionary = _profiles[id]
-	var inputs: Array = (profile["defaults"] as Array).duplicate()
+	var defaults: Array = profile["defaults"]
+	var inputs: Array = defaults.duplicate()
+	var unknown := {}
+	# The saved input of each action that has one -> its place in `actions`.
+	var holders := {}
 	for action: Variant in saved:
 		var index := actions.find(str(action))
 		if index < 0:
-			continue # an action this build no longer has
+			_keep_unknown(unknown, str(action), saved[action])
+			continue
 		var event := WimiInputEvents.from_dict(saved[action])
 		if event == null:
 			return
 		var data := WimiInputEvents.to_dict(event)
-		if not _fits(int(profile["slot"]), data):
+		if not _fits(int(profile["slot"]), data) or holders.has(data):
 			return
 		data.make_read_only()
+		holders[data] = index
 		inputs[index] = data
-	for data: Dictionary in inputs:
-		if inputs.count(data) != 1:
-			return
+	for index in inputs.size():
+		if holders.get(inputs[index], index) == index:
+			continue
+		# A default the player gave to another action: this one takes the default
+		# that action left or, when that was given away too, the next one's.
+		# Saved inputs and defaults never repeat, so this ends on a free one.
+		var free: Dictionary = defaults[index]
+		while holders.has(free):
+			free = defaults[holders[free]]
+		inputs[index] = free
 	profile["inputs"] = inputs
+	profile["unknown"] = unknown
+
+
+## Adds a binding of an action this build doesn't have to `unknown`, when it is
+## a well-formed one and there is room.
+static func _keep_unknown(unknown: Dictionary, action: String, input: Variant) -> void:
+	if unknown.size() >= MAX_UNKNOWN_ACTIONS or action.length() > MAX_UNKNOWN_NAME:
+		return
+	var event := WimiInputEvents.from_dict(input)
+	if event != null:
+		unknown[action] = WimiInputEvents.to_dict(event)
 
 
 ## Profiles sharing a device whose inputs overlap all go back to their defaults.
@@ -527,6 +566,15 @@ func _rebound_data(id: String) -> Dictionary:
 	for i in actions.size():
 		if (profile["inputs"] as Array)[i] != (profile["defaults"] as Array)[i]:
 			out[actions[i]] = ((profile["inputs"] as Array)[i] as Dictionary).duplicate()
+	return out
+
+
+## What the file keeps of profile `id`: its _rebound_data(), and the bindings
+## read for actions this build doesn't have.
+func _file_data(id: String) -> Dictionary:
+	var out := _rebound_data(id)
+	if _profiles.has(id):
+		out.merge((_profiles[id] as Dictionary)["unknown"] as Dictionary)
 	return out
 
 

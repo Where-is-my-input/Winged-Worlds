@@ -457,6 +457,100 @@ func test_two_copies_sharing_a_profile() -> void:
 	check_eq([host.player_key_of(1), host.player_key_of(twin.my_id())], [ANA_KEY, ANA_KEY + "#2"], "the keys as before")
 
 
+# --- Crashed, or a second copy? (config.rejoin_check, 1.15) ------------------------
+
+func _asking(wait: float = 0.0, most: int = 4) -> WimiNetConfig:
+	var config := _config(wait, most)
+	config.rejoin_check = 0.6
+	return config
+
+
+func test_a_crashed_guest_is_told_from_a_second_copy() -> void:
+	check_eq(WimiNetConfig.new().rejoin_check, 0.0, "off by default")
+	var port := free_port()
+	var host := make_side("Host", _asking())
+	host.host_lan(port, "127.0.0.1")
+	var ana := _guest("Ana", port, "Ana", ANA_KEY, _asking())
+	await _is_in(ana, "Ana is in")
+	var gone: Array = []
+	host.peer_left.connect(func(id: int, _info: Dictionary) -> void: gone.append([id, host.player_key_of(id)]))
+	var twin := _guest("Twin", port, "Ana", ANA_KEY, _asking())
+	await _is_in(twin, "a second copy with her profile is in")
+	check(gone.is_empty() and ana.is_guest(), "and she still is")
+	check_eq([host.player_key_of(ana.my_id()), host.player_key_of(twin.my_id())], [ANA_KEY, ANA_KEY + "#2"], "two players")
+	# Hers crashes, and she comes back before the host notices.
+	var was := ana.my_id()
+	_vanish(ana)
+	await frames(5)
+	check(host.players.has(was), "the host still thinks she is there")
+	ana = _guest("Ana2", port, "Ana", ANA_KEY, _asking())
+	await _is_in(ana, "she is back")
+	check_eq(gone, [[was, ANA_KEY]], "her old self left, once, its key still known")
+	check_eq(host.player_key_of(ana.my_id()), ANA_KEY, "she has her own key again")
+	check_eq(host.player_key_of(twin.my_id()), ANA_KEY + "#2", "the other copy has the one it had")
+	check_eq(host.players.size(), 3, "each counted once")
+	check(host.held_places().is_empty(), "no place held: only the question is on")
+	check(await wait_until(func() -> bool: return not host.multiplayer.get_peers().has(was)), "the dead connection is closed")
+	check_eq(gone.size(), 1, "with no second word of it")
+
+
+func test_a_connection_that_is_cut_is_gone_at_once() -> void:
+	var port := free_port()
+	var host := make_side("Host", _asking())
+	host.host_lan(port, "127.0.0.1")
+	var ana := _guest("Ana", port, "Ana", ANA_KEY, _asking())
+	await _is_in(ana, "Ana is in")
+	var was := ana.my_id()
+	_vanish(ana)
+	host._cut(host.multiplayer.multiplayer_peer, was, 0)
+	check(not host.multiplayer.get_peers().has(was), "nothing is sent to it from here on")
+	check(not host.players.has(was), "and she has left")
+
+
+func test_the_door_alone_lets_a_joiner_in() -> void:
+	# A peer the game made itself: the session keeps the door, but hosts nothing.
+	var port := free_port()
+	var host := make_side("Host", _asking())
+	var peer := ENetMultiplayerPeer.new()
+	peer.set_bind_ip("127.0.0.1")
+	check_eq(peer.create_server(port, 4), OK, "hosting")
+	host.multiplayer.multiplayer_peer = peer
+	var ana := _guest("Ana", port, "Ana", ANA_KEY, _asking())
+	check(await wait_until(func() -> bool: return ana.is_guest()), "she is let in")
+	check_eq(host.player_key_of(ana.my_id()), ANA_KEY, "under her key")
+	peer.close()
+
+
+func test_two_copies_that_come_in_at_once_are_two() -> void:
+	var port := free_port()
+	var host := make_side("Host", _asking())
+	host.host_lan(port, "127.0.0.1")
+	var one := _guest("One", port, "Ana", ANA_KEY, _asking())
+	var two := _guest("Two", port, "Ana", ANA_KEY, _asking())
+	await _is_in(one, "one is in")
+	await _is_in(two, "and the other")
+	check_eq(host.players.size(), 3, "both")
+	check_ne(host.player_key_of(one.my_id()), host.player_key_of(two.my_id()), "with a key each")
+
+
+func test_a_held_place_and_the_question_together() -> void:
+	var port := free_port()
+	var host := make_side("Host", _asking(20.0))
+	host.host_lan(port, "127.0.0.1")
+	var ana := _guest("Ana", port, "Ana", ANA_KEY, _asking(20.0))
+	await _is_in(ana, "Ana is in")
+	var twin := _guest("Twin", port, "Ana", ANA_KEY, _asking(20.0))
+	await _is_in(twin, "a second copy too, without pushing her out")
+	check(ana.is_guest() and host.players.size() == 3, "both are")
+	var was := ana.my_id()
+	_drop(ana)
+	check(await wait_until(func() -> bool: return host.held_places().size() == 1), "hers drops: its place is held")
+	ana = _guest("Ana2", port, "Ana", ANA_KEY, _asking(20.0))
+	await _is_in(ana, "she is back")
+	check_eq([host.returned_from(ana.my_id()), host.player_key_of(ana.my_id())], [was, ANA_KEY], "in her place, not the other copy's")
+	check_eq(host.players.size(), 3, "which is still in")
+
+
 # --- Over (a fake) Steam --------------------------------------------------------
 
 func _steam_side(label: String, steam_id: int, persona: String, port: int = 0, wait: float = 20.0) -> WimiNetSession:

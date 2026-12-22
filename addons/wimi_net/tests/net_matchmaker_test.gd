@@ -356,6 +356,21 @@ func test_new_tags_restart_the_search_and_retag_the_lobby() -> void:
 	check(await wait_until(func() -> bool: return _matched(ana) and _matched(bia)), "they meet")
 
 
+func test_a_start_can_wait_before_its_first_search() -> void:
+	var ana := _searcher("Ana", 1001)
+	check(ana.start({"offer": "pt", "want": "ja"}, 0.6), "Ana starts")
+	check(ana.is_active(), "looking already")
+	await wait_until(func() -> bool: return false, 0.3)
+	check_eq(_fake(ana).searches, [], "nothing asked of Steam yet")
+	check(await wait_until(func() -> bool: return _waiting(ana)), "then it searches as ever")
+	ana.cancel()
+	check(ana.start({"offer": "pt", "want": "ja"}, 0.3), "and again")
+	ana.cancel()
+	var asked := _fake(ana).searches.size()
+	await wait_until(func() -> bool: return false, 0.5)
+	check_eq(_fake(ana).searches.size(), asked, "cancelled while it waits: it never searches")
+
+
 func test_no_start_without_steam_or_in_a_session() -> void:
 	var ana := _searcher("Ana", 1001)
 	_fake(ana).up = false

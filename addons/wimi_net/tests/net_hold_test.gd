@@ -172,3 +172,30 @@ func test_off_unless_a_game_asks() -> void:
 	net.release_messages()
 	check(not tree.multiplayer_poll, "a game's own multiplayer_poll is left alone")
 	tree.multiplayer_poll = true
+
+
+## With config.rejoin_check a second copy knocks while the first one loads: it reads
+## no ping, but says it is there.
+func test_a_guest_that_loads_isnt_taken_for_crashed() -> void:
+	var config := make_config()
+	config.rejoin_check = 1.0
+	var port := free_port()
+	var host := make_side("LoadHost", config)
+	host.host_lan(port, "127.0.0.1")
+	var first := make_side("LoadFirst", config)
+	first.player_key = "one-profile"
+	first.join_lan("127.0.0.1", port)
+	check(await wait_until(func() -> bool: return first.is_guest() and first.players.size() == 2), "the first is in")
+	_polled.append(host)
+	first.hold_messages()
+	var second := make_side("LoadSecond", config)
+	second.player_key = "one-profile"
+	var poll := func() -> void: second.multiplayer.poll()
+	tree.process_frame.connect(poll)
+	second.join_lan("127.0.0.1", port)
+	check(await wait_until(func() -> bool: return second.is_guest() and host.players.size() == 3), "the second too")
+	check_eq([host.player_key_of(first.my_id()), host.player_key_of(second.my_id())], ["one-profile", "one-profile#2"], "as two players")
+	tree.process_frame.disconnect(poll)
+	first.release_messages()
+	await frames(5)
+	check(first.is_guest(), "and the first is still in once it has loaded")

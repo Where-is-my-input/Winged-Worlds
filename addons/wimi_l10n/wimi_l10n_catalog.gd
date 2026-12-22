@@ -4,7 +4,8 @@ extends RefCounted
 ## language read back, brought in line with the template and checked against it.
 ##
 ## A catalog is a Dictionary: message_id(text, context) -> {id, context, plural,
-## str, plurals (PackedStringArray), fuzzy}, with the header under "".
+## str, plurals (PackedStringArray), fuzzy, notes (PackedStringArray, for whoever
+## translates it)}, with the header under "".
 
 static var _placeholder: RegEx = null
 static var _field: RegEx = null
@@ -31,6 +32,7 @@ static func pot_text(entries: Dictionary, project: String) -> String:
 	])
 	for key: String in entries:
 		var entry: Dictionary = entries[key]
+		lines.append_array(_note_lines(entry))
 		lines.append("#: " + " ".join(entry["refs"] as PackedStringArray))
 		lines.append_array(_entry_lines(entry, "", PackedStringArray(["", ""])))
 	return "\n".join(lines)
@@ -54,10 +56,18 @@ static func updated_po(template: Dictionary, catalog: Dictionary) -> String:
 		var had: Dictionary = catalog.get(key, {})
 		var plurals: PackedStringArray = (had.get("plurals", PackedStringArray()) as PackedStringArray).duplicate()
 		plurals.resize(forms)
+		lines.append_array(_note_lines(template[key]))
 		if bool(had.get("fuzzy", false)):
 			lines.append("#, fuzzy")
 		lines.append_array(_entry_lines(template[key], String(had.get("str", "")), plurals))
 	return "\n".join(lines)
+
+
+static func _note_lines(entry: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for note: String in entry.get("notes", PackedStringArray()):
+		lines.append("#. " + note)
+	return lines
 
 
 static func _entry_lines(entry: Dictionary, translation: String, plurals: PackedStringArray) -> PackedStringArray:
@@ -82,13 +92,18 @@ static func parse(source: String) -> Dictionary:
 	var field := ""
 	for raw: String in source.replace("\r", "").split("\n"):
 		var line := raw.strip_edges()
-		if line.begins_with("#,") or line.begins_with("msgctxt ") or (line.begins_with("msgid ") and field != "context"):
+		if line.begins_with("#,") or line.begins_with("#.") or line.begins_with("msgctxt ") or (line.begins_with("msgid ") and field != "context"):
 			if not field.is_empty() and field != "comment":
 				_file_away(out, entry)
 				entry = _blank()
 				field = ""
 		if line.begins_with("#,"):
 			entry["fuzzy"] = line.contains("fuzzy")
+			field = "comment"
+		elif line.begins_with("#."):
+			var notes: PackedStringArray = entry["notes"]
+			notes.append(line.substr(2).strip_edges())
+			entry["notes"] = notes
 			field = "comment"
 		elif line.begins_with("#") or line.is_empty():
 			continue
@@ -114,7 +129,7 @@ static func parse(source: String) -> Dictionary:
 
 
 static func _blank() -> Dictionary:
-	return {"id": "", "context": "", "plural": "", "str": "", "plurals": PackedStringArray(), "fuzzy": false}
+	return {"id": "", "context": "", "plural": "", "str": "", "plurals": PackedStringArray(), "fuzzy": false, "notes": PackedStringArray()}
 
 
 static func _file_away(out: Dictionary, entry: Dictionary) -> void:

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Corner overlay with FPS, frame time, draw calls, object/node counts and
 ## memory, plus any values you watch. Toggle with F3 (action
 ## `wimi_debug_overlay`, registered unless it exists). Debug builds only
-## unless `release_too`.
+## unless `release_too`. Hidden it does no work: no _process, no text written.
 ##
 ##   overlay.watch("speed", "%.1f m/s" % speed)   # each frame, or when it changes
 ##   overlay.unwatch("speed")
@@ -39,9 +39,9 @@ var _frames := 0
 func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
 	if not _is_active():
 		visible = false
-		set_process(false)
 		set_process_unhandled_input(false)
 		return
 	if not toggle_action.is_empty() and not InputMap.has_action(toggle_action):
@@ -65,7 +65,8 @@ func _ready() -> void:
 	_panel.add_child(_label)
 	_place()
 	visible = start_visible
-	_refresh()
+	visibility_changed.connect(_follow_visibility)
+	_follow_visibility()
 
 
 ## Whether it runs in this build. Override it to tie it to a game's own switch, or in
@@ -80,12 +81,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Processes only while shown. Shown again, it is up to date at once and counts
+## afresh, not averaged over the hidden time.
+func _follow_visibility() -> void:
+	set_process(visible)
+	_since = 0.0
+	_frames = 0
+	if visible:
+		_refresh()
+
+
 func _process(delta: float) -> void:
-	if not visible:
-		# Counted afresh once shown, not averaged over the hidden time.
-		_since = 0.0
-		_frames = 0
-		return
 	_since += delta
 	_frames += 1
 	if _since >= refresh_seconds:
@@ -126,14 +132,11 @@ func _place() -> void:
 func _refresh() -> void:
 	if _label == null:
 		return
-	var lines := PackedStringArray()
-	if compact:
-		var fps := _frames / _since if _since > 0.0 and _frames > 0 else Engine.get_frames_per_second()
-		lines.append("%d FPS  %.1f ms" % [roundi(fps), 1000.0 / maxf(fps, 0.001)])
-	else:
+	var fps := _frames / _since if _since > 0.0 and _frames > 0 else Engine.get_frames_per_second()
+	var lines := PackedStringArray(["%d FPS  %.1f ms" % [roundi(fps), 1000.0 / maxf(fps, 0.001)]])
+	if not compact:
 		lines.append_array([
-			"FPS %d  (%.2f ms)" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0],
-			"physics %.2f ms" % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0),
+			"process %.2f ms  physics %.2f ms" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0],
 			"draw calls %d  objects %d" % [Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)],
 			"nodes %d  orphans %d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)],
 			"memory %.1f MB" % (Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),

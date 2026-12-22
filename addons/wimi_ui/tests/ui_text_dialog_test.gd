@@ -129,6 +129,36 @@ func test_pad_types_on_the_letters() -> void:
 	check(focused() == s["opener"], "the focus is back")
 
 
+## A game adds the Russian page beside the others: every letter of the alphabet is
+## on it once, small and capital, and the page button names the page it goes to.
+func test_russian_letters() -> void:
+	var letters := "".join(PackedStringArray(WimiTextDialog.CYRILLIC))
+	for row in WimiTextDialog.CYRILLIC:
+		check_eq(row.length(), WimiTextDialog.LETTERS[0].length(), "rows as long as the other pages' (%s)" % row)
+	for letter in "абвгдеёжзийклмнопрстуфхцчшщъыьэюя":
+		check_eq(letters.count(letter), 1, "%s is there once" % letter)
+	var s := await _setup(20)
+	var dialog: WimiTextDialog = s["dialog"]
+	dialog.pages = [WimiTextDialog.LETTERS, WimiTextDialog.CYRILLIC, WimiTextDialog.SYMBOLS]
+	dialog.page_names = PackedStringArray(["abc", "абв", "#+="])
+	dialog.keys_on_open = true
+	dialog.open("")
+	await frames(5)
+	check_eq(dialog.page_button.text, "абв", "the button says the page it goes to")
+	dialog.page_button.grab_focus()
+	await pad(JOY_BUTTON_A)
+	check_eq(dialog.page_button.text, "#+=", "and then the next")
+	for letter: String in ["Ё", "ж", "Ъ", "ъ", "ё"]:
+		if letter != letter.to_lower():
+			dialog.shift_button.grab_focus()
+			await pad(JOY_BUTTON_A)
+		dialog.key_button(letter).grab_focus()
+		await pad(JOY_BUTTON_A)
+	check_eq(dialog.field.text, "ЁжЪъё", "typed, capitals too")
+	await pad(JOY_BUTTON_START)
+	check_eq((s["results"] as Dictionary)["submitted"], ["ЁжЪъё"], "and given")
+
+
 ## Every letter and button is reached with the d-pad alone, and the focus never
 ## leaves the dialog.
 func test_everything_within_reach() -> void:

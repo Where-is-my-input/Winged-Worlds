@@ -59,7 +59,8 @@ settings.bindable_groups = [
 ]
 settings.deadzone_groups = {"move": ["move_left", "move_right"], "look": ["look_left", "look_right"]}
 settings.definitions = {
-    "look_sensitivity": {"default": 1.0, "min": 0.25, "max": 3.0, "label": "Look sensitivity"},
+    "look_speed": {"default": 1.0, "min": 0.25, "max": 3.0, "step": 0.05, "percent": true,
+        "label": "Look speed", "tab": "Controls", "group": "Movement"},   # 100%, under that heading
     "difficulty": {"default": 1, "choices": [0, 1, 2], "choice_labels": ["Easy", "Normal", "Hard"], "label": "Difficulty"},
     "clouds": {"default": true, "label": "Clouds", "tooltip": "Clouds over worlds with air.",
         "section": "graphics", "tab": "Display"},             # saved under [graphics]
@@ -219,6 +220,12 @@ menu, a debug key. They are read from the InputMap at each binding. `set_binding
 refuses such an input, `reserved_by(event)` says whose it is, and the menu says so
 and goes on waiting for another. A file that already has one keeps it.
 
+`reserved_slots` keeps one column of an action the player can otherwise rebind:
+`{"look_left": WimiInputEvents.Slot.PAD}` for a camera whose keys can change and whose
+stick can't. The menu shows that column greyed out, `set_binding()`, `clear_binding()`
+and a file leave it alone, and no other action may take its inputs.
+`is_reserved_slot(action, slot)` asks.
+
 ### Tests and tools
 
 With `isolate_script_runs` on, a run started with `-s` / `--script` (GUT,
@@ -249,12 +256,12 @@ of its own leaves it off.
 | `quality_presets`, `apply_quality_preset(i)`, `quality_preset()`, `quality_preset_name()`, `quality_preset_names()`, `get_option(key)`, `set_option(key, v)` | Presets of options (see Quality presets) |
 | `begin_display_trial()`, `keep_display_trial()`, `revert_display_trial()`, `display_trial_pending()`, `display_trial_changed()`, `display_trial_seconds_left()`, `tick_display_trial(s)`, `display_snapshot()`, `apply_display_snapshot(d)`, `display_trial_seconds`, signal `display_trial_ended(result)` | Keep-or-revert for a display change (see Display trial) |
 | `language_codes`, `language_names`, `language`, `set_language(code)`, `language_name(code)`, `_set_locale(code)` (override) | The language choice |
-| `define(key, default, options)`, `define_many(table)`, `definition(key)`, `value_keys(section)`, `section_of(key)` | Declare values. Options: `min`, `max`, `step`, `choices`, `choice_labels`, `label`, `tooltip`, `tab`, `section`, `display` (part of the display trial's snapshot). |
+| `define(key, default, options)`, `define_many(table)`, `definition(key)`, `value_keys(section)`, `section_of(key)` | Declare values. Options: `min`, `max`, `step`, `choices`, `choice_labels`, `label`, `tooltip`, `tab`, `group`, `percent`, `section`, `display` (part of the display trial's snapshot). |
 | `get_value(key, fallback)`, `get_bool/get_int/get_float/get_string(key, fallback)`, `set_value(key, v) -> bool`, `reset_value(key)`, static `coerce(v, default, options)` | Use values. Undefined keys are stored as given. |
 | `action_groups()`, `bindable_actions()`, `action_label(action)` | What can be rebound |
 | `get_bindings(action, slot)`, `get_binding`, `binding_label(action, slot, style)` | Read bindings (`WimiInputEvents.Slot.KEYBOARD` / `PAD`) |
 | `set_binding(action, slot, event) -> PackedStringArray`, `clear_binding`, `conflicts_for` | Rebind. Returns the clashing actions, which `conflict_policy` has already handled. |
-| `reserved_actions`, `reserved_by(event) -> String` | Inputs no action can take; see above |
+| `reserved_actions`, `reserved_slots`, `is_reserved_slot(action, slot)`, `reserved_by(event) -> String` | Inputs no action can take, and columns no one can change; see above |
 | `reset_bindings()`, `reset_action(action)`, `is_rebound(action, slot)`, `default_bindings(action, slot)` | Back to the shipped layout, and what it is |
 | `set_deadzone(group, v)`, `get_deadzone(group)` | Stick deadzones (`min_deadzone`..`max_deadzone`) |
 | signals `setting_changed(section, key, value)`, `bindings_changed`, `refreshed`, `loaded`, `saved` | Changes. `refreshed` means many changed at once. |
@@ -263,7 +270,13 @@ File sections: `[meta]` version, `[audio]` bus=linear, `[display]` (with `window
 `[<values_section>]` (default `game`) and any section a definition names,
 `[input]` `deadzones` and `bindings`. Only rebound actions and columns are
 written, so a default changed in a later build still reaches players who
-never touched it.
+never touched it. The player's own keys win: when an update ships an action on a
+key the player gave to another, that action takes the key the other one ships
+with instead (under `SWAP` and `SWAP_LAST`, where it is free), or none; under
+`ALLOW` both keep it. Bindings of actions the build doesn't have (renamed, or an
+older build run for once) are kept and written back, at most 64 of them, until the
+player resets the controls. A renamed action still starts on its default: a game
+that wants to carry the binding over reads it from the file.
 
 ## WimiSettingsMenu (`wimi_settings_menu.tscn`)
 
@@ -283,14 +296,17 @@ It has four tabs, built from plain controls:
   drop-down, a min/max number a slider, any other number a spin box, and text
   a line edit; a `"tooltip"` goes over the row. A value whose definition says
   `"tab": "Display"` (or `"Audio"`) gets its row at the end of that tab
-  instead, e.g. a graphics quality next to the render scale and MSAA.
+  instead, e.g. a graphics quality next to the render scale and MSAA. With
+  `"tab": "Controls"` it goes over the bindings of the group whose title is its
+  `"group"` (a camera's look speed and invert switch over its keys), or after all
+  of them. `"percent": true` shows a number slider's 1.0 as 100%.
 - **Audio**: one slider per bus.
 - **Display**: the display options above, with a window size drop-down (off
   outside the windowed mode) when there are presets, and a Quality drop-down
   when there are `quality_presets`, on "Custom" while the options are none of
   them (`show_quality`, `show_render_scale`, `show_msaa` and `show_fxaa` hide their rows).
 - **Controls**: a keyboard/mouse button and a pad button per action, then
-  deadzone sliders and a reset button.
+  deadzone sliders and a reset button (for all of it, the values on this tab too).
 
 Controls:
 
@@ -381,8 +397,12 @@ The rules:
   hold the same input: `bind()` says `TAKEN`. `reset(id)` resets every
   profile sharing the device with `id`.
 - A file entry that breaks a rule (malformed, reserved, the wrong kind, one
-  input twice) makes its profile read as its defaults; profiles sharing a
-  device whose saved inputs overlap all read as theirs.
+  input saved for two actions) makes its profile read as its defaults; profiles
+  sharing a device whose inputs overlap all read as theirs, an update's new
+  default on a key the other player uses included.
+- Within a profile the player's inputs win over a default: an action the file
+  doesn't mention (new in an update) whose default a saved action has takes the
+  default that action left, as if the two had been swapped.
 - `movement()`: keys give each axis -1, 0 or 1; a pad follows its left stick
   once it leans past `stick_deadzone`, else the four actions (its d-pad), and
   is held to length 1.
@@ -401,8 +421,8 @@ over bindings already kept for the new name, so no pad takes another's.
 
 The file: `[meta] version`, `[profiles] <id> = {action: input}` with only
 the inputs that differ from the defaults (so a default changed in a later
-build still reaches players who never touched it; an action the build no
-longer has is skipped), and `[deadzones] stick`, `trigger`, held to
+build still reaches players who never touched it; bindings of
+actions the build doesn't have are kept, up to 64 a profile, until a reset), and `[deadzones] stick`, `trigger`, held to
 `stick_deadzone_range` and `trigger_deadzone_range`. It is written through
 WimiStorage (atomic, `.bak`).
 A file from a newer build is never overwritten (`save_file()` returns `ERR_FILE_UNRECOGNIZED`).

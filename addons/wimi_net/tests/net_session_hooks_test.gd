@@ -146,6 +146,7 @@ func test_an_older_hosts_refusal_is_read_by_the_games_hook() -> void:
 	old.auth_callback = func(id: int, _data: PackedByteArray) -> void:
 		old.send_auth(id, var_to_bytes({"refused": "That is another version."}))
 	var server := ENetMultiplayerPeer.new()
+	server.set_bind_ip("127.0.0.1")
 	check_eq(server.create_server(port, 4), OK, "the older host listens")
 	old.multiplayer_peer = server
 	var reader := make_side("Reader")
@@ -254,6 +255,7 @@ func test_a_server_the_game_opened_itself_still_has_the_door() -> void:
 	var host := make_side("OwnServer")
 	host.welcome_extra = func(_id: int, _info: Dictionary) -> Dictionary: return {"seed": 7}
 	var peer := ENetMultiplayerPeer.new()
+	peer.set_bind_ip("127.0.0.1")
 	check_eq(peer.create_server(port, 4), OK, "the game's own server")
 	host.multiplayer.multiplayer_peer = peer
 	var guest := make_side("OwnGuest")

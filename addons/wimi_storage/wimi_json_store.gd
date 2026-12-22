@@ -1,3 +1,4 @@
+@tool
 class_name WimiJsonStore
 extends RefCounted
 ## A versioned JSON document on disk (progress, records, profiles), saved
@@ -37,16 +38,19 @@ func _init(p_path: String = "", p_version: int = 1) -> void:
 	version = p_version
 
 
-## Reads the document. Returns true when it loaded or no file exists yet
-## (data is then {}); false on a corrupt or newer file (data stays {}).
+## Reads the document, or its backup when the file isn't one (it won't parse, or
+## has no "data"). Returns true when it loaded or no file exists yet (data is
+## then {}); false on a corrupt or newer file (data stays {}).
 func read() -> bool:
 	data = {}
 	last_error = ""
 	read_only = false
 	if path == "" or not WimiStorage.exists(path):
 		return true
-	var doc := WimiStorage.read_json_dict(path)
-	if doc.is_empty() or not (doc.get("data") is Dictionary):
+	var doc := _document(path)
+	if doc.is_empty():
+		doc = _document(path + ".bak")
+	if doc.is_empty():
 		last_error = "unreadable file"
 		return false
 	var file_version := int(doc.get("version", 0))
@@ -60,7 +64,8 @@ func read() -> bool:
 	return true
 
 
-## Writes the document. Returns false (with last_error) when it could not.
+## Writes the document. Returns false (with last_error) when it could not. A
+## file that isn't a document never becomes the backup.
 func write() -> bool:
 	last_error = ""
 	if path == "":
@@ -68,7 +73,8 @@ func write() -> bool:
 	if read_only:
 		last_error = "refusing to overwrite a newer file"
 		return false
-	var error := WimiStorage.write_json(path, {"version": version, "data": data})
+	var error := WimiStorage.write_text(path, JSON.stringify({"version": version, "data": data}, "", false),
+			not _document(path).is_empty())
 	if error != OK:
 		last_error = error_string(error)
 		return false
@@ -93,3 +99,13 @@ func erase() -> void:
 	read_only = false
 	if path != "":
 		WimiStorage.delete(path)
+
+
+## The document the file at `at` holds, {} when there is none: no file, one
+## that won't parse, or JSON of another shape (a file cleared to `{}`). Only
+## that file: never its backup.
+static func _document(at: String) -> Dictionary:
+	var parsed: Variant = WimiStorage._parsed(at, WimiStorage.DEFAULT_MAX_BYTES)
+	if parsed is Dictionary and (parsed as Dictionary).get("data") is Dictionary:
+		return parsed
+	return {}

@@ -84,6 +84,22 @@ var after := "Not marked"
 	check_eq(scan.untranslated, PackedStringArray(["a.gd:11: \"Not marked\""]), "a mark ends where it says")
 
 
+func test_notes_for_translators() -> void:
+	var scan := _script("""
+const NOUNS := [ # l10n-begin: a codename's second word
+	"Falcon",
+	"Terminal", # l10n: where buses stop
+] # l10n-end
+var state := "In the lobby" # l10n
+a.text = tr("Open") # l10n: a door
+b.text = tr("Open") # l10n: a shop
+c.text = tr("Close")
+""")
+	var notes := scan.entries.values().map(func(entry: Dictionary) -> Array: return Array(entry["notes"] as PackedStringArray))
+	check_eq(notes, [["a codename's second word"], ["where buses stop"], [], ["a door", "a shop"], []], "a line's own, or that of the lines it is in")
+	check_eq(scan.untranslated, PackedStringArray(), "and all are texts")
+
+
 func test_fields_and_constants_of_texts() -> void:
 	_config.key_fields = PackedStringArray(["title", "lines"])
 	_config.key_variables = PackedStringArray(["LINES", "nickname"])

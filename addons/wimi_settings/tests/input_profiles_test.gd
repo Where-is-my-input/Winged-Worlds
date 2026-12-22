@@ -421,3 +421,55 @@ func test_a_controls_file_that_was_cut_short_reads_the_backup() -> void:
 		var restore_backup := FileAccess.open(path + ".bak", FileAccess.WRITE)
 		restore_backup.store_buffer(good_backup)
 		restore_backup.close()
+
+
+## The profiles of a build before "back" was added.
+func _older_profiles() -> WimiInputProfiles:
+	var profiles := WimiInputProfiles.new()
+	profiles.actions = ACTIONS.slice(0, 6)
+	profiles.add_profile("keyboard_1", KB, KEYS_1.slice(0, 6), "keyboard")
+	profiles.add_profile("keyboard_2", KB, KEYS_2.slice(0, 6), "keyboard")
+	return profiles
+
+
+func test_an_action_added_later_never_costs_the_player_their_layout() -> void:
+	var older := _older_profiles()
+	check_eq(older.bind("keyboard_1", "jump", WimiInputEvents.key(KEY_C)), WimiInputProfiles.Bind.OK, "jump on C")
+	check_eq(older.bind("keyboard_2", "left", WimiInputEvents.key(KEY_X)), WimiInputProfiles.Bind.OK, "player 2 changes one too")
+	var profiles := _profiles()
+	profiles.from_config(older.to_config())
+	check_eq(_key_of(profiles, "keyboard_1", "jump"), KEY_C, "jump is still on C, where back ships now")
+	check_eq(_key_of(profiles, "keyboard_1", "back"), KEY_SPACE, "back takes the key jump left")
+	check_eq(_key_of(profiles, "keyboard_2", "left"), KEY_X, "the other player's layout is as it was")
+	var again := _profiles()
+	again.from_config(profiles.to_config())
+	check_eq([_key_of(again, "keyboard_1", "jump"), _key_of(again, "keyboard_1", "back")], [KEY_C, KEY_SPACE], "saved and read so")
+	# The key it left was given away as well: the next one in line.
+	older.bind("keyboard_1", "shoot", WimiInputEvents.key(KEY_SPACE))
+	profiles.from_config(older.to_config())
+	check_eq([_key_of(profiles, "keyboard_1", "jump"), _key_of(profiles, "keyboard_1", "shoot"), _key_of(profiles, "keyboard_1", "back")],
+			[KEY_C, KEY_SPACE, KEY_F], "back takes what shoot left")
+	# One of a swapped pair renamed.
+	var config := ConfigFile.new()
+	config.set_value("profiles", "keyboard_1", {"jump": {"type": "key", "physical": KEY_F}, "fire": {"type": "key", "physical": KEY_SPACE}})
+	profiles.from_config(config)
+	check_eq([_key_of(profiles, "keyboard_1", "jump"), _key_of(profiles, "keyboard_1", "shoot")], [KEY_F, KEY_SPACE], "the pair stays swapped")
+
+
+func test_bindings_of_actions_this_build_lacks_are_written_back() -> void:
+	var config := ConfigFile.new()
+	var teleport := {"type": "key", "physical": KEY_T}
+	config.set_value("profiles", "keyboard_1", {"teleport": teleport, "jump": {"type": "key", "physical": KEY_Z}, "junk": 5, "y".repeat(200): teleport})
+	config.set_value("profiles", "pad_1", {"teleport": {"type": "joy_button", "button": JOY_BUTTON_Y}})
+	var profiles := _profiles()
+	profiles.from_config(config)
+	check(not profiles.is_rebound("pad_1"), "nothing of this build's is rebound on the pad")
+	profiles.remove_profile("pad_1")
+	profiles.add_profile("pad_1", PAD, BUTTONS)
+	var written := profiles.to_config()
+	check_eq(written.get_value("profiles", "keyboard_1"), {"jump": {"type": "key", "physical": KEY_Z}, "teleport": teleport}, "beside the player's jump")
+	check_eq(written.get_value("profiles", "pad_1"), {"teleport": {"type": "joy_button", "button": JOY_BUTTON_Y}}, "and alone, through a pad unplugged")
+	profiles.reset("keyboard_1")
+	check(not profiles.to_config().has_section_key("profiles", "keyboard_1"), "a reset forgets them")
+	profiles.reset_all()
+	check(not profiles.to_config().has_section("profiles"), "and so does resetting everything")

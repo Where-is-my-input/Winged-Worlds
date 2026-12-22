@@ -88,6 +88,11 @@ const MSAA_LABELS: PackedStringArray = ["Off", "2x", "4x", "8x"]
 ## and a quality preset may set (a game value joins them with "display": true in
 ## its definition).
 const DISPLAY_KEYS: PackedStringArray = ["window_mode", "window_size", "vsync", "max_fps", "render_scale", "msaa", "fxaa", "render_height"]
+## The most actions, characters in a name and inputs in a column kept in
+## `_unknown_bindings`: a file is anyone's to edit.
+const MAX_UNKNOWN_ACTIONS := 64
+const MAX_UNKNOWN_NAME := 64
+const MAX_UNKNOWN_INPUTS := 8
 ## The file's name for each binding column.
 const SLOT_KEYS := {WimiInputEvents.Slot.KEYBOARD: "keyboard", WimiInputEvents.Slot.PAD: "pad"}
 
@@ -188,9 +193,11 @@ const SLOT_KEYS := {WimiInputEvents.Slot.KEYBOARD: "keyboard", WimiInputEvents.S
 @export_group("Values")
 ## Game-defined options: key -> default, or key -> {"default": v, "min", "max",
 ## "step", "choices": Array, "choice_labels": Array, "label": String,
-## "tooltip": String, "tab": String, "section": String}. Keys with a "label"
-## are shown by WimiSettingsMenu, on its General tab unless "tab" names
-## "Display" or "Audio", with the "tooltip" line over their row. "section"
+## "tooltip": String, "tab": String, "group": String, "percent": bool,
+## "section": String}. Keys with a "label" are shown by WimiSettingsMenu, on its
+## General tab unless "tab" names "Display", "Audio" or "Controls" (there under
+## the heading of the bindable group "group" names), with the "tooltip" line over
+## their row; "percent" shows 1.0 as 100%. "section"
 ## files the value under its own ConfigFile section (a game's graphics
 ## switches under [graphics], say) instead of `values_section`.
 @export var definitions: Dictionary = {}
@@ -213,6 +220,11 @@ const SLOT_KEYS := {WimiInputEvents.Slot.KEYBOARD: "keyboard", WimiInputEvents.S
 ## the camera's stick, the key and pad button that open the menu. set_binding()
 ## refuses them (reserved_by()). What a file already has is left as it is.
 @export var reserved_actions: PackedStringArray = []
+## Bindable actions with one column that stays the game's: action -> its Slot, e.g.
+## {"look_left": WimiInputEvents.Slot.PAD} for a camera whose keys can change and
+## whose stick can't. That column takes no other input, can't be cleared and isn't
+## read from a file, and no other action may take its inputs (reserved_by()).
+@export var reserved_slots: Dictionary = {}
 ## Stick deadzone groups: name -> actions sharing one deadzone setting, e.g.
 ## {"move": ["move_left", ...], "look": ["look_left", ...]}.
 @export var deadzone_groups: Dictionary = {}
@@ -245,6 +257,9 @@ var _defs: Dictionary = {}
 var _values: Dictionary = {}
 ## action -> {Slot -> Array[InputEvent]} as the project shipped them.
 var _default_events: Dictionary = {}
+## What the file binds for actions this build doesn't have (renamed, removed, or
+## a newer build's): action -> {column: inputs}, written back by to_config().
+var _unknown_bindings: Dictionary = {}
 var _default_deadzones: Dictionary = {}
 var _display_defaults: Dictionary = {}
 ## bus -> its level in dB when first seen, shared by every instance.
@@ -1066,7 +1081,9 @@ func _default_size() -> int:
 ## converted to. `options`: "min", "max", "step" (numbers), "choices" (allowed
 ## values), "choice_labels", "label" (shown by a menu when present),
 ## "tooltip" (a line a menu shows with it), "tab" (the menu's tab for it),
-## "section" (its ConfigFile section, `values_section` by default).
+## "group" (the heading it goes under on the Controls tab), "percent" (a menu
+## shows 1.0 as 100%), "section" (its ConfigFile section, `values_section` by
+## default).
 func define(key: String, default_value: Variant, options: Dictionary = {}) -> void:
 	var definition := options.duplicate()
 	definition["default"] = default_value
@@ -1286,8 +1303,9 @@ func get_binding(action: String, slot: int) -> InputEvent:
 ## D-pad up"), or WimiInputEvents.NONE_LABEL.
 func binding_label(action: String, slot: int, style: WimiInputEvents.PadStyle = WimiInputEvents.PadStyle.BOTH) -> String:
 	var names := PackedStringArray()
-	for event in get_bindings(action, slot):
-		names.append(WimiInputEvents.label(event, style))
+	# Once each, though a pad input may be bound for several devices.
+	for data: Dictionary in _slot_dicts(action, slot):
+		names.append(WimiInputEvents.label(WimiInputEvents.from_dict(data), style))
 	return WimiInputEvents.NONE_LABEL if names.is_empty() else " / ".join(names)
 
 
@@ -1304,13 +1322,23 @@ func conflicts_for(action: String, slot: int, event: InputEvent) -> PackedString
 	return out
 
 
-## The action of `reserved_actions` that has `event`, "" when none has: an input
-## that can't be bound.
+## Whether `slot` of `action` is the game's own (`reserved_slots`).
+func is_reserved_slot(action: String, slot: int) -> bool:
+	return reserved_slots.has(action) and int(reserved_slots[action]) == slot
+
+
+## The action that has `event` for good (`reserved_actions`, or `reserved_slots` in its
+## reserved column), "" when none has: an input that can't be bound.
 func reserved_by(event: InputEvent) -> String:
 	var wanted := WimiInputEvents.to_dict(event)
 	if wanted.is_empty():
 		return ""
-	for action in reserved_actions:
+	var slot := WimiInputEvents.slot_of(event)
+	var keepers := reserved_actions.duplicate()
+	for action: Variant in reserved_slots:
+		if is_reserved_slot(str(action), slot):
+			keepers.append(str(action))
+	for action in keepers:
 		if not InputMap.has_action(action):
 			continue
 		for theirs in InputMap.action_get_events(action):
@@ -1337,12 +1365,12 @@ static func _printed_key(event: InputEventKey) -> Key:
 
 
 ## Makes `event` the only input of `action` in `slot`; null clears the slot.
-## An input of the wrong kind for the slot, or a reserved one (reserved_by()),
-## is refused. Other actions that
+## An input of the wrong kind for the slot, a reserved one (reserved_by()), or any
+## for a reserved column (`reserved_slots`), is refused. Other actions that
 ## used `event` are handled per `conflict_policy`; their names are returned.
 func set_binding(action: String, slot: int, event: InputEvent) -> PackedStringArray:
 	var clashes := PackedStringArray()
-	if not InputMap.has_action(action):
+	if not InputMap.has_action(action) or is_reserved_slot(action, slot):
 		return clashes
 	if event == null:
 		clear_binding(action, slot)
@@ -1369,16 +1397,18 @@ func set_binding(action: String, slot: int, event: InputEvent) -> PackedStringAr
 	return clashes
 
 
-## Leaves `action` with no input in `slot`.
+## Leaves `action` with no input in `slot` (a reserved column stays as it is).
 func clear_binding(action: String, slot: int) -> void:
-	if not InputMap.has_action(action) or _slot_dicts(action, slot).is_empty():
+	if not InputMap.has_action(action) or is_reserved_slot(action, slot) or _slot_dicts(action, slot).is_empty():
 		return
 	_set_slot(action, slot, [])
 	_bindings_touched()
 
 
-## Every bindable action back to its shipped inputs, and the deadzones too.
+## Every bindable action back to its shipped inputs, and the deadzones too. What
+## the file held for actions this build doesn't have goes too.
 func reset_bindings() -> void:
+	_unknown_bindings.clear()
 	for action: Variant in _default_events:
 		_restore_default_events(str(action))
 	deadzones = _default_deadzones.duplicate()
@@ -1528,6 +1558,7 @@ func apply_all() -> void:
 ## Everything back to its default, applied. The file is left alone until the
 ## next save().
 func reset_all() -> void:
+	_unknown_bindings.clear()
 	_drop_trial()
 	for bus in audio_buses:
 		volumes[bus] = 1.0
@@ -1548,9 +1579,11 @@ func reset_all() -> void:
 
 ## Reads `file_path` (or its backup) over the defaults and applies it. Keys
 ## and actions the file does not mention keep their defaults, so a control
-## added in a later build still arrives bound. Returns false, changing
-## nothing, when there is no usable file; one that is there but can't be read is
-## copied first (`broken_file_suffix`), since the next save writes over it.
+## added in a later build still arrives bound. One whose default the player
+## already gave to another action takes that one's shipped input instead, or
+## none (see _read_bindings()). Returns false, changing nothing, when there is no
+## usable file; one that is there but can't be read is copied first
+## (`broken_file_suffix`), since the next save writes over it.
 ##
 ## A file from before this node (is_old_file()) goes through
 ## _convert_old_file() first; when that converts it, the file as it was is
@@ -1636,7 +1669,9 @@ func save() -> Error:
 
 
 ## Everything as a ConfigFile. Bindings are written only where they differ
-## from the shipped layout.
+## from the shipped layout, or keep an input the player also gave to another
+## action (an action reset on its own), so loading leaves both; and as they
+## were read for actions this build doesn't have.
 func to_config() -> ConfigFile:
 	var config := ConfigFile.new()
 	config.set_value(META, "version", FILE_VERSION)
@@ -1661,13 +1696,17 @@ func to_config() -> ConfigFile:
 	if not deadzones.is_empty():
 		config.set_value(INPUT, "deadzones", deadzones.duplicate())
 	var bindings := {}
+	var shared := _shared_with_a_claim()
 	for action: Variant in _default_events:
 		var changed := {}
 		for slot: int in SLOT_KEYS:
-			if is_rebound(str(action), slot):
+			if is_rebound(str(action), slot) or shared.has([str(action), slot]):
 				changed[SLOT_KEYS[slot]] = _slot_dicts(str(action), slot)
 		if not changed.is_empty():
 			bindings[str(action)] = changed
+	for action: String in _unknown_bindings:
+		if not bindings.has(action):
+			bindings[action] = (_unknown_bindings[action] as Dictionary).duplicate(true)
 	config.set_value(INPUT, "bindings", bindings)
 	return config
 
@@ -1720,16 +1759,23 @@ func from_config(config: ConfigFile) -> void:
 	bindings_changed.emit()
 
 
+## Puts the file's bindings over the defaults. The player's own win: a default
+## the file doesn't mention (an action new in this build, or one that ships on
+## another input now) gives way to a rebound action that has its input, as it
+## would have when that was bound (see _settle_defaults).
 func _read_bindings(data: Variant) -> void:
+	_unknown_bindings.clear()
 	if typeof(data) != TYPE_DICTIONARY:
 		return
 	var all: Dictionary = data
+	_keep_unknown(all)
+	var read: Array = []
 	for action in bindable_actions():
 		if not InputMap.has_action(action) or typeof(all.get(action)) != TYPE_DICTIONARY:
 			continue
 		var saved: Dictionary = all[action]
 		for slot: int in SLOT_KEYS:
-			if not saved.has(SLOT_KEYS[slot]):
+			if not saved.has(SLOT_KEYS[slot]) or is_reserved_slot(action, slot):
 				continue
 			var entries: Variant = saved[SLOT_KEYS[slot]]
 			# A hand-edited file may give one input as a lone dictionary.
@@ -1747,6 +1793,86 @@ func _read_bindings(data: Variant) -> void:
 			if valid.is_empty() and not (entries as Array).is_empty():
 				continue
 			_set_slot(action, slot, valid)
+			read.append([action, slot])
+	_settle_defaults(read)
+
+
+## Remembers the well-formed bindings of `all` for actions this build doesn't
+## have, within the MAX_UNKNOWN_ limits.
+func _keep_unknown(all: Dictionary) -> void:
+	var known := bindable_actions()
+	for name: Variant in all:
+		if _unknown_bindings.size() >= MAX_UNKNOWN_ACTIONS:
+			return
+		var action := str(name)
+		var saved: Variant = all[name]
+		if known.has(action) and InputMap.has_action(action) or action.length() > MAX_UNKNOWN_NAME or typeof(saved) != TYPE_DICTIONARY:
+			continue
+		var kept := {}
+		for slot: int in SLOT_KEYS:
+			var entries: Variant = (saved as Dictionary).get(SLOT_KEYS[slot])
+			if typeof(entries) != TYPE_ARRAY:
+				continue
+			var valid: Array = []
+			for entry: Variant in (entries as Array).slice(0, MAX_UNKNOWN_INPUTS):
+				var event := WimiInputEvents.from_dict(entry)
+				if event != null and WimiInputEvents.slot_of(event) == slot:
+					valid.append(WimiInputEvents.to_dict(event))
+			if not valid.is_empty() or (entries as Array).is_empty():
+				kept[SLOT_KEYS[slot]] = valid
+		if not kept.is_empty():
+			_unknown_bindings[action] = kept
+
+
+## The inputs the player gave to actions that don't ship on them, as [action,
+## slot, input] each: none under ALLOW, where any two actions may share one.
+func _claims() -> Array:
+	var out: Array = []
+	if conflict_policy == ConflictPolicy.ALLOW:
+		return out
+	for name: Variant in _default_events:
+		var action := str(name)
+		for slot: int in SLOT_KEYS:
+			if not is_rebound(action, slot):
+				continue
+			var shipped := _dicts_of((_default_events[action] as Dictionary).get(slot, []))
+			for data: Dictionary in _slot_dicts(action, slot):
+				if not shipped.has(data):
+					out.append([action, slot, data])
+	return out
+
+
+## The [action, slot] pairs that share an input with one of the _claims().
+func _shared_with_a_claim() -> Array:
+	var out: Array = []
+	for claim: Array in _claims():
+		for other in conflicts_for(claim[0], claim[1], WimiInputEvents.from_dict(claim[2])):
+			if not is_reserved_slot(other, claim[1]):
+				out.append([other, claim[1]])
+	return out
+
+
+## Takes the inputs in _claims() from the defaults of every other action the
+## file says nothing about (`read`: the [action, slot] pairs it does), as
+## set_binding() would have. Left with nothing, and unless the policy is
+## UNBIND, such an action gets the input the rebound one shipped with, when no
+## action it clashes with has that. An input the game keeps for itself
+## (`reserved_actions`, `reserved_slots`) is never taken: both have it then.
+func _settle_defaults(read: Array) -> void:
+	for claim: Array in _claims():
+		var action: String = claim[0]
+		var slot: int = claim[1]
+		for other in conflicts_for(action, slot, WimiInputEvents.from_dict(claim[2])):
+			if read.has([other, slot]) or reserved_actions.has(other) or is_reserved_slot(other, slot):
+				continue
+			var theirs := _slot_dicts(other, slot)
+			theirs.erase(claim[2])
+			var shipped := _dicts_of((_default_events[action] as Dictionary).get(slot, []))
+			if theirs.is_empty() and conflict_policy != ConflictPolicy.UNBIND and not shipped.is_empty() \
+					and _free_for(other, slot, shipped[0], "") \
+					and reserved_by(WimiInputEvents.from_dict(shipped[0])).is_empty():
+				theirs.append(shipped[0])
+			_set_slot(other, slot, theirs)
 
 
 func _changed(section: String, key: String, value: Variant) -> void:

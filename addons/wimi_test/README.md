@@ -94,6 +94,13 @@ step gets them, after `WIMI_GODOT_ARGS` (or its default), so the plain
 godot_args="--fixed-fps 60"
 ```
 
+**A test that changes `Engine.physics_ticks_per_second`** gets the new rate only
+from the next frame: on a busy PC a slow frame runs several steps at the old one
+back to back, and a position checked two `physics_frame`s later is wrong now and
+then. `await process_frame` after changing it (from MountainBall's
+`tests/ball_collision.gd`). To prove a test survives a slow frame, force one just
+before the change: `await process_frame`, `OS.delay_msec(120)`, `await physics_frame`.
+
 A step fails on a non-zero exit, on any `SCRIPT ERROR` in its log (but those
 its tests declared with `expect_script_error()`), or when it
 outlives the timeout. Other settings a game always wants can go in a one-line
@@ -146,6 +153,10 @@ Helpers:
   check (`... at player_test.gd:42`).
 - **Timing:** `frames(n)`, `physics_frames(n)`, `settle()`, `wait_until(cond, s)`,
   `wait_signal(sig, s)`.
+- **Redraws:** `await who_draws(root, n)` names every control under `root` that draws
+  again within `n` frames, for a HUD where nothing changes:
+  `check_eq(await who_draws(hud), PackedStringArray())`. `WimiHudPaint` (wimi_ui) is
+  the usual cure.
 - **Scratch files:** `temp_dir()` returns a per-run folder under `user://`,
   deleted at the end of the run.
 - **A longer time limit:** a suite whose tests need more than the runner's
@@ -210,13 +221,19 @@ leaked at exit" in a run is worth tracing (run with `--verbose` for what leaked)
 - `await process_frame` resumes *before* that frame's `_process` calls. Await
   twice, or use `settle()`.
 - After adding a `class_name`, import again (the runner does it by default).
+- A packed array read from a property is a copy: `wav.data.resize(n)` leaves the sound
+  empty, and an empty sound is over at the audio thread's first step, on a quick PC
+  after the test's last look and on a busy one before it. Fill an array, then assign it.
 - Headless, a game-time timer (`create_timer`) can run ahead of the wall
   clock. When the code under test measures real time (`Time.get_ticks_*`),
   wait on the clock instead:
   `await wait_until(func() -> bool: return Time.get_ticks_msec() >= until)`.
-- Send input the way a player does, `Input.parse_input_event(e)` then
+- Send input the way a player does: `WimiTestInput` (`tap_key()`, `tap_pad()`, `stick()`,
+  `click_on(item)`, `touch_on(item)`, `type_text()`, `mouse_move()`; `key()`, `pad_button()` to
+  hold; `send(event)` for any other). It uses `Input.parse_input_event(e)` and
   `Input.flush_buffered_events()`: it reaches `_input`, the focused control
-  and `_unhandled_input`, and updates the action states.
+  and `_unhandled_input`, and updates the action states. What a test leaves held down is let
+  go of after it.
 - A key event to send must come from the keyboard: Godot 4.8 gives keys
   device 16 (what `InputEventKey.new()` starts with), and the default `ui_*`
   key bindings listen to that device only. `WimiInputEvents.key()` builds a
@@ -461,6 +478,9 @@ Besides `GODOT`, `WIMI_TEST_LOGS`, `WIMI_TEST_TIMEOUT` (per suite here),
 | `WIMI_GODOT_ARGS` | Engine flags for every run; none by default here. `project.godot`'s `[wimi_test] godot_args` come after them. |
 
 These settings stay out of the environment of the Godot processes it starts.
+One is passed on, by every bash runner here: `WIMI_NET_BIND`, `127.0.0.1` unless you set
+it, so a game hosting through `wimi_net` (1.14) listens on this PC only and Windows
+asks nobody about its firewall. `"*"` lets another PC in.
 
 - **user://**: each module runs with `user://` in `build/test-user/<module>`,
   and each other suite in `build/test-user/<suite>`, emptied first (as for

@@ -48,6 +48,7 @@ text that is translated where it is shown is marked where it is written:
 |---|---|
 | `# l10n` | this line's strings are texts |
 | `# l10n-begin` ... `# l10n-end` | so are those of these lines |
+| `# l10n: a note`, `# l10n-begin: a note` | the same, and the note goes to the translators, above the text in the template and each `.po` (`#. a note`). On a line with a `tr()` it is just the note |
 | `# l10n-skip: why` | none of this line's strings is one to translate |
 | `# l10n-skip-begin: why` ... `# l10n-skip-end` | nor of these lines' |
 
@@ -91,6 +92,28 @@ and a player's name that goes through the translation.
 
 `turn_on(true)` also finds a value nothing translated inside a text that was: `tr("Winner: %s") % name`
 shows `⟦Winner: ⟧Ana`. Every name that lands in a text then has to be in `problems()`'s list.
+
+## WimiMsg
+
+A message for another machine, translated where it is shown: a host with Portuguese on its
+screen tells a guest with Japanese on theirs.
+
+```gdscript
+show_toast.rpc(WimiMsg.make("Only %s can pick up: %s", [player_name, WimiMsg.make("Carrot")]))
+
+@rpc("authority", "call_local", "reliable")
+func show_toast(msg: Array) -> void:
+    if WimiMsg.is_valid(msg):
+        toast.text = WimiMsg.text(msg)
+```
+
+- It is an Array, `[key, values...]`. A value that is an Array is a message too, translated;
+  any other (a name, a number) goes in as it is, and a player called `%s` or `{1}` breaks
+  nothing.
+- Values go in by `%s`, `%d`…, or by `{0}`, `{1}`…, which each language may put in its own
+  order. `text(msg, names)` fills any other `{name}` from the game (a button's label).
+- `is_valid()` is for what arrives: only texts, numbers and messages, with a limit to each.
+- The scan takes the first argument of `WimiMsg.make()` for a text by itself.
 
 ## Not in it
 

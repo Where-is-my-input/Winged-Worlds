@@ -34,6 +34,7 @@ extends Resource
 ## when called on that object.
 @export var key_functions: Dictionary = {
 	"tr": [0], "atr": [0], "translate": [0], "tr_n": [0, 1], "atr_n": [0, 1], "translate_plural": [0, 1],
+	"WimiMsg.make": [0],
 }
 ## Calls that show what they are given: name -> the places of those arguments.
 ## Any letter in a literal there has to go through a key function.

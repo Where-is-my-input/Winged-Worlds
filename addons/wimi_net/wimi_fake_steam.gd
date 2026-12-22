@@ -42,6 +42,8 @@ var owner_override: int = 0
 var hide_members: bool = false
 ## Answers peer_steam_id with these first: peer id -> Steam ID.
 var steam_ids: Dictionary = {}
+## The Steam IDs is_friend() says yes to.
+var friends: Array[int] = []
 ## The lobby launch_lobby() answers, once.
 var launch: int = 0
 ## Whether open_invite_dialog finds an overlay.
@@ -132,8 +134,8 @@ func persona_of(steam_id: int) -> String:
 	return String((_world()["personas"] as Dictionary).get(steam_id, ""))
 
 
-func is_friend(_steam_id: int) -> bool:
-	return false
+func is_friend(steam_id: int) -> bool:
+	return up and friends.has(steam_id)
 
 
 func create_lobby(public: bool, max_members: int) -> int:

@@ -1,4 +1,5 @@
 # wimi_audio
+| `WimiLatencyCalibration` | The sums of a latency calibration (1.11): `time_of(beat)`, `press(ms)`, `verdict()` (OK, FEW, SCATTERED), `measured_ms()`, `proposal_ms()`, the compensation to save. The game plays the beats and shows them. |
 
 Procedural sound and the plumbing to play it. A game gets working, mixed
 feedback sounds without a single audio file, and swaps any of them for a
@@ -14,6 +15,8 @@ recording later by editing one bank entry.
 | `WimiMusicLayers` | Music that grows with the action: loops of one length as one track, the later ones fading in and out with an `intensity`. |
 | `WimiAudioGate` | Node: mutes or fades a set of buses and puts them back exactly as the player had them. |
 | `WimiAudioBus` | Static helpers: create missing buses (with limiter/reverb), slider volume get/set. |
+| `WimiSoundMeter` | Static: a set of sounds measured (loudness, clicks, seams) and whether one is heard over another, for a test. |
+| `WimiSoundRecorder` | Node: records what a running game sounds like into a WAV, with its loudest moments. |
 
 No dependencies. Everything works headless (the tests check sample data, voice
 logic and bus setup, not audible output).
@@ -29,6 +32,7 @@ Register the nodes as autoloads (Project Settings > Autoload):
 
 If the game already has a `class_name Sfx` or `Music`, pick another name; code
 that must not name an autoload can use `WimiSfx.instance` / `WimiMusic.instance`.
+It is the one last added; when that leaves, the one before it is back.
 
 Buses (names are exports; defaults shown). Missing ones are created at
 startup, so a project without a bus layout works; a bus the layout defines is
@@ -164,9 +168,13 @@ one-shot, 0.008 s; 0 ends it dry), `lowpass`, `highpass`,
 damping} or [delay, feedback, taps]), and for loops `loop` (seconds),
 `loop_mode` ("crossfade": the material past the end is faded into the start
 over `loop_fade`, 0.05 s, optionally `loop_equal_power`; "wrap": tails past
-the end are added back onto the start, for loops of notes or drops).
+the end are added back onto the start, for loops of notes or drops). And, since 1.9:
+`drive` (overdrive, 1 warm to 8 torn), `room` ({"seconds": 0.8, "wet": 0.25, "dark": 2000,
+"predelay": 0.012, "size": 1.0}: a reverb tail, `wet` 1 as loud as what went in, 0.3 a room
+you notice; the same one on every sound of a game puts them all in one place) and `stereo`
+(two sides: the room and every `wide` layer differ on each, the rest is the same on both).
 
-Layer keys: `wave` (sine, square, triangle, saw, noise), `freq` (Hz, or
+Layer keys: `wave` (sine, square, triangle, saw, noise, struck, grains), `freq` (Hz, or
 [from, to] for a glide; `glide`: "exp" or "linear"), `harmonics` (amplitudes of
 partials 2, 3...), `duty` (square), `length`, `at` (start offset s), `volume`,
 `attack` + `decay` (linear attack s, exponential decay 1/s) or `adsr`
@@ -174,6 +182,25 @@ partials 2, 3...), `duty` (square), `length`, `at` (start offset s), `volume`,
 [from, to] sweep), `highpass`, `bandpass` ([hz, q] or [from, to, q]),
 `echo`, `seed` (noise), `notes` + `step` (the layer repeated per note,
 `step` seconds apart).
+
+What gives a sound a body instead of a beep (1.9):
+
+| Key | What it does |
+|---|---|
+| `"wave": "struck"`, `modes` | Something hit: every mode, `[ratio to freq, loudness, decay 1/s]`, rings and dies on its own. A bell, an iron bar, glass, bone and wood are only different lists. |
+| `"wave": "grains"`, `density`, `freq`, `grain_decay`, `bend`, `even` | Many tiny hits: `density` a second (or [from, to]), pitches between the two of `freq`: a fire's crackle, gravel, chains, and with `bend` 1.5 bubbles. `even` 1 spaces them like a wheel. |
+| `color` (noise) | "pink" (fire, breath) or "brown" (a rumble). |
+| `formants`, `formant_wander` | A mouth: `[[hz or [from, to], q, gain], ...]` side by side, straying by `[times a second, share]`. |
+| `flutter` | `[times a second, depth]` or `[.., .., gaps]`: loudness that comes and goes at random, where `tremolo` beats. |
+| `wander` (sine to saw) | `[times a second, share]`: a pitch that can't hold still. |
+| `drive`, `release` | Overdrive; a fade over the layer's last seconds, for one cut while it sounds. |
+| `wide`, `pan` (stereo) | Its own noise on each side; -1 left to 1 right. |
+
+```gdscript
+const BELL := {"stereo": true, "room": {"seconds": 0.8, "wet": 0.3, "dark": 1500.0}, "layers": [
+	{"wave": "struck", "freq": 311.0, "length": 2.0, "modes": [[0.5, 0.4, 1.5], [1.0, 0.9, 2.2], [1.19, 0.6, 2.9],
+		[2.0, 0.7, 3.4], [2.66, 0.35, 4.6], [4.16, 0.9, 5.5], [5.43, 1.0, 6.5]]}]}
+```
 
 Engine functions, usable directly on `PackedFloat32Array`s:
 `oscillator` (PolyBLEP square/saw, phase-accumulated glide, harmonics),
@@ -184,7 +211,9 @@ wraps without a crossfade), `apply_attack_decay`, `apply_adsr`, `apply_fades`,
 state-variable LP/HP/BP), `soft_limit`, `peak`, `short_term_rms`,
 `loudness_db`, `normalize_peak`, `normalize_loudness`, `fade_tail`,
 `make_loop`, `wrap_tail`, `to_wav` (with a wrap guard so loops never click),
+`struck`, `grains`, `tint_noise`, `wander_curve`, `apply_flutter`, `formants`, `drive`, `room`,
 `decode_wav`, `analyze`, `export_wavs`, `bake`, `stale_bakes`, `loop_baked`, `render`, `render_layer`, `stream`,
+`render_wav`, `render_wavs` (many at once on the worker threads: what `bake` and `export_wavs` use),
 `fingerprint`, `clear_cache`.
 
 `to_wav`'s `loop_mode` is how a loop plays: `LOOP_FORWARD` (the default),
@@ -319,6 +348,32 @@ the player had muted stays muted). Silencing again mid-fade goes quiet from
 there; leaving the tree always restores. If the player moves a volume slider
 while the gate holds, pass the new value through `set_saved_volume_db()`.
 
+## WimiSoundMeter
+
+A set of sounds measured for whoever can't hear them, in a test or a table (static):
+
+- `measure(stream)`: length, peak and loudness (`WimiSynth.analyze`), `clear_db` (1 to 4 kHz,
+  where the ear is sharpest), `small_db` (over 200 Hz, what a laptop gives back), `centroid`,
+  `dc`, `start` and `end` (a click?), `seam` (a loop's jump). `measure_all(streams)` on every
+  core, `table(measured)` to print.
+- `over(call["clear"], other["clear"], other_db, at, bed)`: by how many dB a call to the player
+  speaks over what plays along with it, at a known moment or at the worst one, an ambience
+  under both. 4 dB is clearly over it.
+- `apart([[name, seconds, levels], …])`: how far each part of a cue stands over the others.
+
+```gdscript
+var heard := WimiSoundMeter.measure_all({"bell": bell, "crash": crash})
+check(heard["bell"]["clipped"] == 0 and heard["bell"]["end"] < 0.001)
+check(WimiSoundMeter.over(heard["bell"]["clear"], heard["crash"]["clear"]) >= 4.0)
+```
+
+## WimiSoundRecorder
+
+A node that records what a running game sounds like, `--headless` too, in real time:
+`start(bus)`, `stop()`, `note(event)` as sounds begin, then `save_wav(path)`,
+`level(from, to)` (`rms_db`, `peak_db`) and `loudest(count)`: the loudest moments and what
+had just begun there. `seconds()`, `lost_frames()`, `samples`. A minute takes 21 MB of memory.
+
 ## Demo
 
 `demo/audio_demo.tscn` (in the gallery): a button per example sound (wired
@@ -329,10 +384,11 @@ crossfade and a sting, and the gate. No autoloads needed.
 
 `bash addons/wimi_test/run_tests.sh --test=wimi_audio` from the project root:
 synthesis (waves, glide, noise, envelopes, filters, limiter,
+struck bodies, grains, coloured noise, a room, drive, formants, flutter, stereo,
 loudness, loops, WAV round trip, wrap guard, ping-pong loops, full scale,
 recipes, caches, export, bakes and what makes them stale), the
 example recipes (no clipping, on their loudness targets, seamless loop), SFX
 pools (caps, stealing, voices reused in turn, a start partway in, important cues, cooldowns, frame cap, missing files, quitting mid-sound,
 buttons, voices that follow a moving node in 2D and 3D, per-event distance, unit size and distance filter),
 music layers (order, easing, heard together in the mixer), moving the focus, music (fallbacks, equal-power crossfade, stings, paused tree, track gains, no-repeat random picks, ducking, a silent mode) and
-the gate (exact restore, fades, kept buses), plus the delay a hard limiter adds (measured in the mixer) and the demo's controls.
+the gate (exact restore, fades, kept buses), the meter (each number on a sound made to have it), the recorder (levels, moments, the file), plus the delay a hard limiter adds (measured in the mixer) and the demo's controls.

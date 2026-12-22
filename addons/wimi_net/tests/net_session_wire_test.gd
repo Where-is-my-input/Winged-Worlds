@@ -246,6 +246,24 @@ func test_public_data_is_capped_and_rate_limited() -> void:
 	check(not host.info_of(gid).has("key0"), "the oversized one never got in")
 
 
+func test_a_huge_change_is_dropped_before_it_is_gone_through() -> void:
+	var config := _quick_config(0.0)
+	var pair := await connected_pair(config, config)
+	var host := pair[0]
+	var guest := pair[1]
+	var gid := guest.my_id()
+	# Cleaned, both would fit max_info_bytes: only the first is worth cleaning.
+	guest._wire.info.rpc_id(1, {"t": "x".repeat(1000)})
+	var cut := {"t": "x".repeat(config.max_info_text)}
+	check(await wait_until(func() -> bool: return host.info_of(gid) == cut), "long text is cut")
+	guest._wire.info.rpc_id(1, {"n": 1, "t": "x".repeat(config.max_auth_bytes)})
+	guest._wire.info.rpc_id(1, {"n": 2, "k".repeat(config.max_auth_bytes): 1})
+	await _pause(0.5)
+	check_eq(host.info_of(gid), cut, "over max_auth_bytes: dropped whole")
+	guest._wire.info.rpc_id(1, {"n": 3})
+	check(await wait_until(func() -> bool: return host.info_of(gid) == {"n": 3}), "the next is heard")
+
+
 func test_a_guest_paces_its_changes_and_the_last_one_arrives() -> void:
 	var config := _quick_config(0.0)
 	config.info_rate = 5.0

@@ -56,11 +56,12 @@ Depends on `wimi_storage` (the ban list's atomic save).
 
 | Class | What it is |
 |---|---|
-| `WimiNetConfig` (Resource) | AppID, lobby game tag, protocol version, port, max players, timeouts, message limits, rate limits, public data limits (`max_info_bytes`, `max_info_text`, `info_rate`, `info_burst`), the ping (`ping_interval`, `share_pings`), `rejoin_wait`, `prefer_typed_name`, `relay_guests`, `enet_keep_unreliable`, `enet_silence_limit`, presence strings, and every user-facing text (`texts` overrides `DEFAULT_TEXTS`; `text(key, args)` runs `tr()`, `has_text(key)`; static `fill(template, values)`). |
+| `WimiNetConfig` (Resource) | AppID, lobby game tag, protocol version, port, max players, timeouts, message limits, rate limits, public data limits (`max_info_bytes`, `max_info_text`, `info_rate`, `info_burst`), the ping (`ping_interval`, `share_pings`), `rejoin_wait`, `rejoin_check`, `prefer_typed_name`, `relay_guests`, `enet_keep_unreliable`, `enet_silence_limit`, presence strings, and every user-facing text (`texts` overrides `DEFAULT_TEXTS`; `text(key, args)` runs `tr()`, `has_text(key)`; static `fill(template, values)`). |
 | `WimiNetTexts` (static) | Those texts in other languages, ready for `config.texts`: `PT_BR` (Brazilian Portuguese). The same keys and placeholders as `DEFAULT_TEXTS` (`tests/net_texts_test.gd` checks). Copy one (`PT_BR.duplicate()`), or merge a game's own words over a few keys (`PT_BR.merged({"session_full": "..."}, true)`). |
-| `WimiNetSession` (Node) | `host(mode)`, `host_lan(port, bind)`, `host_server(port, bind)`, `host_steam(public)`, `host_custom(peer)`, `join_lan(addr, port)`, `join_steam(lobby)`, `join_custom(peer)`, `leave_session()`, `kick()`, `ban()`, `request_lobbies(public, filters, open_slots)`, `lobby_tags` / `set_lobby_tags()`, `guests_on_the_way()`, `invite_friends()`, `send_snapshot(peer, value)`, `broadcast_snapshot(value)`, `hold_messages()` / `release_messages()` / `is_holding_messages()`, `hold_roster()` / `release_roster()` / `is_holding_roster()`, `allow_silence(seconds, peer)`, `request_sender()`, `my_id()`, `name_of()`, `set_my_info(info)` / `my_info` / `info_of(peer)`, `ping_ms(peer)`, `refusal_key` / `refusal_values` (the last refusal, guest), `last_end` (left, host left, lost), `held_places()` / `held_place(peer)` / `place_time_left(peer)` / `give_up_place(peer)` / `returned_from(peer)` (see "Coming back after a drop"), `start_from_command_line()`, `parse_command_line()` (static), `use_steam_service()`; signals `status`, `connection_failed`, `session_started`, `session_ended`, `peer_joined`, `peer_left`, `place_held`, `player_returned`, `place_ended`, `roster_changed`, `welcome_received`, `lobbies_listed`, `snapshot_received`, `snapshot_failed`; hooks `join_extra`, `join_validator`, `place_keeper`, `welcome_extra`, `welcome_validator` (may await), `key_adopter`, `lobby_world`, `legacy_refusal`, `legacy_reply`, `invite_handler`, `info_validator`. |
+| `WimiNetSession` (Node) | `host(mode)`, `host_lan(port, bind)`, `host_server(port, bind)`, `listen_address()` (static), `hosting_port()`, `hosting_address()`, `host_steam(public)`, `host_custom(peer)`, `join_lan(addr, port)`, `join_steam(lobby)`, `join_custom(peer)`, `leave_session()`, `kick()`, `ban()`, `request_lobbies(public, filters, open_slots)`, `lobby_tags` / `set_lobby_tags()`, `guests_on_the_way()`, `is_friend(peer)` (host, over Steam: also at the door, in `join_validator`), `invite_friends()`, `send_snapshot(peer, value)`, `broadcast_snapshot(value)`, `hold_messages()` / `release_messages()` / `is_holding_messages()`, `hold_roster()` / `release_roster()` / `is_holding_roster()`, `allow_silence(seconds, peer)`, `request_sender()`, `my_id()`, `name_of()`, `set_my_info(info)` / `my_info` / `info_of(peer)`, `ping_ms(peer)`, `refusal_key` / `refusal_values` (the last refusal, guest), `last_end` (left, host left, lost), `held_places()` / `held_place(peer)` / `place_time_left(peer)` / `give_up_place(peer)` / `returned_from(peer)` (see "Coming back after a drop"), `start_from_command_line()`, `parse_command_line()` (static), `use_steam_service()`; signals `status`, `connection_failed`, `session_started`, `session_ended`, `peer_joined`, `peer_left`, `place_held`, `player_returned`, `place_ended`, `roster_changed`, `welcome_received`, `lobbies_listed`, `snapshot_received`, `snapshot_failed`; hooks `join_extra`, `join_validator`, `place_keeper`, `welcome_extra`, `welcome_validator` (may await), `key_adopter`, `lobby_world`, `legacy_refusal`, `legacy_reply`, `invite_handler`, `info_validator`. |
 | `WimiSteamService` (Node) | GodotSteam behind a small API: `start()`, `available()`, `reason()`, lobbies (`create_lobby`, `join_lobby`, `leave_lobby`, `lobby_data`, `is_lobby_member`, `lobby_member_count`...), `request_lobbies(public, filters, open_slots)`, rich presence, `open_invite_dialog`, `create_host_peer`/`create_client_peer`, `peer_steam_id`, `persona_of`, `is_friend`, `filter_text`, `refuse_accounts`, `launch_lobby()`, Steam's on-screen keyboard (`has_gamepad_keyboard()`: in Big Picture or on a Steam Deck; `ask_text(text, title, max_length, done)` calls `done(accepted, text)` once, and is a `WimiKeypadDialog.external_entry` as it stands); statics `refusal_here()`, `plugin_loaded()`, `old_editor_api()`, `init_steam()`. `MAX_MESSAGE_BYTES` = 512 KB. |
 | `WimiFakeSteam` (Node) | Test double of `WimiSteamService`: an in-process "Steam" shared by every fake (lobbies, members, names); with `peer_port` its peers are localhost ENet so a session's whole Steam path runs in a test. Records what it was asked. `reset_world()`, `add_lobby()`; `shift_ids` makes its joiners report another peer id than the host knows them by; `big_picture` or `deck` gives it an on-screen keyboard, `asked_texts` records what it was asked, `type_text()` answers. |
+| `WimiLanFinder` (Node) | Games on the same network, found without typing an address: `session` (called out by itself while it hosts over LAN with room left), `look(on)`, `games()` ({address, port, host, world, players, max}), signal `changed`; `world`, `calls`, `port` (the one after the game's by default). See "Finding games on the network (1.16)". |
 | `WimiMatchmaker` (Node) | Finds a partner over Steam by lobby tags, driven by a session: `start(tags)`, `set_tags()`, `cancel()`, `close()`, `stages` (tag pairings, wider after a wait), the higher-id-gives-way tie-break, later stages only with hosts who reached them (`both_waited`, `accepts()` for the door), never leaving a guest on the way in, failed lobbies skipped; signals `matched`, `lobby_opened`, `join_failed`, `stage_reached`, `state_changed`, `stopped`. See "Finding a partner by lobby tags". |
 | `WimiSteamLobbies` (static) | Lobby metadata schema (`KEY_*`), `host_data()`, `refusal()`, `listable()` (filter, dedupe, friends first, cap), `clean_entry()`, `describe()`, `clean_text()` (drops hidden/bidi/zero-width/private-use, caps combining marks), `lobby_from_args()`, `connect_string()`. |
 | `WimiNetProtocol` (static) | Handshake `encode_join`/`decode_join`/`join_refusal`/`join_refusal_message`/`encode_welcome`/`encode_refusal(reason, key, values)`/`decode_reply` (size-capped, field-checked; `WIRE`), `clean_key()` / `clean_values()` (a refusal's key and values), `clean_info()` (a player's public data made safe); snapshots `pack_variant`/`unpack_variant`, `pack_json`/`unpack_json` (zstd/deflate, decompression-bomb guard), `split()`, `message_bytes()`. |
@@ -73,6 +74,7 @@ Depends on `wimi_storage` (the ban list's atomic save).
 | `WimiShiftedIdPeer` | A client `MultiplayerPeerExtension` around any client peer that reports another unique id than the one its host knows it by (what Steam did in Understand's playtest): for testing that a game asks `my_id()`. |
 | `WimiLagProxy` | Threaded localhost UDP relay with delay/jitter/loss/reorder/spike `PROFILES` ("lan", "home", "far", "bad"). Always `stop()` it. |
 | `WimiSnapshotClock` | Render clock for interpolating snapshots with adaptive jitter delay, extrapolation and stall recovery; `heard()`, `advance()`, `add_sample()`, `sample()`, looks. |
+| `WimiHostClock` | A guest's clock kept to the host's, for what each machine moves by itself from the time (a sun, planets, traffic): `hear(host_time, asked_at, now)`, `follow(own_time, delta, now)` (true: set it to `host_time(now)`), `rate`; the class's header shows the two messages it needs. |
 
 ## The door
 
@@ -127,7 +129,9 @@ frame is done.
   the Dictionary to keep, or anything else to turn it away; at most
   `config.info_rate` / `info_burst` changes per guest) and shown to everyone as
   `players[id]["info"]` (`info_of(id)`), with `roster_changed`. A guest sends
-  at most `info_rate` changes a second, its latest last. A game that never sets
+  at most `info_rate` changes a second, its latest last. A change bigger than
+  `config.max_auth_bytes` as it arrives (no session sends one: `set_my_info`
+  refuses it) is dropped before the host goes through it. A game that never sets
   any sees the roster it always had.
 - **The ping**: every `config.ping_interval` (2 s; 0 turns it off) the host
   sends each guest a small unreliable ping and times the reply.
@@ -204,6 +208,7 @@ mm.stages = [
 add_child(mm)
 mm.matched.connect(func(role: int) -> void: ...)    # WimiNetSession.Role
 mm.start({"offer": "ja", "want": "pt"})              # false without Steam
+mm.start({"offer": "ja", "want": "pt"}, 3.0)         # its first search in 3 s (1.14)
 mm.set_tags({"offer": "ja", "want": "en"})           # restarts, retags the open lobby
 mm.cancel()                                          # closes and leaves the open lobby
 mm.close()                                           # stays, closed to searches
@@ -272,6 +277,31 @@ Underneath, usable on their own:
 
 Nothing on the wire changes: lobby data only. A game that keeps its
 `protocol_version` stays compatible with its previous build.
+
+## Finding games on the network (1.16)
+
+```gdscript
+var finder := WimiLanFinder.new()
+finder.session = Net          # calls out by itself while Net hosts over LAN
+add_child(finder)
+finder.changed.connect(func() -> void: fill(finder.games()))
+finder.look(true)             # while the join screen is up; false when it closes
+# a game picked:
+Net.join_lan(game["address"], game["port"])
+```
+
+A host with room left calls out once a second, by UDP broadcast on the port after the
+game's own; one not heard for 3.5 s is off the list. Only the same `game_tag` and
+`protocol_version` hear each other. `wimi_app` does all of this with
+`WimiAppConfig.find_lan_games`.
+
+- **What is told:** the host's name, `world`, the port and how many play, to everybody on
+  the network. A game that lets its host keep quiet sets `calls = false`.
+- What is heard is checked and cleaned as a Steam lobby's data is; anybody on the network
+  may call, so a listed game is only an address to try: the door decides, as ever.
+- `look()` is false when another copy of the game on the same PC looks already. Networks
+  that keep their devices apart (a guest Wi-Fi) carry no broadcast: keep the address field.
+- A game that hosts on this PC only (every test run) is called out on this PC only.
 
 ## Unreliable messages over ENet (1.8)
 
@@ -393,8 +423,9 @@ net.place_ended.connect(func(id: int, info: Dictionary, ran_out: bool) -> void: 
   connection is let go of there and then (`peer_left`, and `place_held` when
   the game holds it) and closed, so they aren't refused as one too many, and
   get their own name and key, not "Ana (2)". So with `rejoin_wait` on, a key is
-  one guest: two guests sharing a profile push each other out. (A guest sharing
-  the host's own key is still told apart, as `key#2`.)
+  one guest: two guests sharing a profile push each other out, unless
+  `rejoin_check` is on too (below). (A guest sharing the host's own key is
+  still told apart, as `key#2`.)
 - **The peer id changes.** `player_returned(id, was, info)` comes right after
   their `peer_joined`; `returned_from(id)` answers already inside it.
   `peer_left` comes for every drop, with `held_places()` already saying whether
@@ -425,6 +456,27 @@ talk. A guest of a host that says no goodbyes always reads `HOST_LEFT`.
 
 What the game does with the place (the role, what was held, the state to send
 again) is its own: `send_snapshot` in `player_returned` is a start.
+
+### Crashed, or a second copy? (1.15)
+
+**`config.rejoin_check`** (seconds; 0, the default, is off) is for a game that keeps
+each player's things under their key, and lets two copies on one PC, which share a
+profile, play together. When somebody knocks with the key (over Steam, the account)
+of a player who is still connected, the host asks that connection whether anybody
+is there, for that long at most:
+
+- **an answer:** they are two copies. The newcomer gets `key#2`, as with neither
+  setting, and nobody is pushed out;
+- **silence:** a crash the host hadn't noticed yet. The old connection is let go of
+  there and then (`peer_left`, while `player_key_of` still knows them, so the game
+  can save them), and the newcomer is in under their own key.
+
+It works alone, with no places held and no goodbyes (`rejoin_wait` 0), or beside
+`rejoin_wait`. The newcomer waits at the door meanwhile, so keep it well under
+`enet_auth_timeout` (raise that one if need be), and longer than a slow PC may stand
+still: a copy that doesn't answer in time is taken for a crashed one. A guest that
+holds its messages answers too: it says it is there by itself, 4 times a second. No
+message changes: a host or guest without it is as before.
 
 ## Moving a game onto wimi_net
 
@@ -488,6 +540,12 @@ Net.join_steam(entry["id"])
 Command line (after `--`): `--host-lan`, `--join-lan=ADDR[:PORT]`,
 `--name=NAME`, `--server --port=N --bind=ADDR` (dedicated, no local player),
 `--no-steam`; Steam's own `+connect_lobby <id>` joins that lobby.
+
+Without an address, `host_lan()` and `host_server()` listen on every network, and in a test run on this PC
+only (`listen_address()`, 1.14): a run with `--script`, or one `wimi_test`'s bash runners started, which set
+`WIMI_NET_BIND=127.0.0.1`. Otherwise Windows asks about the firewall for each test. Ask for `"*"` (`--bind=*`)
+to listen on every network whatever the run. A test that opens a peer of its own calls
+`peer.set_bind_ip("127.0.0.1")` before `create_server()`.
 
 Tests run two sessions in one process, each in its own branch with its own
 `SceneMultiplayer` (see `tests/net_case.gd`); RPCs need the session at the same

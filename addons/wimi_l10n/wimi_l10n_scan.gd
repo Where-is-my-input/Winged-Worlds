@@ -14,9 +14,12 @@ extends RefCounted
 ##   # l10n                     this line's strings are texts, translated where
 ##                              they are shown (a const table's labels, a key
 ##                              another machine words)
+##   # l10n: <note>             the same, with a note for whoever translates them
 ##   # l10n-skip: <why>         none of this line's strings is a text to translate
 ##   # l10n-begin, # l10n-end   the same for the lines between, and so
 ##   # l10n-skip-begin: <why>, # l10n-skip-end
+## A line with a tr() may have a note too, and # l10n-begin: <note> gives one to each text up
+## to its end. The template shows it above the text ("#. ...").
 ## The config's key_fields and key_variables mark theirs without a comment.
 ##
 ## Any other string is untranslated when it goes to a text property or a
@@ -31,13 +34,15 @@ const DISABLED := "2" # Node.AUTO_TRANSLATE_MODE_DISABLED, as a scene writes it
 const ALWAYS := "1"
 
 var config: WimiL10nConfig
-## WimiL10nCatalog.message_id(text, context) -> {id, context, plural, refs (the
+## WimiL10nCatalog.message_id(text, context) -> {id, context, plural, notes, refs (the
 ## files it is in)}, in the order found.
 var entries: Dictionary = {}
 ## "file:line: "text"" of each string that isn't translated.
 var untranslated: PackedStringArray = PackedStringArray()
 ## "file:line: why" of each string left out by a comment ("" without a reason).
 var skipped: PackedStringArray = PackedStringArray()
+## line -> the note for translators on it, of the script being read.
+var _notes: Dictionary = {}
 
 
 func _init(with: WimiL10nConfig = null) -> void:
@@ -75,12 +80,12 @@ func files_under(path: String, extension: String) -> PackedStringArray:
 	return out
 
 
-func add(text: String, plural: String, file: String, context: String = "") -> void:
+func add(text: String, plural: String, file: String, context: String = "", note: String = "") -> void:
 	if text.is_empty():
 		return
 	var key := WimiL10nCatalog.message_id(text, context)
 	if not entries.has(key):
-		entries[key] = {"id": text, "context": context, "plural": plural, "refs": PackedStringArray()}
+		entries[key] = {"id": text, "context": context, "plural": plural, "refs": PackedStringArray(), "notes": PackedStringArray()}
 	var entry: Dictionary = entries[key]
 	if String(entry["plural"]).is_empty():
 		entry["plural"] = plural
@@ -88,6 +93,10 @@ func add(text: String, plural: String, file: String, context: String = "") -> vo
 	if not refs.has(file):
 		refs.append(file)
 		entry["refs"] = refs
+	var notes: PackedStringArray = entry["notes"]
+	if not note.is_empty() and not notes.has(note):
+		notes.append(note)
+		entry["notes"] = notes
 
 
 # --- scenes --------------------------------------------------------------------
@@ -305,6 +314,8 @@ func _string(code: Array[Token], first: int, last: int, text: String, stack: Arr
 			var literals: PackedStringArray = arguments.get(frame.argument, PackedStringArray())
 			literals.append(text)
 			arguments[frame.argument] = literals
+			if _notes.has(line):
+				arguments["note"] = _notes[line]
 			calls[frame] = arguments
 			_refuse_filled_in(code, last, text, line, file)
 			return
@@ -313,7 +324,7 @@ func _string(code: Array[Token], first: int, last: int, text: String, stack: Arr
 			return
 	if mark == "text" or keyed:
 		if _has_letters(text):
-			add(text, "", file)
+			add(text, "", file, "", String(_notes.get(line, "")))
 			_refuse_filled_in(code, last, text, line, file)
 		return
 	for outer: Frame in stack:
@@ -338,13 +349,14 @@ func _is_context(frame: Frame) -> bool:
 func _add_call(frame: Frame, arguments: Dictionary, file: String) -> void:
 	var places := _places(config.key_functions, frame)
 	var context := String(arguments.get("context", ""))
+	var note := String(arguments.get("note", ""))
 	if places.size() == 2 and arguments.has(places[0]) and arguments.has(places[1]) \
 			and (arguments[places[0]] as PackedStringArray).size() == 1:
-		add(arguments[places[0]][0], arguments[places[1]][0], file, context)
+		add(arguments[places[0]][0], arguments[places[1]][0], file, context, note)
 		return
 	for place: int in places:
 		for text: String in arguments.get(place, PackedStringArray()):
-			add(text, "", file, context)
+			add(text, "", file, context, note)
 
 
 ## Whether a call opened at or after the depth `from` is still open: what it is
@@ -454,11 +466,13 @@ func _is_hidden_name(name: String) -> bool:
 	return false
 
 
-## line -> "text" or "skip", from the comments.
+## line -> "text" or "skip", from the comments. The notes for translators go to _notes.
 func _marks(tokens: Array[Token], file: String) -> Dictionary:
 	var out := {}
 	var from := 0
 	var mode := ""
+	var note := ""
+	_notes = {}
 	for token in tokens:
 		if token.kind != Token.Kind.COMMENT:
 			continue
@@ -471,18 +485,24 @@ func _marks(tokens: Array[Token], file: String) -> Dictionary:
 		match word:
 			"l10n":
 				out[token.line] = "text"
+				if not why.is_empty():
+					_notes[token.line] = why
 			"l10n-skip":
 				out[token.line] = "skip"
 				skipped.append("%s:%d: %s" % [file, token.line, why])
 			"l10n-begin", "l10n-skip-begin":
 				mode = "text" if word == "l10n-begin" else "skip"
+				note = why if mode == "text" else ""
 				from = token.line
 				if mode == "skip":
 					skipped.append("%s:%d: %s" % [file, token.line, why])
 			"l10n-end", "l10n-skip-end":
 				for line in range(from, token.line + 1):
 					out[line] = mode
+					if not note.is_empty() and not _notes.has(line):
+						_notes[line] = note
 				mode = ""
+				note = ""
 	return out
 
 

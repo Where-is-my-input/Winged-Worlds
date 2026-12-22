@@ -234,6 +234,19 @@ func test_command_line() -> void:
 	check_eq(bad["port"], 8910, "a port out of range is ignored")
 
 
+func test_a_test_run_listens_on_this_pc_only() -> void:
+	var game := PackedStringArray(["--path", ".", "--windowed"])
+	check_eq(WimiNetSession.listen_address("", game, ""), "*", "a game listens on every network")
+	check_eq(WimiNetSession.listen_address("", PackedStringArray(["--headless", "--script", "res://x.gd"]), ""), "127.0.0.1", "a script run, here only")
+	check_eq(WimiNetSession.listen_address("", PackedStringArray(["-s", "res://x.gd"]), ""), "127.0.0.1", "with -s too")
+	check_eq(WimiNetSession.listen_address("", game, "127.0.0.1"), "127.0.0.1", "a game a test runner started, here only")
+	check_eq(WimiNetSession.listen_address("", game, "nonsense"), "*", "no address in the variable: as if it weren't set")
+	check_eq(WimiNetSession.listen_address("*", PackedStringArray(["--script", "res://x.gd"]), "127.0.0.1"), "*", "what the game asks for wins")
+	var asked := WimiNetSession.parse_command_line(PackedStringArray(["--server"]), 8910)
+	check_eq(asked["bind"], "", "a server told no address leaves it to listen_address")
+	check_eq(WimiNetSession.listen_address(), "127.0.0.1", "and this very run listens here only")
+
+
 func test_config_texts() -> void:
 	var config := WimiNetConfig.new()
 	check_eq(config.text("session_full"), "The session is full.", "a default text")

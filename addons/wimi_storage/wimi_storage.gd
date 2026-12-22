@@ -1,11 +1,23 @@
+@tool
 class_name WimiStorage
 extends RefCounted
 ## Crash-safe file IO for saves, settings and records.
 ##
-## Every write goes to `<path>.tmp`, is flushed, the current file is copied to
-## `<path>.bak`, and only then is the temp file renamed over `<path>`: an app
-## killed mid-write leaves the old file or the new one, never a truncated mix.
+## Every write goes to `<path>.tmp` and is counted, then the current file is
+## renamed to `<path>.bak` and the temp file to `<path>`: an app killed at any
+## moment leaves the old file or the new one, never a truncated mix, and one of
+## them can be read (between the two renames, the old one as the backup).
 ## Reads fall back to `<path>.bak` when `<path>` is missing or unreadable.
+##
+## A power cut (or a system crash) is another matter: Godot can only hand a
+## file to the system, not make it reach the disk, which takes the system some
+## seconds more. The file saved last may then be found damaged, empty or full
+## of zeros. The backup is the file of the save before, never a copy made with
+## the new one, so it is on the disk when that save was longer ago than those
+## seconds, and a read takes it when the file fails: JSON and ConfigFile notice
+## by themselves, bytes and text need a `validator`. Not promised: the last
+## save itself, two saves within a few seconds of each other, and files
+## written without a backup.
 ##
 ##   WimiStorage.write_json("user://save.json", {"coins": 3})
 ##   var save: Dictionary = WimiStorage.read_json_dict("user://save.json")
@@ -24,6 +36,10 @@ extends RefCounted
 ## Files larger than this are treated as corrupt on read, and are not copied
 ## to the backup on write, unless a call gives a limit of its own.
 const DEFAULT_MAX_BYTES := 16 * 1024 * 1024
+## The names Windows keeps for devices: no file can have one, with an extension either (see safe_file_name).
+const DEVICE_NAMES: PackedStringArray = ["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
+	"COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "COM¹", "COM²", "COM³",
+	"LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9", "LPT¹", "LPT²", "LPT³"]
 ## A temp file of a path (see temps_of) older than this (seconds), beside a
 ## file just written, is a save cut off long ago: removed (a save in progress
 ## takes far less). A test may lower it.
@@ -33,6 +49,14 @@ static var stale_temp_seconds: int = 600
 ## file (a disk that fills up behind a write's back says nothing at flush or close), so a test can prove
 ## that a write which came out short never replaces a file. -1 (the default) is a normal disk.
 static var simulated_free_bytes: int = -1
+## Test seam: a func(step: String) -> bool called while a written file is put in place, after the file there was
+## moved out of the way ("moved") and after the new one is in ("placed"). True stops there, as a game killed at
+## that moment would (the write says ERR_SKIP).
+static var replace_step: Callable = Callable()
+## Control, direction and invisible characters (see safe_file_name), and what counts as a letter or number.
+static var _unseen := RegEx.create_from_string(
+	r"[\x00-\x1F\x7F-\x9F\x{AD}\x{061C}\x{200B}-\x{200F}\x{2028}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{2069}\x{FEFF}]")
+static var _letter := RegEx.create_from_string(r"[\p{L}\p{N}]")
 
 
 ## Writes `bytes` to `path` atomically. With `keep_backup`, the file being
@@ -42,7 +66,9 @@ static var simulated_free_bytes: int = -1
 ## (a big map) gives a limit that fits them. `temporary` is the file written
 ## first, `<path>.tmp` when empty: a name of its own per process (see
 ## process_temp) keeps two processes saving the same file at once out of each
-## other's temp file. A write that fails leaves the file as it was.
+## other's temp file. A write that fails leaves the file as it was. Without
+## `keep_backup`, a backup already there stays, and with none the old file is
+## `<path>.bak` only until the new one is in.
 static func write_bytes(path: String, bytes: PackedByteArray, keep_backup: bool = true,
 		backup_max_bytes: int = DEFAULT_MAX_BYTES, temporary: String = "") -> Error:
 	var absolute := ProjectSettings.globalize_path(path)
@@ -327,17 +353,26 @@ static func drop_orphan_backup(path: String) -> void:
 
 
 ## Files in `dir` ending in `extension`, newest first, as
-## [{"path", "name", "modified"}]. Skips .bak/.tmp siblings.
-static func list_files(dir: String, extension: String = ".json") -> Array[Dictionary]:
+## [{"path", "name", "modified"}]. Skips .bak/.tmp siblings, but a file whose
+## backup is all that is left (a save cut off between its two renames) is
+## listed as itself: reading its path gives the backup. With
+## `backup_if_missing` false only when a save of it was cut off (see
+## read_bytes), for files the player or a sync may delete.
+static func list_files(dir: String, extension: String = ".json", backup_if_missing: bool = true) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var access := DirAccess.open(dir)
 	if access == null:
 		return out
 	for file in access.get_files():
-		if not file.ends_with(extension):
-			continue
 		var path := dir.path_join(file)
-		out.append({"path": path, "name": file.trim_suffix(extension), "modified": FileAccess.get_modified_time(path)})
+		var held := path
+		if not extension.is_empty() and file.ends_with(extension + ".bak"):
+			path = path.trim_suffix(".bak")
+			if FileAccess.file_exists(path) or not (backup_if_missing or cut_off(path)):
+				continue
+		elif not file.ends_with(extension):
+			continue
+		out.append({"path": path, "name": path.get_file().trim_suffix(extension), "modified": FileAccess.get_modified_time(held)})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["modified"]) > int(b["modified"]))
 	return out
 
@@ -348,6 +383,38 @@ static func new_path(dir: String, prefix: String = "save", extension: String = "
 	while exists(dir.path_join("%s_%d%s" % [prefix, n, extension])):
 		n += 1
 	return dir.path_join("%s_%d%s" % [prefix, n, extension])
+
+
+## A file name (no extension) out of any text a player or a stranger wrote: a save, a level, a replay. The
+## letters of every script stay; what some system refuses in a name (folder separators, : * ? " < > | %) becomes
+## "_"; control, direction and invisible characters go, and so do dots, spaces and "_" at the ends and repeated
+## dots; a name Windows keeps for a device ("CON", "nul.txt") gets a "_" in front. At most `max_length`
+## characters. "" when no letter or number is left: the caller has a name for that. Never a path: it holds no
+## separator and is neither "." nor "..".
+static func safe_file_name(text: String, max_length: int = 60) -> String:
+	var name := _unseen.sub(text, "", true).strip_edges().left(max_length).validate_filename()
+	while name.contains(".."):
+		name = name.replace("..", ".")
+	name = name.lstrip("._ ").rstrip("._ ")
+	if _letter.search(name) == null:
+		return ""
+	if DEVICE_NAMES.has(name.get_slice(".", 0).strip_edges().to_upper()):
+		name = "_" + name
+	return name
+
+
+## A path in `dir` nobody uses for a file called `name` (see safe_file_name): `<name><extension>`, else
+## `<name> (2)<extension>` and on. A file or folder of that name in any case counts (Windows doesn't tell "Casa"
+## from "casa"), and so does a `.bak` left alone, which is somebody's save. "" when `limit` of them are taken.
+static func free_path(dir: String, name: String, extension: String = ".json", limit: int = 999) -> String:
+	var taken := {}
+	for entry in DirAccess.get_files_at(dir) + DirAccess.get_directories_at(dir):
+		taken[entry.to_lower()] = true
+	for n in range(1, limit + 1):
+		var file := (name if n == 1 else "%s (%d)" % [name, n]) + extension
+		if not taken.has(file.to_lower()) and not taken.has(file.to_lower() + ".bak"):
+			return dir.path_join(file)
+	return ""
 
 
 ## The user:// folder this game had under another name: `folder_name` beside
@@ -404,36 +471,67 @@ static func carry_over(from: String, to: String, items: PackedStringArray, mark:
 	return write_text(target.path_join(mark), "Files carried over from %s\n" % source, false)
 
 
-## Puts the written `temp` in the place of `absolute`, the file there kept as
-## its backup first when asked and usable (see write_bytes). Never takes the
-## file away without putting the temp in its place: a temp that is gone (a
-## second process writing through the same one renamed it in first) is
-## ERR_FILE_NOT_FOUND with the file left as it is - Godot's rename on Windows
-## removes the target before it moves, missing source or not. A temp that
-## could not be put in place is removed while the file is still there.
+## Puts the written `temp` in the place of `absolute`. The file there becomes
+## its backup first, by being renamed, when asked and usable (see write_bytes);
+## when no backup is asked for and there is none, it stands as one only until
+## the new file is in. Either way a file that was there can be read at every
+## moment, as itself or as the backup: Godot's rename on Windows removes the
+## target before it moves, so renaming over the file would leave a gap with
+## nothing. (Only two processes replacing one file in the same instant can
+## still meet such a gap: each one's temp is whole.) And the backup is never a
+## fresh copy: its bytes were written by the save before (see the class doc).
+##
+## Never takes the file away without putting the temp in its place: a temp
+## that is gone (a second process writing through the same one renamed it in
+## first) is ERR_FILE_NOT_FOUND with the file left as it is, and so is one the
+## player marked read-only (ERR_FILE_NO_PERMISSION). When the temp
+## can't be put in place the file is put back, and the temp removed.
 static func _replace(absolute: String, temp: String, keep_backup: bool, backup_max_bytes: int) -> Error:
 	if not FileAccess.file_exists(temp):
 		return ERR_FILE_NOT_FOUND
-	var error := OK
-	if keep_backup and _usable(absolute, backup_max_bytes):
-		error = DirAccess.copy_absolute(absolute, absolute + ".bak")
-		if error != OK:
-			DirAccess.remove_absolute(temp)
-			return error
-	error = DirAccess.rename_absolute(temp, absolute)
+	if FileAccess.file_exists(absolute) and FileAccess.get_read_only_attribute(absolute):
+		# Protected on purpose: a rename would go around it.
+		DirAccess.remove_absolute(temp)
+		return ERR_FILE_NO_PERMISSION
+	var backup := absolute + ".bak"
+	var keep := keep_backup and _usable(absolute, backup_max_bytes)
+	var stand_in := not keep and not FileAccess.file_exists(backup) and _usable(absolute, 1 << 40)
+	var moved := false
+	if keep or stand_in:
+		moved = DirAccess.rename_absolute(absolute, backup) == OK
+		if not moved and keep and FileAccess.file_exists(absolute):
+			# The file can't be moved (something holds it open), and the older
+			# backup may have gone in the trying: a copy takes its place.
+			var copied := DirAccess.copy_absolute(absolute, backup)
+			if copied != OK:
+				DirAccess.remove_absolute(temp)
+				return copied
+	if _stopped("moved"):
+		return ERR_SKIP
+	var error := DirAccess.rename_absolute(temp, absolute)
 	if error != OK and FileAccess.file_exists(temp):
-		# Some platforms refuse to rename over an existing file. The backup
-		# (when asked for) already holds the old contents. Only with the temp
-		# still there to take its place.
+		# Some platforms refuse to rename over an existing file. Only with the
+		# temp still there to take its place.
 		if FileAccess.file_exists(absolute):
 			DirAccess.remove_absolute(absolute)
 		error = DirAccess.rename_absolute(temp, absolute)
 	if error != OK:
+		if moved and not FileAccess.file_exists(absolute):
+			DirAccess.rename_absolute(backup, absolute)
 		if FileAccess.file_exists(absolute) and FileAccess.file_exists(temp):
 			DirAccess.remove_absolute(temp)
 		return error
+	if _stopped("placed"):
+		return ERR_SKIP
+	if stand_in and moved:
+		DirAccess.remove_absolute(backup)
 	_sweep_temps(absolute)
 	return OK
+
+
+## The replace_step seam: whether the write stops at `step`.
+static func _stopped(step: String) -> bool:
+	return replace_step.is_valid() and bool(replace_step.call(step))
 
 
 ## Removes the temp files beside `absolute` (just written) older than

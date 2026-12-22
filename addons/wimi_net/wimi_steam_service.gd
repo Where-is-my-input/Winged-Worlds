@@ -328,6 +328,8 @@ func join_lobby(lobby_id: int) -> void:
 	if not available():
 		lobby_enter_failed.emit.call_deferred(lobby_id, reason())
 		return
+	# Asked for again after being let go of: the answer to come is news again.
+	_abandoned.erase(lobby_id)
 	_joining = lobby_id
 	_steam.call("joinLobby", lobby_id)
 

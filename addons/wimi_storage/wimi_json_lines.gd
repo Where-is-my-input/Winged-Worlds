@@ -1,3 +1,4 @@
+@tool
 class_name WimiJsonLines
 extends RefCounted
 ## An append-only log of JSON values, one per line (JSON Lines): a history of

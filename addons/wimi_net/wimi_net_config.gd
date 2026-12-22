@@ -130,6 +130,15 @@ extends Resource
 ## Steam account) to come back to; 0 (the default) holds none and works as
 ## before wimi_net 1.9. The same on every build of the game.
 @export var rejoin_wait: float = 0.0
+## How long the host waits, when somebody at the door has the key (over Steam, the
+## account) of a player it still has, to hear from that player's connection. Heard,
+## they are two copies of the game sharing a profile, and the newcomer gets a key of
+## its own ("key#2"). Silent, it crashed and the host hadn't noticed: it is let go
+## of, and they come in as themselves. 0 (the default) asks nobody: with rejoin_wait
+## the newcomer always replaces the other, without it they are always two. Works with
+## rejoin_wait or alone. Longer than a slow PC stands still, and well inside
+## enet_auth_timeout. The same on every build of the game.
+@export var rejoin_check: float = 0.0
 
 @export_group("Ping")
 ## How often the host measures each guest's round trip, seconds (one small

@@ -202,6 +202,11 @@ const GOODBYE_MS := 4000
 const GOODBYE_DRAIN_MS := 120
 ## How often ENet looks at the round trip for its throttle, ms (its own default).
 const ENET_THROTTLE_INTERVAL_MS := 5000
+## How often a player who may have crashed is asked after, and a guest that holds
+## messages says it is here, ms (see config.rejoin_check).
+const BEAT_MS := 250
+## The environment variable with the address a game listens on when it names none: see listen_address().
+const BIND_VARIABLE := "WIMI_NET_BIND"
 
 var _steam_hosting: bool = false
 var _steam_public: bool = false
@@ -214,6 +219,8 @@ var _admitted: Dictionary = {}
 ## Connecting to a host and not in yet: what a client failure is reported for.
 var _client_pending: bool = false
 var _port_used: int = 0
+## The address hosted on over ENet: "*" for every network.
+var _bound_to: String = ""
 var _deadline_kind: String = ""
 var _deadline_at: int = 0
 var _snapshot_id: int = 0
@@ -265,6 +272,10 @@ var _goodbye: WimiGoodbye = null
 var _lingering: Array[Dictionary] = []
 ## Between hold_messages() and release_messages().
 var _holding: bool = false
+## Guest: when it next says it is still here, while it holds messages, ms.
+var _beat_at: int = 0
+## Host: when each guest last answered, peer id -> ms (see _ask_after).
+var _heard: Dictionary = {}
 ## Between hold_roster() and release_roster(), and what the log wasn't told meanwhile.
 var _roster_held: bool = false
 var _unsaid: PackedStringArray = []
@@ -375,6 +386,16 @@ func is_host() -> bool:
 	return role == Role.HOST
 
 
+## The port this machine hosts on over ENet, or 0.
+func hosting_port() -> int:
+	return _port_used if role == Role.HOST and transport == Transport.ENET else 0
+
+
+## The address it listens on there ("*": every network this PC is on), or "".
+func hosting_address() -> String:
+	return _bound_to if hosting_port() > 0 else ""
+
+
 func is_guest() -> bool:
 	return role == Role.GUEST
 
@@ -395,6 +416,15 @@ func guests_on_the_way() -> int:
 	if is_steam_session() and steam != null:
 		in_lobby = maxi(0, steam.lobby_member_count(steam_lobby) - players.size())
 	return maxi(door, in_lobby)
+
+
+## Host, over Steam: whether `peer_id`, in the session or still at the door (a
+## join_validator may ask), is one of this player's Steam friends, by the account
+## Steam says is behind the connection. False when Steam doesn't say.
+func is_friend(peer_id: int) -> bool:
+	if role != Role.HOST or transport != Transport.STEAM or steam == null or peer_id == 1:
+		return false
+	return steam.is_friend(steam.peer_steam_id(multiplayer.multiplayer_peer, peer_id))
 
 
 ## This player's peer id in the session, as the host knows it: 1 on the host
@@ -547,14 +577,29 @@ func host(mode: int) -> void:
 			host_lan()
 
 
+## The address to listen on when a game asked for `asked`: that one, and with none ("") every network ("*"), so
+## others can join. Except in a test run, which listens on this PC only: Windows asks about the firewall for
+## every new program that listens on the network, and the questions pile up unseen behind headless runs. A test
+## run is `--script` or `-s`, or whatever BIND_VARIABLE says (wimi_test's bash runners set it, for the games they
+## start without --script).
+static func listen_address(asked: String = "", args: PackedStringArray = OS.get_cmdline_args(),
+		set_to: String = OS.get_environment(BIND_VARIABLE)) -> String:
+	if not asked.is_empty():
+		return asked
+	if set_to == "*" or set_to.is_valid_ip_address():
+		return set_to
+	return "127.0.0.1" if args.has("-s") or args.has("--script") else "*"
+
+
 ## Hosts over ENet on `port` (config.default_port when 0), listening on
-## `bind_address` ("*" for every interface).
-func host_lan(port: int = 0, bind_address: String = "*") -> void:
+## `bind_address` ("*" for every network; "" for what listen_address() says).
+func host_lan(port: int = 0, bind_address: String = "") -> void:
 	if not _can_start(true):
 		return
 	var at := port if port > 0 else config.default_port
 	var peer := ENetMultiplayerPeer.new()
-	peer.set_bind_ip(bind_address)
+	var bound := listen_address(bind_address)
+	peer.set_bind_ip(bound)
 	# One connection past the limit, so a joiner too many reaches the door and
 	# hears why (the door counts players, not connections).
 	var clients := maxi(1, config.max_players - (0 if dedicated else 1)) + 1
@@ -564,6 +609,7 @@ func host_lan(port: int = 0, bind_address: String = "*") -> void:
 		connection_failed.emit(config.text("cant_host_port", [at, error_string(err)]))
 		return
 	_port_used = at
+	_bound_to = bound
 	_use_transport(Transport.ENET)
 	multiplayer.multiplayer_peer = peer
 	_begin_hosting()
@@ -571,7 +617,7 @@ func host_lan(port: int = 0, bind_address: String = "*") -> void:
 
 ## A dedicated server over ENet: hosts without a local player (not in
 ## `players`, not counted against config.max_players).
-func host_server(port: int = 0, bind_address: String = "*") -> void:
+func host_server(port: int = 0, bind_address: String = "") -> void:
 	if not _can_start(true):
 		return
 	dedicated = true
@@ -717,9 +763,23 @@ func _service_held() -> void:
 	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		if multiplayer.is_server() and multiplayer.get_peers().is_empty():
 			return
+		_say_still_here()
 		peer.poll()
 	if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
 		multiplayer.poll()
+
+
+## Guest, holding messages, so it reads no ping: a pong nobody asked for, for a host
+## that may want to know somebody is behind this connection (config.rejoin_check). A
+## host from before it, or without it, takes no notice.
+func _say_still_here() -> void:
+	if role != Role.GUEST or config.rejoin_check <= 0.0 or _host_wire < 1 or _wire == null:
+		return
+	var now := Time.get_ticks_msec()
+	if now < _beat_at:
+		return
+	_beat_at = now + BEAT_MS
+	_wire.pong.rpc_id(1, 0)
 
 
 ## From now on ENet waits `seconds` for `peer_id` (0: for everyone) when it answers
@@ -883,10 +943,10 @@ func _snapshot_part(id: int, index: int, total: int, part: PackedByteArray) -> v
 
 ## What a command line (user args, after `--`) asks for: {action: "server",
 ## "host", "join" or "", address, port, bind, name}. A join's own ":PORT" wins
-## over --port=.
+## over --port=. Without --bind=, `bind` is "": see listen_address().
 static func parse_command_line(args: PackedStringArray, default_port: int = 8910,
 		dedicated_args: PackedStringArray = PackedStringArray(["--server"])) -> Dictionary:
-	var out := {"action": "", "address": "", "port": default_port, "bind": "*", "name": ""}
+	var out := {"action": "", "address": "", "port": default_port, "bind": "", "name": ""}
 	var join_port := 0
 	for arg in args:
 		if dedicated_args.has(arg):
@@ -1240,9 +1300,10 @@ func _on_steam_lobbies_listed(raw: Array) -> void:
 
 ## A friend's invite accepted, or "Join game" on them, while the game runs. Out
 ## of a session it joins at once; a guest leaves its session for it; a host's
-## own session is never ended for one.
+## own session is never ended for one. The lobby this player is in, or already
+## joining (the same invite accepted twice), is no news.
 func _on_steam_join_requested(lobby_id: int) -> void:
-	if lobby_id == steam_lobby:
+	if lobby_id == steam_lobby or lobby_id == _steam_joining:
 		return
 	if invite_handler.is_valid() and bool(invite_handler.call(lobby_id)):
 		return
@@ -1410,8 +1471,15 @@ func _judge_joiner(peer_id: int, data: PackedByteArray) -> void:
 	if _refuse_for(peer_id, WimiNetProtocol.join_refusal_message(request, config.protocol_version)):
 		return
 	var was := 0
-	if config.rejoin_wait > 0.0:
-		was = _take_place(peer_id, request)
+	# Not on a peer the game made itself, with only the door here: no roster to look in.
+	if role == Role.HOST and (config.rejoin_wait > 0.0 or config.rejoin_check > 0.0):
+		var alive := {}
+		if config.rejoin_check > 0.0:
+			var door := multiplayer.multiplayer_peer
+			alive = await _ask_after(peer_id, request)
+			if not is_inside_tree() or role != Role.HOST or not _still_at_door(door, peer_id):
+				return
+		was = _take_place(peer_id, request, alive)
 		if role != Role.HOST:
 			# The game ended the session on hearing the old connection was gone.
 			return
@@ -1629,6 +1697,7 @@ func _let_go(peer_id: int, on_purpose: bool) -> void:
 	_free_place(peer_id)
 	limiter.forget(peer_id)
 	_info_limiter.forget(peer_id)
+	_heard.erase(peer_id)
 	_wires.erase(peer_id)
 	_pings.erase(peer_id)
 	_ping_out.erase(peer_id)
@@ -1890,7 +1959,8 @@ func _handle_of(peer_id: int) -> int:
 
 ## Host: closes `peer_id`'s connection for good, dead or not. Never inside the
 ## poll. ENet would keep a dead one's slot until it timed out: that one is
-## closed without waiting for its answer.
+## closed without waiting for its answer, and polled out at once, or whatever the game
+## sends everyone before the next poll would go to it too, an engine error each.
 func _cut(peer: MultiplayerPeer, peer_id: int, handle: int) -> void:
 	if not is_inside_tree() or multiplayer.multiplayer_peer != peer:
 		return
@@ -1902,6 +1972,7 @@ func _cut(peer: MultiplayerPeer, peer_id: int, handle: int) -> void:
 		var link := enet.get_peer(peer_id)
 		if link != null and link.is_active():
 			link.peer_disconnect_now()
+			peer.poll()
 		return
 	peer.disconnect_peer(peer_id)
 	if transport == Transport.STEAM and handle != 0:
@@ -1933,15 +2004,60 @@ func _same_player(peer_id: int, request: Dictionary, steam_id: int, claimed: Str
 	return not key.is_empty() and key == claimed and not key.begins_with(WimiPlayerKeys.STEAM_PREFIX)
 
 
-## Host: the place held for the joiner `peer_id`, by the id it had (0 for
-## none), kept for it while it is at the door. A connection of the same player
-## that is still there is dead, only not timed out yet: it is let go of first.
-func _take_place(peer_id: int, request: Dictionary) -> int:
+## Host: the connections of the same player as the one at the door, `peer_id`.
+func _twins_of(peer_id: int, request: Dictionary) -> Array[int]:
+	var twins: Array[int] = []
 	for id: int in players.keys() + _admitted.keys():
 		var info: Dictionary = players.get(id, _admitted.get(id, {}))
-		if id == 1 or id == peer_id \
-				or not _same_player(peer_id, request, int(info.get("steam_id", 0)), String(_claims.get(id, ""))):
+		if id != 1 and id != peer_id and not twins.has(id) \
+				and _same_player(peer_id, request, int(info.get("steam_id", 0)), String(_claims.get(id, ""))):
+			twins.append(id)
+	return twins
+
+
+## Host: which of the same player's connections somebody is still behind (id ->
+## true), for config.rejoin_check: each is pinged, and has that long to be heard. One
+## still on its way in counts as there: a dead one is out of the door in a moment.
+func _ask_after(peer_id: int, request: Dictionary) -> Dictionary:
+	var door := multiplayer.multiplayer_peer
+	var alive := {}
+	var asked := {}
+	var ping_at := 0
+	while role == Role.HOST and _still_at_door(door, peer_id):
+		var now := Time.get_ticks_msec()
+		var pending: Array[int] = []
+		for id in _twins_of(peer_id, request):
+			if alive.has(id):
+				continue
+			if not asked.has(id):
+				asked[id] = now
+			if not players.has(id) or int(_heard.get(id, -1)) >= int(asked[id]):
+				alive[id] = true
+			elif now - int(asked[id]) < int(config.rejoin_check * 1000.0):
+				pending.append(id)
+		if pending.is_empty():
+			break
+		if now >= ping_at:
+			ping_at = now + BEAT_MS
+			for id in pending:
+				if int(_wires.get(id, 0)) >= 1:
+					_ping_out[id] = now
+					_wire.ping.rpc_id(id, now, int(_pings.get(id, -1)))
+		await get_tree().process_frame
+		if not is_inside_tree():
+			break
+	return alive
+
+
+## Host: the place held for the joiner `peer_id`, by the id it had (0 for
+## none), kept for it while it is at the door. A connection of the same player
+## that is still there is dead, only not timed out yet: it is let go of first,
+## unless it is in `alive` (see _ask_after).
+func _take_place(peer_id: int, request: Dictionary, alive: Dictionary = {}) -> int:
+	for id in _twins_of(peer_id, request):
+		if alive.has(id):
 			continue
+		var info: Dictionary = players.get(id, _admitted.get(id, {}))
 		print("[net] %s is back: the old connection (peer %d) is closed" % [info["name"], id])
 		_cut.call_deferred(multiplayer.multiplayer_peer, id, _handle_of(id))
 		_let_go(id, _leavers.has(id))
@@ -2005,6 +2121,7 @@ func _clear_places() -> void:
 	_claims.clear()
 	_returned.clear()
 	_leavers.clear()
+	_heard.clear()
 
 
 # --- Public data and the ping ----------------------------------------------------
@@ -2105,10 +2222,13 @@ func _on_ping(stamp: int, your_ms: int) -> void:
 	_wire.pong.rpc_id(1, stamp)
 
 
-## Host: `sender`'s pong. Only the stamp of the ping it owes counts.
+## Host: `sender`'s pong. Only the stamp of the ping it owes counts, but any says it
+## is there (see _ask_after).
 func _on_pong(sender: int, stamp: Variant) -> void:
 	if role != Role.HOST:
 		return
+	if players.has(sender):
+		_heard[sender] = Time.get_ticks_msec()
 	if typeof(stamp) != TYPE_INT or not _ping_out.has(sender) or int(_ping_out[sender]) != int(stamp):
 		return
 	_ping_out.erase(sender)
@@ -2120,6 +2240,10 @@ func _on_info(sender: int, info: Variant) -> void:
 	if role != Role.HOST:
 		return
 	if sender <= 1 or not players.has(sender) or not _info_limiter.allow(sender):
+		return
+	# Weighed before it is gone through (the door caps a join the same way): a
+	# session sends far less, already cleaned (see set_my_info).
+	if WimiNetProtocol.message_bytes(info) > maxi(config.max_auth_bytes, config.max_info_bytes):
 		return
 	var cleaned: Variant = WimiNetProtocol.clean_info(info, config)
 	if cleaned is Dictionary:

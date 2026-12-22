@@ -71,6 +71,18 @@ func test_a_po_is_brought_in_line() -> void:
 	check(String(updated[""]["str"]).contains("plural=(n > 1)"), "and the header")
 
 
+func test_notes_go_to_the_translators() -> void:
+	var entries := _entries("tr(\"Open\") # l10n: a door\ntr(\"Join\") # l10n: a button\ntr(\"Gone\")\n")
+	var text := WimiL10nCatalog.pot_text(entries, "Game")
+	check(text.contains("#. a door\n#: a.gd\nmsgid \"Open\""), "above the text in the template")
+	var template := WimiL10nCatalog.parse(text)
+	var updated := WimiL10nCatalog.parse(WimiL10nCatalog.updated_po(template, WimiL10nCatalog.parse(PO)))
+	for catalog: Dictionary in [template, updated]:
+		var notes := ["Open", "Join", "Gone"].map(func(key: String) -> Array: return Array(catalog[key]["notes"] as PackedStringArray))
+		check_eq(notes, [["a door"], ["a button"], []], "and read back, from a .po too")
+	check_eq(updated["Join"]["str"], "Entrar", "beside its translation")
+
+
 func test_wrong_translations() -> void:
 	var template := WimiL10nCatalog.parse(WimiL10nCatalog.pot_text(_template(), "Game"))
 	var catalog := WimiL10nCatalog.parse(WimiL10nCatalog.updated_po(template, WimiL10nCatalog.parse(PO)))

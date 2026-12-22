@@ -138,6 +138,17 @@ func test_a_join_request_out_of_a_session_joins_at_once() -> void:
 	check_eq(_fake(net).joined, [88], "joined")
 
 
+func test_an_invite_accepted_twice_joins_once() -> void:
+	var net := _menu()
+	var failed := record(net.connection_failed)
+	_fake(net).join_requested.emit(88)
+	_fake(net).join_requested.emit(88)
+	check_eq(_fake(net).joined, [88], "asked for once")
+	check(net.is_connecting() and failed.is_empty(), "still joining it")
+	_fake(net).join_requested.emit(89)
+	check_eq(_fake(net).joined, [88, 89], "another lobby's invite takes over")
+
+
 func test_a_join_request_while_hosting_is_left_alone() -> void:
 	var net := _menu()
 	net.host_lan(free_port(), "127.0.0.1")
@@ -243,6 +254,24 @@ func test_a_joiner_not_in_the_lobby_is_turned_away() -> void:
 	if not failed.is_empty():
 		check_eq(failed[0][0], guest.config.text("not_in_lobby"), "why: not in the lobby")
 	check_eq(host.players.size(), 1, "the host is alone")
+
+
+func test_the_door_knows_a_friend() -> void:
+	var host := _steam_side("FriendHost", 1001, "Ana", free_port())
+	_fake(host).friends = [2002]
+	host.join_validator = func(peer_id: int, _request: Dictionary) -> Variant:
+		return "" if host.is_friend(peer_id) else "Friends only."
+	host.host_steam(true)
+	check(await wait_until(func() -> bool: return host.is_steam_session()), "hosting")
+	var stranger := _steam_side("Stranger", 3003, "Cal")
+	var failed := record(stranger.connection_failed)
+	stranger.join_steam(host.steam_lobby)
+	check(await wait_until(func() -> bool: return not failed.is_empty()), "a stranger is turned away")
+	var bob := _steam_side("Friend", 2002, "Bob")
+	bob.join_steam(host.steam_lobby)
+	check(await wait_until(func() -> bool: return bob.is_guest() and host.players.size() == 2), "a friend is let in")
+	check(host.is_friend(bob.my_id()) and not host.is_friend(1) and not host.is_friend(99), "in the session too")
+	check(not bob.is_friend(1), "only the host can tell")
 
 
 func test_banned_accounts_are_turned_away() -> void:

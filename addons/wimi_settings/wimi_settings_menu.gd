@@ -1,8 +1,8 @@
 class_name WimiSettingsMenu
 extends Control
 ## A ready-made settings screen for a WimiSettings node, built from plain
-## controls: General (the values that have a "label"; "tab": "Display" or
-## "Audio" in a definition puts its row on that tab), Audio, Display and
+## controls: General (the values that have a "label"; "tab": "Display", "Audio" or
+## "Controls" in a definition puts its row on that tab), Audio, Display and
 ## Controls tabs. Every widget calls straight into the settings, so a change
 ## is live at once; closing saves the file.
 ##
@@ -31,7 +31,7 @@ signal closed
 signal capture_changed(waiting: bool)
 
 ## Tabs a value's definition may name with "tab"; anything else is General.
-const VALUE_TABS: PackedStringArray = ["General", "Audio", "Display"]
+const VALUE_TABS: PackedStringArray = ["General", "Audio", "Display", "Controls"]
 
 ## Where to find the settings when `settings` is not set before _ready.
 @export var settings_path: NodePath = ^"/root/Settings"
@@ -280,7 +280,7 @@ func _rebuild() -> void:
 			_build_audio()
 		if show_display:
 			_build_display()
-		if show_controls and not settings.bindable_actions().is_empty():
+		if show_controls and not (settings.bindable_actions().is_empty() and _value_keys("Controls").is_empty()):
 			_build_controls()
 
 	_hint = Label.new()
@@ -362,6 +362,7 @@ func _row(grid: GridContainer, text: String, control: Control, value: Label = nu
 		label.mouse_filter = Control.MOUSE_FILTER_PASS
 		control.tooltip_text = label.tooltip_text
 	grid.add_child(label)
+	control.focus_entered.connect(_show_row.bind(label), CONNECT_DEFERRED)
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	control.custom_minimum_size.x = maxf(control.custom_minimum_size.x, 260.0)
 	grid.add_child(control)
@@ -558,7 +559,9 @@ func _build_controls() -> void:
 	_status = Label.new()
 	_status.name = "ControllerStatus"
 	page.add_child(_status)
-	page.add_child(_binding_row(tr("Action"), [tr("Keyboard / mouse"), tr("Controller")]))
+	var values := _value_keys("Controls")
+	if not settings.bindable_actions().is_empty():
+		page.add_child(_binding_row(tr("Action"), [tr("Keyboard / mouse"), tr("Controller")]))
 	for group in settings.action_groups():
 		var group_title := str(group["title"])
 		if not group_title.is_empty():
@@ -566,6 +569,12 @@ func _build_controls() -> void:
 			header.text = tr(group_title)
 			header.add_theme_font_size_override("font_size", 18)
 			page.add_child(header)
+			var own := PackedStringArray()
+			for key in values:
+				if not _value_widgets.has(key) and str(settings.definition(key).get("group", "")) == group_title:
+					own.append(key)
+			if not own.is_empty():
+				_value_rows(_controls_grid(page), own)
 		for action: String in group["actions"]:
 			if not InputMap.has_action(action):
 				continue
@@ -574,12 +583,25 @@ func _build_controls() -> void:
 				var button := Button.new()
 				button.name = "%s_%d" % [action, slot]
 				button.clip_text = true
-				button.tooltip_text = tr("Select to rebind; right-click or Delete to clear")
-				button.pressed.connect(_begin_capture.bind(action, slot))
-				button.gui_input.connect(_on_binding_gui_input.bind(action, slot))
+				if settings.is_reserved_slot(action, slot):
+					# Shown, and out of reach: the game keeps this column.
+					button.disabled = true
+					button.focus_mode = Control.FOCUS_NONE
+					button.tooltip_text = tr("This one can't be changed")
+				else:
+					button.tooltip_text = tr("Select to rebind; right-click or Delete to clear")
+					button.pressed.connect(_begin_capture.bind(action, slot))
+					button.gui_input.connect(_on_binding_gui_input.bind(action, slot))
 				buttons.append(button)
 			page.add_child(_binding_row(tr(settings.action_label(action)), buttons))
 			_binding_buttons[action] = buttons
+
+	var rest := PackedStringArray()
+	for key in values:
+		if not _value_widgets.has(key): # no group of its own, or one that isn't there
+			rest.append(key)
+	if not rest.is_empty():
+		_value_rows(_controls_grid(page), rest)
 
 	if not settings.deadzone_groups.is_empty():
 		var grid := GridContainer.new()
@@ -599,6 +621,7 @@ func _build_controls() -> void:
 			label.text = tr("%s deadzone") % tr(group_name.capitalize())
 			label.custom_minimum_size = Vector2(220, 0)
 			grid.add_child(label)
+			slider.focus_entered.connect(_show_row.bind(label), CONNECT_DEFERRED)
 			slider.custom_minimum_size = Vector2(260, 0)
 			grid.add_child(slider)
 			grid.add_child(value)
@@ -609,6 +632,16 @@ func _build_controls() -> void:
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	reset.pressed.connect(_on_reset_controls)
 	page.add_child(reset)
+
+
+## A grid for values among the bindings, as wide as they are.
+func _controls_grid(page: VBoxContainer) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 16)
+	page.add_child(grid)
+	return grid
 
 
 func _binding_row(text: String, cells: Array) -> HBoxContainer:
@@ -711,7 +744,10 @@ func _sync_value(key: String) -> void:
 		(widget as Range).set_value_no_signal(float(value))
 		if _value_labels.has(key):
 			var label: Label = _value_labels[key]
-			label.text = str(value) if typeof(value) == TYPE_INT else "%.2f" % float(value)
+			if bool(def.get("percent", false)):
+				label.text = "%d%%" % roundi(float(value) * 100.0)
+			else:
+				label.text = str(value) if typeof(value) == TYPE_INT else "%.2f" % float(value)
 	elif widget is LineEdit:
 		var edit := widget as LineEdit
 		if edit.text != str(value):
@@ -775,6 +811,15 @@ func _keep_focus_in_sight(scroll: ScrollContainer) -> void:
 		scroll.ensure_control_visible(focused)
 
 
+## A slider is lower than its row: what follows the focus would leave the row's text cut at the edge.
+func _show_row(label: Label) -> void:
+	var page := label.get_parent()
+	while page != null and not page is ScrollContainer:
+		page = page.get_parent()
+	if page != null and label.is_visible_in_tree():
+		(page as ScrollContainer).ensure_control_visible(label)
+
+
 func _on_tab_changed(_index: int) -> void:
 	_cancel_capture()
 	_show_tab_hint()
@@ -792,9 +837,12 @@ func _show_tab_hint() -> void:
 
 # --- rebinding ---------------------------------------------------------------
 
+## Everything on the Controls tab: the bindings, the deadzones and the values put there.
 func _on_reset_controls() -> void:
 	_cancel_capture()
 	settings.reset_bindings()
+	for key in _value_keys("Controls"):
+		settings.reset_value(key)
 	_sync_from_settings()
 	_set_hint(tr("Controls reset to defaults."))
 

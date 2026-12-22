@@ -44,12 +44,15 @@ label.text = WimiGameTimer.format_time(timer.time)   # 01:02.345, or 01:02:03.04
 
 ## WimiDebugOverlay (CanvasLayer)
 
-A corner overlay showing FPS, frame and physics time, draw calls, objects,
-node and orphan counts, and static memory.
+A corner overlay showing frames per second and the mean frame time since the
+last refresh (`60 FPS  16.7 ms`), process and physics time, draw calls,
+objects, node and orphan counts, and static memory.
 
 - `watch("speed", v)` adds your own lines; `unwatch("speed")` removes them.
 - **F3** toggles it (action `wimi_debug_overlay`); an empty `toggle_action`
   leaves it to your code (a setting, say).
+- Hidden, it has no `_process` and writes no text: only its key is listened for.
+  `visible` shows and hides it from code.
 - `_is_active()` decides whether it runs (debug builds, or `release_too`):
   override it for a switch of your own, or in a test to check what a release
   build shows. Not active, `watch()` is still safe to call.
@@ -58,8 +61,7 @@ node and orphan counts, and static memory.
   `wimi_debug_overlay` in its Input Map instead.
 - `corner` (`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`) and
   `margin` place it.
-- `compact` shows one line, frames per second and the mean frame time since
-  the last refresh (`60 FPS  16.7 ms`), plus watched values: with
+- `compact` shows only the first line, plus watched values: with
   `release_too` and no toggle action it is a player's FPS counter.
 
 ## WimiSupportReport (static)

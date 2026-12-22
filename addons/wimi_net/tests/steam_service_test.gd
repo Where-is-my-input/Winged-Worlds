@@ -4,6 +4,38 @@ extends WimiTestCase
 ## (test_steam_stays_off_in_tests) and sTRAINded's FakeSteam.
 
 
+## Stands in for GodotSteam's singleton behind a real WimiSteamService: it only
+## notes what was asked, and the test gives Steam's answers itself.
+class SilentSingleton extends RefCounted:
+	const ME := 1001
+	var joined: Array[int] = []
+	var left: Array[int] = []
+
+	func loggedOn() -> bool:
+		return true
+
+	func getSteamID() -> int:
+		return ME
+
+	func getLobbyOwner(_lobby_id: int) -> int:
+		return 2002
+
+	func joinLobby(lobby_id: int) -> void:
+		joined.append(lobby_id)
+
+	func leaveLobby(lobby_id: int) -> void:
+		left.append(lobby_id)
+
+	func run_callbacks() -> void:
+		pass
+
+	func clearRichPresence() -> void:
+		pass
+
+	func steamShutdown() -> void:
+		pass
+
+
 func after_each() -> void:
 	WimiFakeSteam.reset_world()
 
@@ -63,6 +95,42 @@ func test_a_service_without_steam_says_no_to_everything() -> void:
 	check(await wait_until(func() -> bool: return not listed.is_empty()), "an empty list comes")
 	if not listed.is_empty():
 		check_eq(listed[0], [[]], "empty")
+
+
+func test_a_lobby_joined_again_after_giving_up_is_news() -> void:
+	var steam := SilentSingleton.new()
+	var service := WimiSteamService.new()
+	service._steam = steam
+	add_node(service)
+	var entered: Array = []
+	service.lobby_entered.connect(func(lobby_id: int) -> void: entered.append([lobby_id]))
+	service.join_lobby(77)
+	service.leave_lobby(0)
+	service.join_lobby(77)
+	check_eq(steam.joined, [77, 77] as Array[int], "asked for twice")
+	service._on_lobby_joined(77, 0, false, WimiSteamService.ENTER_SUCCESS)
+	check_eq(entered, [[77]], "Steam's answer reaches who asked again")
+	check_eq(steam.left, [] as Array[int], "and the lobby is kept")
+	# The first request's own answer, should Steam give one to each.
+	service._on_lobby_joined(77, 0, false, WimiSteamService.ENTER_SUCCESS)
+	check_eq(entered, [[77]], "said once")
+	check_eq(steam.left, [] as Array[int], "still in it")
+
+
+func test_a_lobby_given_up_on_is_left_as_steam_answers() -> void:
+	var steam := SilentSingleton.new()
+	var service := WimiSteamService.new()
+	service._steam = steam
+	add_node(service)
+	var entered: Array = []
+	service.lobby_entered.connect(func(lobby_id: int) -> void: entered.append([lobby_id]))
+	service.join_lobby(77)
+	service.leave_lobby(0)
+	service.join_lobby(78)
+	service._on_lobby_joined(77, 0, false, WimiSteamService.ENTER_SUCCESS)
+	check_eq([entered, steam.left], [[], [77] as Array[int]], "the one let go of is left, unsaid")
+	service._on_lobby_joined(78, 0, false, WimiSteamService.ENTER_SUCCESS)
+	check_eq(entered, [[78]], "the other is entered")
 
 
 func test_launch_lobby_is_read_once() -> void:
