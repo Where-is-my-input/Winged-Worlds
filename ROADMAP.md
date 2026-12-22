@@ -46,9 +46,10 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier B**
 
 **Tier C**
+- N20 (M) - the characters have full animations
 
 **Tier D**
-- N14 (L) - online multiplayer
+- N14 (L) - online multiplayer (being built: Claude, phase a, two players on one PC)
 - N16 (L) - more stages
 
 **Tier E**
@@ -66,6 +67,8 @@ new, and N11 moved from B to A: what can't be sold has to be known before new ar
 **Added 21 December 2026, from your answers:** N17 and N18, two small changes from what you said on N4 and
 N6, built with tier B. Your answers on N13, N14 and N16 are in those items. `stage_1` stays out on purpose, and
 restarting counts as a death, as it is.
+
+**Added 21 December 2026, from the dashboard:** N20, full animations for the two characters (C). You picked N14 to go first.
 
 #### A. Top priority: performance, bugs and broken controls
 - <a id="n1"></a>N1. Move the project to Godot 4.8. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n1-move-the-project-to-godot-48)).
@@ -90,6 +93,14 @@ restarting counts as a death, as it is.
 - <a id="n13"></a>N13. A better-looking game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n13-a-better-looking-game)).
 - N19. The old pictures leave the game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n19-the-old-pictures-leave-the-game)).
 
+- <a id="n20"></a>N20. **The characters have full animations (M).** Added 21 December 2026, from the dashboard:
+  "Make sure the new character sprites also have animations".
+  - Today each has five frames: two to breathe, two to walk, one in the air (N13).
+  - A fuller walk, a jump that differs from a fall, a landing, wings that move, a blink when left alone, and a
+    death and an exit of their own. Drawn by `tools/pixel_art.gd`, played by `world/look/character_look.gd`; only
+    pictures change.
+  - **Done when:** everything a character does has a moving picture of its own.
+
 #### D. New features (last)
 - <a id="n14"></a>N14. **Online multiplayer (L).** Added 21 December 2026, from the dashboard:
   "Also add online multiplayer".
@@ -99,10 +110,6 @@ restarting counts as a death, as it is.
     reads the keyboard directly, so input has to be split per player first.
   - **Your answers (21 December 2026):** online on Windows through Steam, with the web version staying
     single-player: "Fine". Two players on the same PC first: "yes".
-  - **a. Framing: built (21 December 2026).** Every stage is centred and as large as its half allows (2, 1.5 or 1
-    times), and the camera stops at the edges of the bigger ones, turrets, keys and goals included. The controls
-    hint has a dark backing. Tests: `framing_test`; 2,326 replayed states as before.
-  - **b. The look: on trial on stages 2 and 11,** waiting for your eyes on the screenshots.
   - Phases, to be split when it starts: **a.** two players on one PC; **b.** the same over a network;
     **c.** Steam lobbies and invites; **d.** disconnects, restarts and stage changes.
   - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
