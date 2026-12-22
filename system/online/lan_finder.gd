@@ -93,4 +93,4 @@ static func _everyone() -> PackedStringArray:
 
 ## Only games of this version call each other.
 static func _words(id: int) -> String:
-	return "WingedWorlds %d %d" % [NetSession.PROTOCOL, id]
+	return "WingedWorlds %d %d" % [NetSession.PROTOCOL, id] # l10n-skip: heard by other games only

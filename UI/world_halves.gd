@@ -44,6 +44,9 @@ func _half(art: String) -> Control:
 	var name_ := WimiUiFactory.label("", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER)
 	name_.add_theme_font_size_override("font_size", 26)
 	var lines_ := WimiUiFactory.label("", &"", true, HORIZONTAL_ALIGNMENT_CENTER)
+	for label: Label in [name_, lines_]:
+		# Players' names, and lines already translated.
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	words.add_child(name_)
 	words.add_child(lines_)
 	who.append(name_)

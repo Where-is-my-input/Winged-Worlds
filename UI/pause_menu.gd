@@ -143,6 +143,7 @@ func _build() -> void:
 	card.add_child(column)
 	column.add_child(WimiUiFactory.label("Paused", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER))
 	_missing = WimiUiFactory.label("", &"", false, HORIZONTAL_ALIGNMENT_CENTER)
+	_missing.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_missing.name = "Missing"
 	column.add_child(_missing)
 	Global.players.changed.connect(_show_missing)
@@ -165,3 +166,8 @@ func _add(column: Control, text: String, chosen: Callable) -> Button:
 	button.name = text.to_pascal_case()
 	column.add_child(button)
 	return button
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_missing()

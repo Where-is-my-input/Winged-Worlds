@@ -47,6 +47,7 @@ func _ready() -> void:
 	under.add_theme_constant_override("separation", 12)
 	foot.add_child(under)
 	_hint = WimiUiFactory.label("", &"", false, HORIZONTAL_ALIGNMENT_CENTER)
+	_hint.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	under.add_child(_hint)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -155,6 +156,6 @@ func _leave() -> void:
 func _button(row: Control, text: String, chosen: Callable) -> Button:
 	var made := WimiUiFactory.button(text, chosen)
 	made.name = text.to_pascal_case()
-	made.custom_minimum_size.x = 160
+	made.custom_minimum_size.x = 220
 	row.add_child(made)
 	return made

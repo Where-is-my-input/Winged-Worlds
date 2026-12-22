@@ -44,10 +44,9 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier A**
 
 **Tier B**
-- N22 (M) - the game in the most used Steam languages
 
 **Tier C**
-- N23 (S) - a pixel font for the menus (after N22, waiting on which font)
+- N23 (S) - a pixel font for the menus (waiting on which font)
 
 **Tier D**
 
@@ -92,11 +91,7 @@ restarting counts as a death, as it is.
 - <a id="n17"></a>N17. Stages open as they are reached. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n17-stages-open-as-they-are-reached)).
 - <a id="n18"></a>N18. The clock stops only while loading. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n18-the-clock-stops-only-while-loading)).
 
-- <a id="n22"></a>N22. **The game in the most used Steam languages (M).** Added 22 December 2026, from your answer on N9: "All most popular
-  steam languages".
-  - English, Simplified and Traditional Chinese, Russian, Spanish, Brazilian Portuguese, German, Japanese, French, Polish, Turkish
-    and Korean. The game starts in the system's language, and Settings changes it.
-  - **Done when:** every text shows, and fits, in all twelve.
+- <a id="n22"></a>N22. The game in the most used Steam languages. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n22-the-game-in-the-most-used-steam-languages)).
 
 #### C. Bigger improvements
 - <a id="n13"></a>N13. A better-looking game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n13-a-better-looking-game)).

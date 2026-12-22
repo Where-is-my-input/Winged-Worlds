@@ -39,7 +39,7 @@ func _ready() -> void:
 		unlocked.visible = Global.gameCleared
 	continue_button.visible = not Global.progress.run().is_empty()
 	if continue_button.visible:
-		play.text = "New game"
+		play.text = "New game" # l10n
 		continue_button.grab_focus()
 	else:
 		play.grab_focus()
@@ -64,7 +64,7 @@ func _on_two_players_pressed() -> void:
 
 func _show_players() -> void:
 	var players := Global.players
-	two_players.text = "One player" if players.are_two() else "Two players"
+	two_players.text = "One player" if players.are_two() else "Two players" # l10n
 	characters.name_players([players.device_name(players.seat(Players.Seat.SIDE)), players.device_name(players.seat(Players.Seat.GRID))] if players.are_two() else [])
 
 
@@ -112,3 +112,8 @@ func _input(event: InputEvent) -> void:
 		return
 	characters.swap()
 	timer.start(0.5)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_show_players()

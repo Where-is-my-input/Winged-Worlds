@@ -1,0 +1,571 @@
+# Winged Worlds in tr. Machine first pass: a native speaker has not read it yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: Winged Worlds\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+msgid "Deaths"
+msgstr "Ölümler"
+
+msgid "Game Time"
+msgstr "Oyun süresi"
+
+msgid "Thank you for playing!"
+msgstr "Oynadığın için teşekkürler!"
+
+msgid "Main menu"
+msgstr "Ana menü"
+
+# Goes on with the saved run (Japanese: つづきから).
+msgid "Continue"
+msgstr "Devam et"
+
+# The button that starts the first run; with a run saved it reads "New game", under "Continue".
+msgid "Play"
+msgstr "Oyna"
+
+msgid "Two players"
+msgstr "İki oyuncu"
+
+msgid "Play online"
+msgstr "Çevrimiçi oyna"
+
+msgid "Stage select"
+msgstr "Bölüm seç"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Credits"
+msgstr "Yapımcılar"
+
+msgid "Move: %s"
+msgstr "Hareket: %s"
+
+msgid "Jump: %s"
+msgstr "Zıpla: %s"
+
+# The keys that take one step of a whole tile on the grid, unlike "Move", which is held.
+msgid "Step: %s"
+msgstr "Adım: %s"
+
+msgid "Restart: %s   Pause: %s"
+msgstr "Baştan: %s   Duraklat: %s"
+
+msgid "Code"
+msgstr "Kod"
+
+# In the credits: who drew the game.
+msgid "Art"
+msgstr "Çizimler"
+
+# B is the controller's button.
+msgid "Esc or B: back"
+msgstr "Esc veya B: geri"
+
+msgid "Music"
+msgstr "Müzik"
+
+msgid "Music and sounds"
+msgstr "Müzik ve sesler"
+
+msgid "Made for the game"
+msgstr "Bu oyun için yapıldı"
+
+msgid "Made with Godot Engine (MIT)"
+msgstr "Godot Engine ile yapıldı (MIT)"
+
+msgid "Online play with GodotSteam (MIT)"
+msgstr "Çevrimiçi oyun: GodotSteam (MIT)"
+
+msgid "New game"
+msgstr "Yeni oyun"
+
+msgid "One player"
+msgstr "Tek oyuncu"
+
+msgid "Joining..."
+msgstr "Katılınıyor..."
+
+msgid "Open a game for Steam friends"
+msgstr "Steam arkadaşlarına oyun aç"
+
+msgid "Open a game on this network"
+msgstr "Bu ağda oyun aç"
+
+msgid "Looking for open games..."
+msgstr "Açık oyunlar aranıyor..."
+
+# The other PC's IP address, inside the empty field.
+msgid "Address"
+msgstr "Adres"
+
+msgid "Join"
+msgstr "Katıl"
+
+msgid "Back"
+msgstr "Geri"
+
+msgid "Invite a friend"
+msgstr "Arkadaş davet et"
+
+msgid "Cancel"
+msgstr "İptal"
+
+# The two players change places: who had the side view has the grid.
+msgid "Swap worlds"
+msgstr "Dünyaları değiştir"
+
+# Out of the game with the other player.
+msgid "Leave"
+msgstr "Ayrıl"
+
+# Under the player's own name: this world is yours.
+msgid "You"
+msgstr "Sen"
+
+# Asked of both players once they are in.
+msgid "Ready?"
+msgstr "Hazır mısınız?"
+
+# %s is a player's name: the host decides, wait for them.
+msgid "%s starts the game"
+msgstr "Oyunu %s başlatır"
+
+# The name of a player without Steam.
+msgid "Player %d"
+msgstr "Oyuncu %d"
+
+msgid "Waiting for the other player.\nThis PC's address: %s"
+msgstr "Diğer oyuncu bekleniyor.\nBu bilgisayarın adresi: %s"
+
+msgid "Write the other PC's address first."
+msgstr "Önce diğer bilgisayarın adresini yaz."
+
+msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
+msgstr "Steam penceresi açılmadı. Arkadaşların kendi listelerindeki adından da katılabilir."
+
+# %s is a player's name.
+msgid "Join %s"
+msgstr "Katıl: %s"
+
+# %s is an IP address.
+msgid "Join the game at %s"
+msgstr "Şu adresteki oyuna katıl: %s"
+
+# %s is a controller: "Controller 1".
+msgid "%s is unplugged"
+msgstr "%s bağlı değil"
+
+# The title of the pause menu.
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+# Closes the pause menu.
+msgid "Resume"
+msgstr "Oyuna dön"
+
+# The stage from its start, not the whole run.
+msgid "Restart"
+msgstr "Baştan başla"
+
+# A button: go on with these two players.
+msgid "Ready"
+msgstr "Hazır"
+
+msgid "Press a key or a button"
+msgstr "Bir tuşa bas"
+
+msgid "To share the keyboard, press a key twice. Esc or B takes it back."
+msgstr "Klavyeyi paylaşmak için bir tuşa iki kez bas. Esc veya B geri alır."
+
+msgid "Move left"
+msgstr "Sola git"
+
+msgid "Move right"
+msgstr "Sağa git"
+
+msgid "Jump"
+msgstr "Zıpla"
+
+msgid "Step up"
+msgstr "Yukarı adım"
+
+msgid "Step down"
+msgstr "Aşağı adım"
+
+msgid "Step left"
+msgstr "Sola adım"
+
+msgid "Step right"
+msgstr "Sağa adım"
+
+msgid "Pause"
+msgstr "Duraklat"
+
+# The volume of all sound together.
+msgid "Everything"
+msgstr "Tümü"
+
+msgid "Sound effects"
+msgstr "Ses efektleri"
+
+# The half seen from the side, where the light character jumps. Its other half is "Grid".
+msgid "Side view"
+msgstr "Yandan görünüm"
+
+# The half seen from above, played tile by tile. Its other half is "Side view".
+msgid "Grid"
+msgstr "Izgara"
+
+# A heading in Controls, over Restart and Pause.
+msgid "Game"
+msgstr "Oyun"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Boşluk"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Escape"
+msgstr "Esc"
+
+# The arrow key, as the ones after it are keys.
+msgctxt "key"
+msgid "Up"
+msgstr "Yukarı"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Aşağı"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Sol"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Sağ"
+
+msgctxt "key"
+msgid "Shift"
+msgstr "Shift"
+
+msgctxt "key"
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgctxt "key"
+msgid "Backspace"
+msgstr "Backspace"
+
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "key"
+msgid "Insert"
+msgstr "Insert"
+
+msgctxt "key"
+msgid "Home"
+msgstr "Home"
+
+msgctxt "key"
+msgid "End"
+msgstr "End"
+
+msgctxt "key"
+msgid "PageUp"
+msgstr "Page Up"
+
+msgctxt "key"
+msgid "PageDown"
+msgstr "Page Down"
+
+msgid "Keyboard"
+msgstr "Klavye"
+
+msgid "Controller %d"
+msgstr "Oyun kolu %d"
+
+msgid "D-pad"
+msgstr "Yön tuşları"
+
+msgid "No answer from that game."
+msgstr "O oyundan yanıt yok."
+
+msgid "That game already has two players."
+msgstr "O oyunda zaten iki oyuncu var."
+
+msgid "That game is another version. Update both and try again."
+msgstr "O oyun başka bir sürüm. İkisini de güncelleyip tekrar dene."
+
+msgid "That game isn't open to you."
+msgstr "O oyun sana açık değil."
+
+msgid "That game is over."
+msgstr "O oyun bitti."
+
+msgid "Your Steam account can't join games yet."
+msgstr "Steam hesabın henüz oyunlara katılamıyor."
+
+msgid "Someone in that game has blocked you."
+msgstr "O oyundaki biri seni engellemiş."
+
+msgid "You've blocked someone in that game."
+msgstr "O oyundaki birini engellemişsin."
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "Çok fazla deneme. Biraz bekleyip tekrar dene."
+
+msgid "Steam isn't available."
+msgstr "Steam kullanılamıyor."
+
+msgid "Steam isn't running."
+msgstr "Steam çalışmıyor."
+
+msgid "Steam needs updating."
+msgstr "Steam’in güncellenmesi gerekiyor."
+
+msgid "Not logged in to Steam."
+msgstr "Steam’e giriş yapılmamış."
+
+msgid "Steam could not open the game (error %d)."
+msgstr "Steam oyunu açamadı (hata %d)."
+
+msgid "Steam could not join that game (error %d)."
+msgstr "Steam o oyuna katılamadı (hata %d)."
+
+msgid "Steam didn't answer. Try again."
+msgstr "Steam yanıt vermedi. Tekrar dene."
+
+msgid "Opening the game..."
+msgstr "Oyun açılıyor..."
+
+msgid "Connected."
+msgstr "Bağlandı."
+
+msgid "Invite friends with the button, or from Steam's friends list."
+msgstr "Arkadaşlarını düğmeyle veya Steam arkadaş listesinden davet et."
+
+msgid "Leave this game first."
+msgstr "Önce bu oyundan ayrıl."
+
+msgid "Could not open a game on this network."
+msgstr "Bu ağda oyun açılamadı."
+
+msgid "Could not connect."
+msgstr "Bağlanılamadı."
+
+msgid "The connection was lost."
+msgstr "Bağlantı koptu."
+
+msgid "The other player ended the game."
+msgstr "Diğer oyuncu oyunu bitirdi."
+
+# Stands for a player whose name isn't known.
+msgid "Someone"
+msgstr "Birisi"
+
+# What Steam shows friends under the player's name.
+msgid "Playing for two"
+msgstr "İki kişilik oynuyor"
+
+# %s is a player's name.
+msgid "%s left"
+msgstr "%s ayrıldı"
+
+msgid "%s paused the game"
+msgstr "%s oyunu duraklattı"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "Audio"
+msgstr "Ses"
+
+msgid "Display"
+msgstr "Görüntü"
+
+msgid "Controls"
+msgstr "Kontroller"
+
+msgid "Language"
+msgstr "Dil"
+
+msgid "System language"
+msgstr "Sistem dili"
+
+msgid "Window mode"
+msgstr "Pencere modu"
+
+msgid "Windowed"
+msgstr "Pencereli"
+
+msgid "Borderless fullscreen"
+msgstr "Kenarlıksız tam ekran"
+
+msgid "Exclusive fullscreen"
+msgstr "Özel tam ekran"
+
+msgid "Vertical sync"
+msgstr "Dikey eşitleme"
+
+msgid "Frame rate limit"
+msgstr "Kare hızı sınırı"
+
+msgid "Unlimited"
+msgstr "Sınırsız"
+
+# A column's heading: what the keys beside it do.
+msgid "Action"
+msgstr "Eylem"
+
+msgid "Keyboard / mouse"
+msgstr "Klavye / fare"
+
+msgid "Controller"
+msgstr "Oyun kolu"
+
+msgid "Reset controls to defaults"
+msgstr "Kontrolleri sıfırla"
+
+msgid "No controller detected."
+msgstr "Oyun kolu bulunamadı."
+
+msgid "Controller: %s"
+msgstr "Oyun kolu: %s"
+
+msgid "Controllers: %d connected"
+msgstr "Bağlı oyun kolu: %d"
+
+msgid "Select to rebind; right-click or Delete to clear"
+msgstr "Değiştirmek için seç; silmek için sağ tık veya Delete"
+
+msgid "Select a binding, then press the new input."
+msgstr "Bir kontrol seç, sonra yeni tuşa bas."
+
+msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
+msgstr "“%s” için bir tuşa veya fare düğmesine bas. Esc veya oyun kolundaki bir tuş iptal eder."
+
+msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
+msgstr "“%s” için oyun kolunda bir tuşa, tetiğe veya çubuğa bas. Esc veya fare tıklaması iptal eder."
+
+# The action, its new key, and the action that got the old key.
+msgid "%s: %s, swapped with %s."
+msgstr "%s: %s, %s ile değiştirildi."
+
+# %s is an action ("Jump"): no key is tied to it any more.
+msgid "%s cleared."
+msgstr "%s: silindi."
+
+msgid "Controls reset to defaults."
+msgstr "Kontroller sıfırlandı."
+
+msgid "D-pad up"
+msgstr "Yön tuşu yukarı"
+
+msgid "D-pad down"
+msgstr "Yön tuşu aşağı"
+
+msgid "D-pad left"
+msgstr "Yön tuşu sol"
+
+msgid "D-pad right"
+msgstr "Yön tuşu sağ"
+
+msgid "Left stick up"
+msgstr "Sol çubuk yukarı"
+
+msgid "Left stick down"
+msgstr "Sol çubuk aşağı"
+
+msgid "Left stick left"
+msgstr "Sol çubuk sola"
+
+msgid "Left stick right"
+msgstr "Sol çubuk sağa"
+
+msgid "Right stick up"
+msgstr "Sağ çubuk yukarı"
+
+msgid "Right stick down"
+msgstr "Sağ çubuk aşağı"
+
+msgid "Right stick left"
+msgstr "Sağ çubuk sola"
+
+msgid "Right stick right"
+msgstr "Sağ çubuk sağa"
+
+# A PlayStation button, like the three after it.
+msgid "Cross"
+msgstr "Çarpı"
+
+msgid "Circle"
+msgstr "Yuvarlak"
+
+msgid "Square"
+msgstr "Kare"
+
+msgid "Triangle"
+msgstr "Üçgen"
+
+msgid "Touchpad"
+msgstr "Dokunmatik yüzey"
+
+msgid "Paddle 1"
+msgstr "Kanatçık 1"
+
+msgid "Paddle 2"
+msgstr "Kanatçık 2"
+
+msgid "Paddle 3"
+msgstr "Kanatçık 3"
+
+msgid "Paddle 4"
+msgstr "Kanatçık 4"
+
+msgid "Button %d"
+msgstr "Tuş %d"
+
+msgid "Axis %d %s"
+msgstr "Eksen %d %s"
+
+msgid "Left mouse"
+msgstr "Sol fare tuşu"
+
+msgid "Right mouse"
+msgstr "Sağ fare tuşu"
+
+msgid "Middle mouse"
+msgstr "Orta fare tuşu"
+
+msgid "Wheel up"
+msgstr "Tekerlek yukarı"
+
+msgid "Wheel down"
+msgstr "Tekerlek aşağı"
+
+msgid "Wheel left"
+msgstr "Tekerlek sola"
+
+msgid "Wheel right"
+msgstr "Tekerlek sağa"
+
+msgid "Mouse %d"
+msgstr "Fare %d"
+
+msgid "Mouse 4"
+msgstr "Fare 4"
+
+msgid "Mouse 5"
+msgstr "Fare 5"

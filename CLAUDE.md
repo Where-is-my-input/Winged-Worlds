@@ -45,6 +45,10 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 - Online (`system/online/`): each PC runs its own player's character and tells what it did; the host starts, restarts and ends
   stages. Check `body.is_mine()` before a character's touch counts, and raise `NetSession.PROTOCOL` when a stage, rule or message changes.
 
+- **Texts and languages:** the English is the key: `tr("...")`, a scene node, or a `# l10n` mark; a module's text goes in `tools/l10n/module_texts.gd`. After adding or changing
+  one run `addons/wimi_l10n/extract.gd -- --update` (it drops the notes in the `.po` files: keep them with git), translate it in all eleven `locale/*.po`, and `language_test` checks
+  the lot. A label showing a name or a text already through `tr()` has its auto translate off. A new language: a `.po`, `project.godot` and `GameSettings.LANGUAGES`.
+
 ## Running Godot
 
 - Godot 4.8 (Steam build), not on PATH. From Git Bash:
@@ -72,7 +76,7 @@ world has moved, which looks like broken input and isn't.
 ## Shared modules
 
 Installed: `wimi_test`, `wimi_ui` (the pause menu and stage select, themed by `UI/game_theme.gd`) and
-`wimi_debug` (the clock), `wimi_audio` (WimiSynth, for the baked sounds), `wimi_settings`, `wimi_input`, `wimi_storage`, `wimi_grid` and `wimi_camera`. The roadmap items name the others that apply. They come from
+`wimi_debug` (the clock), `wimi_audio` (WimiSynth, for the baked sounds), `wimi_settings`, `wimi_input`, `wimi_storage`, `wimi_grid`, `wimi_camera` and `wimi_l10n`. The roadmap items name the others that apply. They come from
 `J:\GitHub Repositories\wimi-components`:
 
 ```

@@ -129,7 +129,7 @@ func shown(which: Seat, key: String, other: String, actions: Array[StringName]) 
 	for name_ in actions:
 		var events := _events(which, name_, key, key == other)
 		if not events.is_empty():
-			names.append(WimiInputEvents.label(events[0], style))
+			names.append(GameSettings.input_name(events[0], style))
 			var button := events[0] as InputEventJoypadButton
 			all_d_pad = all_d_pad and button and button.button_index in D_PAD
 	if names.is_empty():

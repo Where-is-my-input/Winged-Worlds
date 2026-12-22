@@ -31,6 +31,11 @@ taken in. So save, then say so.
 - [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (the new sounds). One choice:
   - Nobody has listened to them yet. Is any sound or tune in the game too loud, too quiet or unpleasant? They are in [assets/sound](assets/sound), for example [the menu tune](assets/sound/music/menu.wav), [a jump](assets/sound/light_jump_1.wav), [a step](assets/sound/dark_step_1.wav) and [dying](assets/sound/death.wav).
 
+**Tier B**
+- [N22](docs/roadmap-built.md#n22-the-game-in-the-most-used-steam-languages) (the twelve languages). Two choices:
+  - Is the Portuguese as you would write it? The two halves are "Visão lateral" and "Grade", a stage is "fase", and swapping is "Trocar de mundo".
+  - Do you know native speakers who could read the others before the game is sold? Nobody has yet.
+
 **Tier C**
 - [N23](ROADMAP.md#n23) (the menus' pixel font). Which one may I download? All three are free to sell with under the SIL Open Font License 1.1:
   - **Fusion Pixel 12px, proportional** (TakWolf, github.com/TakWolf/fusion-pixel-font, the 51 MB `ttf` zip). My pick: one look for all twelve languages, Chinese, Japanese and Korean included. Only the languages' own files would go in the game.

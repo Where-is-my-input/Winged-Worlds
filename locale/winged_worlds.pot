@@ -1,0 +1,712 @@
+# Winged Worlds: the template of its texts. Each language's .po translates this.
+# Written by addons/wimi_l10n/extract.gd: run it again instead of editing.
+msgid ""
+msgstr ""
+"Project-Id-Version: Winged Worlds\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+#: UI/game_over.tscn
+msgid "Deaths"
+msgstr ""
+
+#: UI/game_over.tscn
+msgid "Game Time"
+msgstr ""
+
+#: UI/game_over.tscn
+msgid "Thank you for playing!"
+msgstr ""
+
+#: UI/game_over.tscn UI/pause_menu.gd
+msgid "Main menu"
+msgstr ""
+
+#: UI/main_menu.tscn UI/online.gd
+msgid "Continue"
+msgstr ""
+
+#: UI/main_menu.tscn
+msgid "Play"
+msgstr ""
+
+#: UI/main_menu.tscn UI/main_menu.gd UI/two_players.gd
+msgid "Two players"
+msgstr ""
+
+#: UI/main_menu.tscn UI/online.gd
+msgid "Play online"
+msgstr ""
+
+#: UI/main_menu.tscn UI/online.gd UI/pause_menu.gd UI/stage_select.gd
+msgid "Stage select"
+msgstr ""
+
+#: UI/main_menu.tscn UI/pause_menu.gd
+msgid "Settings"
+msgstr ""
+
+#: UI/main_menu.tscn UI/credits.gd
+msgid "Credits"
+msgstr ""
+
+#: UI/controls_hint.gd UI/two_players.gd
+msgid "Move: %s"
+msgstr ""
+
+#: UI/controls_hint.gd UI/two_players.gd
+msgid "Jump: %s"
+msgstr ""
+
+#: UI/controls_hint.gd UI/two_players.gd
+msgid "Step: %s"
+msgstr ""
+
+#: UI/controls_hint.gd
+msgid "Restart: %s   Pause: %s"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Code"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Art"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Esc or B: back"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Music and sounds"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Made for the game"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Made with Godot Engine (MIT)"
+msgstr ""
+
+#: UI/credits.gd
+msgid "Online play with GodotSteam (MIT)"
+msgstr ""
+
+#: UI/main_menu.gd UI/online.gd
+msgid "New game"
+msgstr ""
+
+#: UI/main_menu.gd
+msgid "One player"
+msgstr ""
+
+#: UI/online.gd system/online/net_session.gd
+msgid "Joining..."
+msgstr ""
+
+#: UI/online.gd
+msgid "Open a game for Steam friends"
+msgstr ""
+
+#: UI/online.gd
+msgid "Open a game on this network"
+msgstr ""
+
+#: UI/online.gd
+msgid "Looking for open games..."
+msgstr ""
+
+#: UI/online.gd
+msgid "Address"
+msgstr ""
+
+#: UI/online.gd
+msgid "Join"
+msgstr ""
+
+#: UI/online.gd UI/stage_select.gd UI/two_players.gd
+msgid "Back"
+msgstr ""
+
+#: UI/online.gd
+msgid "Invite a friend"
+msgstr ""
+
+#: UI/online.gd
+msgid "Cancel"
+msgstr ""
+
+#: UI/online.gd UI/two_players.gd
+msgid "Swap worlds"
+msgstr ""
+
+#: UI/online.gd
+msgid "Leave"
+msgstr ""
+
+#: UI/online.gd
+msgid "You"
+msgstr ""
+
+#: UI/online.gd UI/two_players.gd
+msgid "Ready?"
+msgstr ""
+
+#: UI/online.gd
+msgid "%s starts the game"
+msgstr ""
+
+#: UI/online.gd system/online/net_session.gd
+msgid "Player %d"
+msgstr ""
+
+#: UI/online.gd
+msgid "Waiting for the other player.\nThis PC's address: %s"
+msgstr ""
+
+#: UI/online.gd
+msgid "Write the other PC's address first."
+msgstr ""
+
+#: UI/online.gd
+msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
+msgstr ""
+
+#: UI/online.gd
+msgid "Join %s"
+msgstr ""
+
+#: UI/online.gd
+msgid "Join the game at %s"
+msgstr ""
+
+#: UI/pause_menu.gd
+msgid "%s is unplugged"
+msgstr ""
+
+#: UI/pause_menu.gd
+msgid "Paused"
+msgstr ""
+
+#: UI/pause_menu.gd
+msgid "Resume"
+msgstr ""
+
+#: UI/pause_menu.gd system/game_settings.gd
+msgid "Restart"
+msgstr ""
+
+#: UI/two_players.gd
+msgid "Ready"
+msgstr ""
+
+#: UI/two_players.gd
+msgid "Press a key or a button"
+msgstr ""
+
+#: UI/two_players.gd
+msgid "To share the keyboard, press a key twice. Esc or B takes it back."
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Move left"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Move right"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Jump"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Step up"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Step down"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Step left"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Step right"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Pause"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Everything"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Music"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Sound effects"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Side view"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Grid"
+msgstr ""
+
+#: system/game_settings.gd
+msgid "Game"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Space"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Enter"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Escape"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Up"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Down"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Left"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Right"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Shift"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Ctrl"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Backspace"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Delete"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Insert"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "Home"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "End"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "PageUp"
+msgstr ""
+
+#: system/game_settings.gd
+msgctxt "key"
+msgid "PageDown"
+msgstr ""
+
+#: system/players.gd
+msgid "Keyboard"
+msgstr ""
+
+#: system/players.gd
+msgid "Controller %d"
+msgstr ""
+
+#: system/players.gd
+msgid "D-pad"
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "No answer from that game."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "That game already has two players."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "That game is another version. Update both and try again."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "That game isn't open to you."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "That game is over."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Your Steam account can't join games yet."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Someone in that game has blocked you."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "You've blocked someone in that game."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Too many tries. Wait a moment, then try again."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Steam isn't available."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Steam isn't running."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Steam needs updating."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Not logged in to Steam."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Steam could not open the game (error %d)."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Steam could not join that game (error %d)."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Steam didn't answer. Try again."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Opening the game..."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Connected."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Invite friends with the button, or from Steam's friends list."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Leave this game first."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Could not open a game on this network."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Could not connect."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "The connection was lost."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "The other player ended the game."
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Someone"
+msgstr ""
+
+#: system/online/net_session.gd
+msgid "Playing for two"
+msgstr ""
+
+#: system/online/online.gd
+msgid "%s left"
+msgstr ""
+
+#: system/online/online_stage.gd
+msgid "%s paused the game"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "General"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Audio"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Display"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Controls"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Language"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "System language"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Window mode"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Windowed"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Borderless fullscreen"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Exclusive fullscreen"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Vertical sync"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Frame rate limit"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Unlimited"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Action"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Keyboard / mouse"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Controller"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Reset controls to defaults"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "No controller detected."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Controller: %s"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Controllers: %d connected"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Select to rebind; right-click or Delete to clear"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Select a binding, then press the new input."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "%s: %s, swapped with %s."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "%s cleared."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Controls reset to defaults."
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "D-pad up"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "D-pad down"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "D-pad left"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "D-pad right"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Left stick up"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Left stick down"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Left stick left"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Left stick right"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Right stick up"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Right stick down"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Right stick left"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Right stick right"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Cross"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Circle"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Square"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Triangle"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Touchpad"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Paddle 1"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Paddle 2"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Paddle 3"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Paddle 4"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Button %d"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Axis %d %s"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Left mouse"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Right mouse"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Middle mouse"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Wheel up"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Wheel down"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Wheel left"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Wheel right"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Mouse %d"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Mouse 4"
+msgstr ""
+
+#: tools/l10n/module_texts.gd
+msgid "Mouse 5"
+msgstr ""

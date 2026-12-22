@@ -43,6 +43,7 @@ func _ready() -> void:
 	foot.add_theme_constant_override("separation", 12)
 	_card(column).add_child(foot)
 	_status = WimiUiFactory.label("", &"", true, HORIZONTAL_ALIGNMENT_CENTER)
+	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	foot.add_child(_status)
 	_build_find(foot)
 	_build_waiting(foot)
@@ -76,6 +77,7 @@ func _input(event: InputEvent) -> void:
 func _build_find(foot: Control) -> void:
 	_find = _column(foot)
 	_steam = _button(_find, "Open a game for Steam friends", _open_on_steam)
+	_steam.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_button(_find, "Open a game on this network", _open_here)
 	_nothing = WimiUiFactory.label("Looking for open games...", &"", false, HORIZONTAL_ALIGNMENT_CENTER)
 	_find.add_child(_nothing)
@@ -85,7 +87,7 @@ func _build_find(foot: Control) -> void:
 	_find.add_child(row)
 	_address = LineEdit.new()
 	_address.name = "Address"
-	_address.placeholder_text = "Address"
+	_address.placeholder_text = "Address" # l10n
 	_address.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_address.text_submitted.connect(func(_text: String) -> void: _join_address())
 	WimiMenuNav.text_row(_address)
@@ -124,7 +126,7 @@ func _show() -> void:
 	finder.call_out(online.is_host() and not together and not _session.is_steam_session())
 	_invite.visible = _session.is_steam_session() and online.is_host()
 	_steam.disabled = not _session.steam.available()
-	_steam.text = "Open a game for Steam friends" if not _steam.disabled else _session.steam.reason()
+	_steam.text = tr("Open a game for Steam friends") if not _steam.disabled else _session.steam.reason()
 	_steam.focus_mode = Control.FOCUS_NONE if _steam.disabled else Control.FOCUS_ALL
 	if together:
 		_show_lobby()
@@ -173,7 +175,7 @@ func _open_on_steam() -> void:
 
 
 func _open_here() -> void:
-	_session.fallback_name = tr("Player 1")
+	_session.fallback_name = tr("Player %d") % 1
 	_session.host_lan()
 	_show()
 	if Global.online.is_host():
@@ -189,7 +191,7 @@ func _join_address() -> void:
 
 
 func _join(address: String, port := NetSession.PORT) -> void:
-	_session.fallback_name = tr("Player 2")
+	_session.fallback_name = tr("Player %d") % 2
 	_session.join_lan(address, port)
 	_show()
 
@@ -233,7 +235,7 @@ func _list_games() -> void:
 		button.queue_free()
 	for game: Array in found:
 		var join := _join_friend.bind(game[1]) if game[1] is int else _join.bind(game[1])
-		_button(_games, game[0] as String, join)
+		_button(_games, game[0] as String, join).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	if had_focus and _find.visible:
 		_focus_first()
 
@@ -277,6 +279,6 @@ func _column(inside: Control) -> VBoxContainer:
 func _button(inside: Control, text: String, chosen: Callable) -> Button:
 	var made := WimiUiFactory.button(text, chosen)
 	made.name = text.to_pascal_case().validate_node_name()
-	made.custom_minimum_size.x = 150
+	made.custom_minimum_size.x = 200
 	inside.add_child(made)
 	return made

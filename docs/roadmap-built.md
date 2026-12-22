@@ -358,3 +358,21 @@ order, with what was built.
     - **Not checked:** nobody has listened to them. Jumps, steps, shots and music are quieter than before on purpose.
     - **Try by hand:** the menu for a minute, then a stage with a door, a gate and a death.
     - **For you to decide:** whether the sounds and tunes please you, and your own tracks (prompts in QUESTIONS.md).
+
+### N22. The game in the most used Steam languages
+
+- <a id="n22"></a>N22. **The game in the most used Steam languages (M).** Added 22 December 2026, from your answer on N9: "All most popular
+  steam languages".
+  - English, Simplified and Traditional Chinese, Russian, Spanish, Brazilian Portuguese, German, Japanese, French, Polish, Turkish
+    and Korean. The game starts in the system's language, and Settings changes it.
+  - **Done when:** every text shows, and fits, in all twelve.
+  - ✅ **Built (22 December 2026).** Twelve languages: 172 texts, in English and eleven translations (`locale/*.po`). The game starts in
+    the system's language; **Settings > General > Language** changes everything at once.
+    - Settings has a General tab and a larger panel, the hints and online buttons are wider, and some online messages were reworded.
+    - A browser has no Chinese, Japanese or Korean letters of its own, so the web build leaves those four out until N23 brings a font.
+    - **How:** the English text is the key; `CLAUDE.md` says how to add or change one. Uses `wimi_l10n` 1.2.0 and `wimi_settings`' language row.
+    - **Tests:** `language_test.gd` (12): no text is missed, every language has them all, choosing one is kept, no button's text is cut.
+      Every screen was looked at in all twelve. Built by Opus 5.6, medium effort.
+    - **Not checked:** no native speaker has read them. Letters on Linux, Steam Deck and macOS; Steam's own messages live.
+    - **Try by hand:** change the language with a controller, and read the Portuguese.
+    - **For you to decide:** wording. In Portuguese: "Visão lateral" and "Grade" for the two halves, "fase", "Trocar de mundo".
