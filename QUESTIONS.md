@@ -17,3 +17,7 @@ taken in. So save, then say so.
 **Tier B**
 - [N9](docs/roadmap-built.md#n9-the-settings-menu) (the settings menu). One choice:
   - Which languages should the game be sold in? It has English only today, and little text.
+
+**Tier C**
+- [N13](docs/roadmap-built.md#n13-a-better-looking-game) (the new look). One choice:
+  - Should the menus get a pixel font too? They use the engine's smooth one. A free font would have to be downloaded: say yes and I will bring you names, sizes and licences to pick from.

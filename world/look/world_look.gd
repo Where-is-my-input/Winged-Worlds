@@ -7,6 +7,8 @@ const ART := "res://assets/img/pixel/%s.png"
 ## A tile of the map, in the art's pixels.
 const CELL := 8
 const SCALE := Vector2(2, 2)
+const GOLD: Array[Color] = [Color("ffd75e"), Color("fff6c2"), Color("e08a3c")]
+const WOOD: Array[Color] = [Color("8a4a30"), Color("4d2418")]
 
 
 static func dress(world: Node2D) -> void:
@@ -16,7 +18,7 @@ static func dress(world: Node2D) -> void:
 	var map: TileMapLayer = world.get_node("TileMap")
 	_scenery(map, side_view)
 	for node: Node in world.find_children("*", "Node2D", true, false):
-		_piece(node as Node2D)
+		_piece(world, node as Node2D)
 
 
 static func _art(name: String) -> Texture2D:
@@ -37,7 +39,9 @@ static func _backdrop(world: Node2D, texture: Texture2D) -> void:
 	world.add_child(layer)
 
 
-static func _piece(node: Node2D) -> void:
+static func _piece(world: Node2D, node: Node2D) -> void:
+	if node.scene_file_path.get_file() == "duck.tscn":
+		_picture(node as Sprite2D, "duck")
 	if node.get_script() == null:
 		return
 	match node.scene_file_path.get_file():
@@ -45,20 +49,25 @@ static func _piece(node: Node2D) -> void:
 			BlockLook.dress(node)
 		"player_sidescroller.tscn":
 			var body: CharacterBody2D = node.get_node("cb2Platformer")
-			CharacterLook.dress(body, body.get_node("Sprite2D"), _art("alya"), Vector2(0, -2), Vector2(-2, 2))
+			CharacterLook.dress(world, body, body.get_node("Sprite2D"), _art("alya"), Vector2(0, -2), Vector2(-2, 2))
 		"player.tscn":
 			var body: CharacterBody2D = node.get_node("CharacterBody2D")
-			CharacterLook.dress(body, body.get_node("Picture/Sprite2D"), _art("yael"), Vector2(0, -20), SCALE)
+			CharacterLook.dress(world, body, body.get_node("Picture/Sprite2D"), _art("yael"), Vector2(0, -20), SCALE)
 		"spikes.tscn", "platformer_spikes.tscn":
 			_spikes(node.get_node("AnimatedSprite2D"))
 		"door.tscn":
 			_picture(node.get_node("CharacterBody2D/Sprite2D"), "door")
+			_splinters(world, node)
 		"platformer_door.tscn":
 			_picture(node.get_node("CharacterBody2D/Sprite2D"), "door_tall")
+			_splinters(world, node)
 		"button.tscn":
 			_picture(node.get_node("Area2D/Sprite2D"), "key")
+			(node.get_node("Area2D") as Area2D).body_entered.connect(func(body: Node2D) -> void:
+				if body.is_in_group("player"):
+					PixelBurst.at(world, world.to_local(node.global_position), GOLD, 16, 160.0, 0.5, 120.0))
 		"goal.tscn":
-			_goal(node)
+			_goal(world, node)
 		"turret.tscn":
 			_picture(node.get_node("Sprite2D"), "turret")
 			(node.get_node("colorCell") as CanvasItem).visible = false
@@ -91,7 +100,15 @@ static func _spikes(sprite: AnimatedSprite2D) -> void:
 	sprite.scale = SCALE
 
 
-static func _goal(goal: Node2D) -> void:
+## Sparks as a door opens.
+static func _splinters(world: Node2D, door: Node2D) -> void:
+	var sprite: Sprite2D = door.get_node("CharacterBody2D/Sprite2D")
+	sprite.visibility_changed.connect(func() -> void:
+		if not sprite.visible and sprite.is_inside_tree():
+			PixelBurst.at(world, world.to_local(door.global_position), GOLD + WOOD, 26, 190.0, 0.55, 260.0))
+
+
+static func _goal(world: Node2D, goal: Node2D) -> void:
 	var sprite: Sprite2D = goal.get_node("Sprite2D")
 	_picture(sprite, "goal")
 	sprite.hframes = 4
@@ -101,6 +118,25 @@ static func _goal(goal: Node2D) -> void:
 	var turn := sprite.create_tween().set_loops()
 	turn.tween_property(sprite, "frame", 3, 0.36).from(0)
 	turn.tween_interval(0.12)
+	(goal.get_node("Area2D") as Area2D).body_entered.connect(func(body: Node2D) -> void:
+		if body.is_in_group("player"):
+			_drawn_in(world, goal, body))
+
+
+## The character, freed at once by the rules, is seen spinning into the exit.
+static func _drawn_in(world: Node2D, goal: Node2D, body: Node2D) -> void:
+	var sprites := body.find_children("*", "Sprite2D", true, false)
+	var seen: Sprite2D = sprites[0]
+	var copy: Sprite2D = seen.duplicate(0)
+	world.add_child(copy)
+	copy.global_transform = seen.global_transform
+	copy.z_index = 6
+	var pull := goal.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	pull.tween_property(copy, "global_position", goal.global_position, 0.4)
+	pull.tween_property(copy, "scale", Vector2.ZERO, 0.4)
+	pull.tween_property(copy, "rotation", TAU, 0.4)
+	pull.chain().tween_callback(copy.queue_free)
+	pull.tween_callback(func() -> void: PixelBurst.at(world, world.to_local(goal.global_position), GOLD, 18, 150.0, 0.5))
 
 
 ## The walls and floor, painted into one picture from the map's tiles.

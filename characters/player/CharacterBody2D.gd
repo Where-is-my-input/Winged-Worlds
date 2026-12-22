@@ -33,4 +33,5 @@ func _moved(from: Vector2, to: Vector2) -> void:
 
 func die() -> void:
 	audio_death.play()
+	Global.died.emit(self)
 	Global.restart.emit()

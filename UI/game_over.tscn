@@ -19,67 +19,71 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Column" type="VBoxContainer" parent="CenterContainer"]
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Column" type="VBoxContainer" parent="CenterContainer/Card"]
 layout_mode = 2
 theme_override_constants/separation = 40
 
-[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/Column"]
+[node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/Card/Column"]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Column/HBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Card/Column/HBoxContainer"]
 layout_mode = 2
 alignment = 1
 
-[node name="Label" type="Label" parent="CenterContainer/Column/HBoxContainer/VBoxContainer"]
+[node name="Label" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "Deaths"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label2" type="Label" parent="CenterContainer/Column/HBoxContainer/VBoxContainer"]
+[node name="Label2" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "Game Time"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label3" type="Label" parent="CenterContainer/Column/HBoxContainer/VBoxContainer"]
+[node name="Label3" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "Thank you"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="CenterContainer/Column/HBoxContainer"]
+[node name="VBoxContainer2" type="VBoxContainer" parent="CenterContainer/Card/Column/HBoxContainer"]
 layout_mode = 2
 alignment = 1
 
-[node name="lblDeaths" type="Label" parent="CenterContainer/Column/HBoxContainer/VBoxContainer2"]
+[node name="lblDeaths" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer2"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "Deaths"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="lblIGT" type="Label" parent="CenterContainer/Column/HBoxContainer/VBoxContainer2"]
+[node name="lblIGT" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer2"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "Game Time"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label3" type="Label" parent="CenterContainer/Column/HBoxContainer/VBoxContainer2"]
+[node name="Label3" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer2"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 50
 text = "for playing!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MainMenu" type="Button" parent="CenterContainer/Column"]
+[node name="MainMenu" type="Button" parent="CenterContainer/Card/Column"]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 30
 text = "Main menu"
 
-[connection signal="pressed" from="CenterContainer/Column/MainMenu" to="." method="_leave"]
+[connection signal="pressed" from="CenterContainer/Card/Column/MainMenu" to="." method="_leave"]

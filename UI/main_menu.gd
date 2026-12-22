@@ -11,14 +11,17 @@ extends Control
 @onready var color_0: ColorPickerButton = $Container/BoxContainer/color0
 @onready var color_1: ColorPickerButton = $Container/BoxContainer/color1
 @onready var credits: Control = $credits
-@onready var color_background: ColorRect = $HBoxContainer/colorBackground
-@onready var color_background_2: ColorRect = $HBoxContainer/colorBackground2
 @onready var timer: Timer = $Timer
 
 var settings_menu := GameSettings.menu()
+var characters := MenuCharacters.new()
 
 
 func _ready() -> void:
+	theme = GameTheme.build()
+	WorldsBackdrop.behind(self)
+	add_child(characters)
+	move_child(characters, 1)
 	credits.visible = false
 	credits.hidden.connect(credits_button.grab_focus)
 	add_child(settings_menu)
@@ -78,9 +81,8 @@ func _keep_colors() -> void:
 	Global.progress.keep_color("color1", Global.color1)
 
 
-func _input(_event: InputEvent) -> void:
-	if not timer.is_stopped() or settings_menu.is_open():
+func _input(event: InputEvent) -> void:
+	if not timer.is_stopped() or settings_menu.is_open() or not event.is_pressed():
 		return
-	color_background.color = Global.color0 if color_background.color == Global.color1 else Global.color1
-	color_background_2.color = Global.color0 if color_background_2.color == Global.color1 else Global.color1
+	characters.swap()
 	timer.start(0.5)

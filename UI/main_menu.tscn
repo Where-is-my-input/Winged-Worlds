@@ -21,13 +21,15 @@ anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 56.0
-offset_top = -43.0
+offset_top = -124.0
 offset_right = 56.0
-offset_bottom = -43.0
+offset_bottom = -124.0
 grow_vertical = 2
 
 [node name="BoxContainer" type="BoxContainer" parent="Container"]
 layout_mode = 2
+custom_minimum_size = Vector2(230, 0)
+theme_override_constants/separation = 8
 size_flags_horizontal = 4
 size_flags_vertical = 4
 alignment = 1
@@ -54,11 +56,11 @@ layout_mode = 2
 text = "Credits"
 
 [node name="color0" type="ColorPickerButton" parent="Container/BoxContainer"]
-custom_minimum_size = Vector2(0, 25)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 
 [node name="color1" type="ColorPickerButton" parent="Container/BoxContainer"]
-custom_minimum_size = Vector2(0, 25)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 
 [node name="credits" parent="." instance=ExtResource("4_8vpkv")]
@@ -73,29 +75,6 @@ offset_right = 1541.0
 offset_bottom = 215.0
 scale = Vector2(0.720029, 0.720029)
 texture = ExtResource("5_wwjlb")
-
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-alignment = 1
-
-[node name="colorBackground" type="ColorRect" parent="HBoxContainer"]
-z_index = -50
-custom_minimum_size = Vector2(626, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="colorBackground2" type="ColorRect" parent="HBoxContainer"]
-z_index = -50
-custom_minimum_size = Vector2(626, 0)
-layout_mode = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 2.0

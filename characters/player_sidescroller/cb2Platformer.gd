@@ -50,4 +50,5 @@ func _physics_process(delta):
 
 func die():
 	audio_death.play()
+	Global.died.emit(self)
 	Global.restart.emit()

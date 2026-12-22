@@ -43,3 +43,53 @@ func test_every_stage_can_take_the_look() -> void:
 			world.free()
 		stage.free()
 	await settle()
+
+
+func _bursts(under: Node) -> int:
+	return under.find_children("*", "PixelBurst", true, false).size()
+
+
+func test_a_death_bursts_over_the_loading_screen() -> void:
+	var stage := await open_stage(2)
+	await physics_frames(40)
+	var before := _bursts(stage._over)
+	grid().die()
+	check_eq(_bursts(stage._over) - before, 1, "one burst")
+	check(not grid().visible, "the character is gone from the world")
+	await wait_until(func() -> bool: return stage.loading.visible)
+	check_eq(_bursts(stage._over), 1, "still seen while the stage loads")
+	check(stage._over.layer > stage.loading.layer, "above it")
+	await wait_playable()
+	check(grid().visible, "back after the restart")
+
+
+func test_the_exit_draws_the_character_in() -> void:
+	var stage := await open_stage(2)
+	await physics_frames(40)
+	var world: Node2D = stage.get_node(PLATFORMER).get_child(0)
+	var goal: Node2D = world.get_node("goal")
+	platformer().global_position = goal.global_position
+	check(await wait_until(func() -> bool: return platformer() == null), "the rules free the character")
+	var sprites := func() -> int: return world.find_children("*", "Sprite2D", false, false).size()
+	check_eq(sprites.call(), 2, "its picture stays, by the scenery")
+	check(await wait_until(func() -> bool: return _bursts(world) > 0), "sparks as it goes")
+	check(await wait_until(func() -> bool: return sprites.call() == 1), "then it is gone")
+	check(await wait_until(func() -> bool: return _bursts(world) == 0), "and so are the sparks")
+
+
+func test_a_key_and_its_door_throw_sparks() -> void:
+	var stage := await open_stage(4)
+	await physics_frames(40)
+	var side: Node2D = stage.get_node(PLATFORMER).get_child(0)
+	var top: Node2D = stage.get_node(TOPDOWN).get_child(0)
+	check_eq(_bursts(side) + _bursts(top), 0, "calm at first")
+	grid().global_position = (top.get_node("button") as Node2D).global_position
+	check(await wait_until(func() -> bool: return _bursts(top) > 0 and _bursts(side) > 0), "at the key, and at the door in the other world")
+
+
+func test_the_menu_blocks_swap_colours_when_used() -> void:
+	var menu := await open("res://UI/main_menu.tscn")
+	menu.timer.stop()
+	var was: bool = menu.characters.swapped
+	await key(KEY_DOWN)
+	check(menu.characters.swapped != was, "swapped once, on the press")

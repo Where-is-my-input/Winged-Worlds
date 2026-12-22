@@ -7,12 +7,16 @@ const COLUMNS := 5
 
 func _ready() -> void:
 	theme = GameTheme.build()
+	WorldsBackdrop.behind(self)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(center)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 24)
-	center.add_child(column)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"CardPanel"
+	center.add_child(card)
+	card.add_child(column)
 	column.add_child(WimiUiFactory.label("Stage select", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER))
 	var stages := GridContainer.new()
 	stages.name = "Stages"

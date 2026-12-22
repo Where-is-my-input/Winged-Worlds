@@ -9,13 +9,21 @@ const BREATH_TIME := 0.55
 var _sprite: Sprite2D
 var _body: CharacterBody2D
 var _time := 0.0
+var _world: Node2D
+var _was_grounded := true
+var _was_moving := false
+var _from := Vector2.ZERO
+
+const DUST_LIGHT: Array[Color] = [Color("ffffff"), Color("dfe9f8"), Color("b9cbe8")]
+const DUST_DARK: Array[Color] = [Color("7d77a0"), Color("565170"), Color("b7b2cc")]
 
 
 ## `body` is the character, `sprite` its picture, `texture` its frames in a row.
-static func dress(body: CharacterBody2D, sprite: Sprite2D, texture: Texture2D, at: Vector2, size: Vector2) -> void:
+static func dress(world: Node2D, body: CharacterBody2D, sprite: Sprite2D, texture: Texture2D, at: Vector2, size: Vector2) -> void:
 	var look := CharacterLook.new()
 	look._sprite = sprite
 	look._body = body
+	look._world = world
 	sprite.texture = texture
 	sprite.hframes = 5
 	sprite.position = at
@@ -26,6 +34,22 @@ static func dress(body: CharacterBody2D, sprite: Sprite2D, texture: Texture2D, a
 func _process(delta: float) -> void:
 	_time += delta
 	_sprite.frame = frame_now()
+	_dust()
+
+
+## Dust where the feet push off or land.
+func _dust() -> void:
+	var mover := _body.get_node_or_null("WimiGridMover") as WimiGridMover
+	if mover:
+		if mover.is_moving() and not _was_moving:
+			PixelBurst.at(_world, _world.to_local(_from) + Vector2(0, 26), DUST_DARK, 6, 70.0, 0.3)
+		_was_moving = mover.is_moving()
+		_from = _body.global_position
+		return
+	var grounded := _body.is_on_floor()
+	if grounded != _was_grounded:
+		PixelBurst.at(_world, _world.to_local(_body.global_position) + Vector2(0, 40), DUST_LIGHT, 8, 90.0, 0.35, 60.0)
+	_was_grounded = grounded
 
 
 func frame_now() -> int:

@@ -3,10 +3,13 @@ extends BoxContainer
 @onready var platformer_subviewport: SubViewport = $platformerContainer/platformerSubviewport
 @onready var topdown_subviewport: SubViewport = $topdownContainer/topdownSubviewport
 @onready var label: Label = $Label
-@onready var loading: Node2D = $loading
+@onready var loading: CanvasLayer = $loading
 
 @export var platformer: PackedScene
 @export var topdown: PackedScene
+
+const LIGHT_BITS: Array[Color] = [Color("fdf1c7"), Color.WHITE, Color("2fb5a6")]
+const DARK_BITS: Array[Color] = [Color("7d77a0"), Color("d62a44"), Color("f6f2fc"), Color("ffd257")]
 
 var topdownFinished := false
 var platformerFinished := false
@@ -15,6 +18,8 @@ var platformerFinished := false
 var busy := true
 
 var pause_menu := PauseMenu.new()
+## Above the loading screen, so a death is still seen as the stage goes.
+var _over := CanvasLayer.new()
 
 
 func _ready() -> void:
@@ -22,6 +27,10 @@ func _ready() -> void:
 	Global.topdownFinished.connect(finished)
 	Global.platformFinished.connect(finished)
 	Global.restart.connect(restart)
+	Global.died.connect(_show_death)
+	_over.layer = 5
+	add_child(_over)
+	loading.add_child(WorldsBackdrop.new(platformer.resource_path.contains("/topdow/")))
 	pause_menu.restart_chosen.connect(restart)
 	add_child(pause_menu)
 	if Global.currentStage == 0:
@@ -58,6 +67,17 @@ func finished(value: Global.WORLD) -> void:
 			topdownFinished = true
 	if platformerFinished and topdownFinished:
 		finishStage()
+
+
+func _show_death(body: Node2D) -> void:
+	if busy:
+		return
+	var half := body.get_viewport().get_parent() as Control
+	var at := half.global_position + body.get_viewport().get_canvas_transform() * body.global_position
+	var light := body.name == &"cb2Platformer"
+	var tones := LIGHT_BITS if light else DARK_BITS
+	PixelBurst.at(_over, at, tones, 40, 190.0, 0.8, 220.0).scale = Vector2(2, 2)
+	body.visible = false
 
 
 func restart() -> void:

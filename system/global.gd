@@ -8,6 +8,8 @@ enum WORLD_COLOR {WHITE, BLACK}
 signal platformTrigger
 signal topDownTrigger
 
+## A character died (before the restart it causes).
+signal died(body: Node2D)
 signal restart
 signal colorSwap
 signal platformColorSwap

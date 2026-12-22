@@ -26,6 +26,8 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
   one it stands in. A platform in the platformer with `world = 1` (TOPDOWN) flips on grid steps.
 - `stages/stage_0.gd` loads, restarts and ends a stage. While `busy`, deaths, goals and pausing are ignored.
 - A block with a character on it is `locked`: it flips only once they leave.
+- **The pictures** in `assets/img/pixel/` are drawn by `tools/pixel_art.gd`: change them there and run it. `world/look/world_look.gd`
+  puts them on a stage as it loads (the scenes still show the old ones in the editor); `BlockLook` draws what flips.
 - Keys (`world/interactables/button.tscn`) open the doors with the same `triggerValue`.
 - The grid character is on the next tile at once and only its `Picture` slides (`wimi_grid`), so rules and
   physics see whole tiles. Sounds go on the `SFX` bus, music on `BGM`.

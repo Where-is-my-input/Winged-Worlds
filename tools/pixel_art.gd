@@ -130,6 +130,8 @@ func _initialize() -> void:
 	_save("turret", _turret())
 	_save("charge", _charge())
 	_save("bullet", _bullet())
+	_save("moon", _moon())
+	_save("duck", _duck())
 	quit()
 
 
@@ -480,3 +482,45 @@ static func _bullet() -> Image:
 			if far < 4.0:
 				image.set_pixel(x, y, Color("0c0a14") if far > 3.3 else (Color("ff5468") if far > 2.2 else Color("ffe9c9")))
 	return image
+
+
+## Behind the logo's dark wing on the main menu.
+static func _moon() -> Image:
+	var image := _new(52, 52)
+	for y in 52:
+		for x in 52:
+			var from := Vector2(x - 25.5, y - 25.5)
+			var far := from.length()
+			if far < 22.0:
+				var lit := (from.x + from.y) / 44.0 + 0.5
+				image.set_pixel(x, y, Color("d9cdea") if _dither(x, y, clampf(lit * 1.6 - 0.5, 0.0, 1.0)) else Color("f6eedd"))
+			elif far < 25.5 and _dither(x, y, 0.3):
+				image.set_pixel(x, y, Color("54457f"))
+	for crater: Vector3i in [Vector3i(16, 18, 4), Vector3i(33, 13, 3), Vector3i(36, 33, 5), Vector3i(20, 37, 3)]:
+		for y in range(-crater.z, crater.z + 1):
+			for x in range(-crater.z, crater.z + 1):
+				if Vector2(x, y).length() < crater.z:
+					image.set_pixel(crater.x + x, crater.y + y, Color("c4b5dc"))
+	return image
+
+
+## Stage 17's duck, still cross.
+static func _duck() -> Image:
+	var rows: Array[String] = [
+		"....yyyyy...........",
+		"...ywwyyyy..........",
+		"..yywyyyyyy......y..",
+		"..yykkyyyyy.....yy.y",
+		"..yyykkyyyy.....yyyy",
+		".ooyykkyyyy....yyyyY",
+		"ooooyyyyyyYyyyyyyyyY",
+		"OOOoyyyyyyYyyyyyyyyY",
+		".OOyyyyyyyyyyyyYyyyY",
+		"...yyyyyyYyyyyyYyyY.",
+		"..yyyyyyyyYYyyYyyyY.",
+		"..yyyyyyyyyYYYyyyY..",
+		"..Yyyyyyyyyyyyyyy...",
+		"...YYyyyyyyyyyYY....",
+		".....YYYYYYYYY......",
+	]
+	return _outlined(_map(rows, {"y": "ffe04a", "w": "fff8c0", "Y": "d9a321", "o": "ff9a3c", "O": "c9641e", "k": "1c0f14"}), Color("2a1a10"))
