@@ -5,19 +5,74 @@ extends "res://tests/game_case.gd"
 func test_a_block_looks_solid_exactly_when_it_is() -> void:
 	for number: int in [2, 11]:
 		await open_stage(number)
-		for turn in 4:
-			if turn > 0:
-				await key(KEY_W if turn % 2 else KEY_RIGHT, 4)
-				await physics_frames(20)
-				await wait_playable()
-			var looks := get_tree().root.find_children("*", "BlockLook", true, false)
-			check(looks.size() >= 4, "stage %d: its blocks are dressed" % number)
-			for look: BlockLook in looks:
-				var shape: CollisionShape2D = look.get_parent().get_node("CollisionShape2D")
-				if look.is_solid() == shape.disabled:
-					check(false, "stage %d, turn %d: %s looks solid %s, is %s" % [number, turn, look._block.name, look.is_solid(), not shape.disabled])
+		await physics_frames(40)
+		var before := _drawn()
+		check(before.size() >= 4, "stage %d: its blocks are dressed" % number)
+		_check_drawn(number)
+		await key(KEY_W, 4)
+		await physics_frames(20)
+		_check_drawn(number)
+		check(_drawn() != before, "stage %d: a jump flips some" % number)
 		get_tree().unload_current_scene()
 		await settle()
+
+
+## What each block shows now, by its place in the tree.
+func _drawn() -> Dictionary:
+	var found := {}
+	for look: BlockLook in get_tree().root.find_children("*", "BlockLook", true, false):
+		found[str(look.get_path())] = look._shown[0]
+	return found
+
+
+func _check_drawn(number: int) -> void:
+	for look: BlockLook in get_tree().root.find_children("*", "BlockLook", true, false):
+		var shape: CollisionShape2D = look.get_parent().get_node("CollisionShape2D")
+		check_eq(look._shown[0], not shape.disabled, "stage %d: %s is drawn as it is" % [number, look._block.name])
+
+
+func test_blocks_are_drawn_while_the_stage_still_loads() -> void:
+	await open("res://stages/stage_2.tscn")
+	check(get_tree().paused, "still loading")
+	check_eq(_drawn().size(), 4, "every block has its look")
+
+
+func test_a_block_stood_on_keeps_its_look_until_left() -> void:
+	var stage := await open_stage(2)
+	var world: Node2D = stage.get_node(TOPDOWN).get_child(0)
+	var block: Node2D = world.get_node("blocker2")
+	var look: BlockLook = block.find_children("*", "BlockLook", true, false)[0]
+	check(not look._shown[0], "open at first")
+	grid().global_position = block.global_position
+	await physics_frames(4)
+	Global.platformColorSwap.emit()
+	await physics_frames(4)
+	check(bool(block.get("waitingSwap")), "its flip waits")
+	check(not look._shown[0], "still drawn open")
+	grid().global_position = block.global_position - Vector2(128, 0)
+	await physics_frames(6)
+	check(look._shown[0], "solid once left")
+
+
+func test_a_step_into_a_wall_raises_no_dust() -> void:
+	var stage := await open_stage(2)
+	var world: Node2D = stage.get_node(TOPDOWN).get_child(0)
+	await physics_frames(40)
+	await key(KEY_UP, 4)
+	check_eq(_bursts(world), 0, "a wall above")
+	check((grid().find_children("*", "CharacterLook", false, false)[0] as CharacterLook).frame_now() in [CharacterLook.STAND, CharacterLook.BREATHE], "and no walking")
+
+
+func test_the_last_exit_is_seen_before_the_next_stage() -> void:
+	var stage := await open_stage(2)
+	for half: String in [PLATFORMER, TOPDOWN]:
+		var world: Node2D = stage.get_node(half).get_child(0)
+		var who := platformer() if half == PLATFORMER else grid()
+		who.global_position = (world.get_node("goal") as Node2D).global_position
+		await physics_frames(4)
+	check_eq(Global.currentStage, 1, "counted at once")
+	check(await wait_until(func() -> bool: return _bursts(stage.get_node(TOPDOWN)) > 0), "its sparks are reached")
+	check(await scene_is(Stages.path(1)), "then the next stage opens")
 
 
 func test_the_characters_move_their_legs() -> void:

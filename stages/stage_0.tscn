@@ -12,6 +12,7 @@ grow_vertical = 2
 script = ExtResource("1_kvqo3")
 
 [node name="platformerContainer" type="SubViewportContainer" parent="."]
+texture_filter = 1
 layout_mode = 2
 
 [node name="platformerSubviewport" type="SubViewport" parent="platformerContainer"]
@@ -28,6 +29,7 @@ theme_override_font_sizes/font_size = 50
 text = "50"
 
 [node name="topdownContainer" type="SubViewportContainer" parent="."]
+texture_filter = 1
 layout_mode = 2
 
 [node name="topdownSubviewport" type="SubViewport" parent="topdownContainer"]

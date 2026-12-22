@@ -101,13 +101,21 @@ func continueRun() -> void:
 
 
 ## Both characters reached their goal: on to the next stage.
-func nextStage() -> void:
+## The run is kept at once; the screen changes `after` seconds later, so the
+## last character is seen going.
+func nextStage(after := 0.0) -> void:
 	currentStage += 1
 	timer.stop()
 	if currentStage < Stages.ORDER.size():
 		progress.reach(currentStage)
 	_worth_keeping = true
 	keepRun()
+	if after > 0.0:
+		var scene := get_tree().current_scene.get_instance_id()
+		await get_tree().create_timer(after).timeout
+		var now := get_tree().current_scene
+		if now == null or now.get_instance_id() != scene:
+			return
 	get_tree().change_scene_to_file("res://system/load_screen.tscn")
 
 

@@ -27,6 +27,8 @@ static func dress(block: Node2D) -> BlockLook:
 	look._cell.visible = false
 	look._size = look._cell.size
 	look._cell.get_parent().add_child(look)
+	# The stage is still paused when it is first seen.
+	look._process(0.0)
 	return look
 
 
@@ -85,29 +87,38 @@ static func paint_solid(on: CanvasItem, area: Rect2, color: Color, mark: Array[S
 
 func _draw_ghost(area: Rect2, color: Color) -> void:
 	var dark := color.get_luminance() < 0.5
-	var under := Color.WHITE if dark else Color("2a3358")
+	var under := Color("f6f2fc") if dark else Color("2a3358")
 	var thin := area.size.y <= 32.0
 	# A backing of the other tone, so the outline shows over anything.
-	draw_rect(area, Color(under, 0.12 if dark else 0.42))
+	draw_rect(area, Color(under, 0.2 if dark else 0.42))
 	draw_rect(area.grow(-PIXEL), Color(color, 0.1))
+	# The gaps take the other tone: a colour close to the floor still shows.
+	_dashes(area, Color(under, 0.6), thin, 1)
 	_dashes(area, Color(color, 0.95), thin)
-	_paint_mark(self, _mark(), Color(color, 0.75), PIXEL * (1.0 if thin else 2.0))
+	var pixel := PIXEL * (1.0 if thin else 2.0)
+	if not thin:
+		draw_set_transform(Vector2(0, pixel))
+		_paint_mark(self, _mark(), Color(under, 0.55), pixel)
+		draw_set_transform(Vector2.ZERO)
+	_paint_mark(self, _mark(), Color(color, 0.85), pixel)
 
 
-func _dashes(line: Rect2, tone: Color, thin: bool) -> void:
+func _dashes(line: Rect2, tone: Color, thin: bool, first := 0) -> void:
 	const DASH := 8.0
 	var across := int(line.size.x / DASH)
-	for i in range(0, across + 1, 2):
+	for i in range(first, across + 1, 2):
 		var x := line.position.x + i * DASH
 		var long := minf(DASH, line.end.x - x)
 		if long > 0.0:
 			draw_rect(Rect2(x, line.position.y, long, PIXEL), tone)
 			draw_rect(Rect2(x, line.end.y - PIXEL, long, PIXEL), tone)
+	if thin and first > 0:
+		return
 	if thin:
 		for x: float in [line.position.x, line.end.x - PIXEL]:
 			draw_rect(Rect2(x, line.position.y, PIXEL, line.size.y), tone)
 		return
-	for i in range(0, int(line.size.y / DASH) + 1, 2):
+	for i in range(first, int(line.size.y / DASH) + 1, 2):
 		var y := line.position.y + i * DASH
 		var long := minf(DASH, line.end.y - y)
 		if long > 0.0:

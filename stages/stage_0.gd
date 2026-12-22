@@ -8,6 +8,8 @@ extends BoxContainer
 @export var platformer: PackedScene
 @export var topdown: PackedScene
 
+## How long the last exit is watched.
+const EXIT_TIME := 0.5
 const LIGHT_BITS: Array[Color] = [Color("fdf1c7"), Color.WHITE, Color("2fb5a6")]
 const DARK_BITS: Array[Color] = [Color("7d77a0"), Color("d62a44"), Color("f6f2fc"), Color("ffd257")]
 
@@ -74,6 +76,7 @@ func _show_death(body: Node2D) -> void:
 		return
 	var half := body.get_viewport().get_parent() as Control
 	var at := half.global_position + body.get_viewport().get_canvas_transform() * body.global_position
+	at.y = minf(at.y, half.size.y - 48.0)
 	var light := body.name == &"cb2Platformer"
 	var tones := LIGHT_BITS if light else DARK_BITS
 	PixelBurst.at(_over, at, tones, 40, 190.0, 0.8, 220.0).scale = Vector2(2, 2)
@@ -88,6 +91,7 @@ func restart() -> void:
 	platformerFinished = false
 	topdownFinished = false
 	await get_tree().create_timer(0.1).timeout
+	loading.visible = true
 	deloadStage()
 	await get_tree().create_timer(0.1).timeout
 	loadStage()
@@ -111,4 +115,4 @@ func _input(event: InputEvent) -> void:
 
 func finishStage() -> void:
 	busy = true
-	Global.nextStage()
+	Global.nextStage(EXIT_TIME)

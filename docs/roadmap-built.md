@@ -228,6 +228,8 @@ order, with what was built.
       menu the two characters on blocks in the player's colours, which swap as the menu is used.
     - **The numbers:** 2,326 replayed states on 20 stages the same as before; about 10 ms more to load a
       stage, 49 ms on the first.
-    - **Tests:** `framing_test.gd`, `look_test.gd`. Built by Opus 5.6 in the owner's session.
+    - The next stage opens half a second after the last exit, so that exit is seen; the clock does not count it.
+    - **Tests:** `framing_test.gd`, `look_test.gd`. Built by Opus 5.6 in the owner's session, and reviewed by an
+      Opus agent at high effort: seven findings, all fixed.
     - **Try by hand:** play a few stages, die once, finish one, and use the main menu.
     - **For you to decide:** the menus' font.
