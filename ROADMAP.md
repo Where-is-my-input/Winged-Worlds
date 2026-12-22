@@ -65,7 +65,7 @@ N14 a new feature (D).
 new, and N11 moved from B to A: what can't be sold has to be known before new art is made.
 
 **Added 21 December 2026, from your answers:** N17 and N18, two small changes from what you said on N4 and
-N6, built with tier B. Your answers on N13 and N14 are in those items. `stage_1` stays out on purpose, and
+N6, built with tier B. Your answers on N13, N14 and N16 are in those items. `stage_1` stays out on purpose, and
 restarting counts as a death, as it is.
 
 #### A. Top priority: performance, bugs and broken controls
@@ -109,15 +109,17 @@ restarting counts as a death, as it is.
   - Modules: `wimi_net` (Steam and direct IP, on Steam's test AppID 480), and the `steam-online` skill.
     The host runs both worlds. Today the worlds talk through global signals and each character
     reads the keyboard directly, so input has to be split per player first.
+  - **Your answers (21 December 2026):** online on Windows through Steam, with the web version staying
+    single-player: "Fine". Two players on the same PC first: "yes".
   - Phases, to be split when it starts: **a.** two players on one PC; **b.** the same over a network;
     **c.** Steam lobbies and invites; **d.** disconnects, restarts and stage changes.
   - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
   - **Done when:** two PCs finish the game together.
 
 - <a id="n16"></a>N16. **More stages (L).** Added 21 December 2026, from your answer: "grow and sell".
-  - 19 stages is a jam-sized game. How many more, and with which new ideas, is asked in
-    [QUESTIONS.md](QUESTIONS.md). The tests of N2 grow to show that each new stage can be finished.
-  - **Done when:** the number you choose is in, in an order that teaches one idea at a time.
+  - 19 stages is a jam-sized game. **Your answers (21 December 2026):** "50" stages, and "Add new mechanics".
+    The mechanics are proposed and tried in a stage each before the rest is built on them. The tests of N2
+    grow to show that each new stage can be finished.
 
 #### E. Lower priority for now
 
