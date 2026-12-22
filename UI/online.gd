@@ -277,8 +277,8 @@ func _column(inside: Control) -> VBoxContainer:
 
 
 func _button(inside: Control, text: String, chosen: Callable) -> Button:
-	var made := WimiUiFactory.button(text, chosen)
+	var made := GameFont.keep_size(WimiUiFactory.button(text, chosen))
 	made.name = text.to_pascal_case().validate_node_name()
-	made.custom_minimum_size.x = 200
+	made.custom_minimum_size.x = 180
 	inside.add_child(made)
 	return made

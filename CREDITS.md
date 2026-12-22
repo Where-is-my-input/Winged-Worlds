@@ -1,16 +1,17 @@
 # Credits
 
 Every file in the game that someone made, and what it may be used for. Checked on 22 December 2026:
-nothing here was made by anyone but Ikkisoad, Makaai and the game's own scripts, bar the software
+nothing here was made by anyone but Ikkisoad, Makaai and the game's own scripts, bar the font and the software
 the game runs on.
 
 Code: Ikkisoad. Art: Makaai.
 
-## Software by others
+## Software and font by others
 
 | Part | Work | Author | Licence | Source |
 |---|---|---|---|---|
-| Engine and its default font | Godot Engine | its contributors | MIT, font under its own licence | https://godotengine.org/license |
+| Engine | Godot Engine | its contributors | MIT | https://godotengine.org/license |
+| `assets/font/fusion-pixel-12px-proportional-latin.ttf`, `-zh_hans`, `-zh_tw`, `-ja`, `-ko` | Fusion Pixel Font 2026.11.10, 12px proportional, made from Ark Pixel, Cubic 11 and Galmuri | TakWolf; the makers of those three | SIL Open Font License 1.1 (`assets/font/OFL*.txt`, which go with every build) | https://github.com/TakWolf/fusion-pixel-font |
 | Steam online play | `addons/godotsteam/`: GodotSteam GDExtension 4.23.2, with the Steamworks SDK's redistributable libraries | GP Garcia, Chris Ridenour and contributors; Valve | MIT (`addons/godotsteam/license.md`); the Steamworks files under Valve's SDK terms | https://godotsteam.com |
 
 ## Made for the game

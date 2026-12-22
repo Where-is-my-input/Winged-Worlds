@@ -39,6 +39,8 @@ var device := WimiInputDevice.new()
 
 
 func _init() -> void:
+	ThemeDB.get_default_theme().default_font = GameFont.current()
+	ThemeDB.get_default_theme().default_font_size = GameFont.TEXT
 	isolate_script_runs = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	audio_buses = ["Master", "BGM", "SFX"]
@@ -63,7 +65,7 @@ func toggle_full_screen() -> void:
 static func can_show(text: String, in_browser := OS.has_feature("web")) -> bool:
 	if in_browser:
 		for i in text.length():
-			if text[i] != " " and not ThemeDB.fallback_font.has_char(text.unicode_at(i)):
+			if text[i] != " " and not GameFont.current().has_char(text.unicode_at(i)):
 				return false
 	return true
 
@@ -82,7 +84,9 @@ func closest_language(locale: String) -> String:
 
 
 func _set_locale(code: String) -> void:
-	TranslationServer.set_locale(code if not code.is_empty() else closest_language(system_locale))
+	var chosen := code if not code.is_empty() else closest_language(system_locale)
+	GameFont.use(chosen)
+	TranslationServer.set_locale(chosen)
 
 
 static func _group(title: String, actions: Array[String]) -> Dictionary:

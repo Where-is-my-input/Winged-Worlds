@@ -98,7 +98,7 @@ static func _backed(label: Label) -> Control:
 
 static func _label() -> Label:
 	var label := Label.new()
-	label.custom_minimum_size = Vector2(360, 0)
+	label.custom_minimum_size = Vector2(500, 0)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

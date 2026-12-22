@@ -35,14 +35,14 @@ func _half(art: String) -> Control:
 	column.add_child(figure)
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"CardPanel"
-	card.custom_minimum_size = Vector2(400, 150)
+	card.custom_minimum_size = Vector2(520, 150)
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(card)
 	var words := VBoxContainer.new()
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(words)
 	var name_ := WimiUiFactory.label("", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER)
-	name_.add_theme_font_size_override("font_size", 26)
+	name_.add_theme_font_size_override("font_size", GameFont.TEXT)
 	var lines_ := WimiUiFactory.label("", &"", true, HORIZONTAL_ALIGNMENT_CENTER)
 	for label: Label in [name_, lines_]:
 		# Players' names, and lines already translated.

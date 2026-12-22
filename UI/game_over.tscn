@@ -38,14 +38,14 @@ alignment = 1
 
 [node name="Label" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 48
 text = "Deaths"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Label2" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 48
 text = "Game Time"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -56,7 +56,7 @@ alignment = 1
 
 [node name="lblDeaths" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer2"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 48
 auto_translate_mode = 2
 text = "0"
 horizontal_alignment = 1
@@ -64,7 +64,7 @@ vertical_alignment = 1
 
 [node name="lblIGT" type="Label" parent="CenterContainer/Card/Column/HBoxContainer/VBoxContainer2"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 48
 auto_translate_mode = 2
 text = "0"
 horizontal_alignment = 1
@@ -72,14 +72,14 @@ vertical_alignment = 1
 
 [node name="Thanks" type="Label" parent="CenterContainer/Card/Column"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 48
 text = "Thank you for playing!"
 horizontal_alignment = 1
 
 [node name="MainMenu" type="Button" parent="CenterContainer/Card/Column"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 24
 text = "Main menu"
 
 [connection signal="pressed" from="CenterContainer/Card/Column/MainMenu" to="." method="_leave"]

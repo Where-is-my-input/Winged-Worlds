@@ -183,10 +183,10 @@ msgid "To share the keyboard, press a key twice. Esc or B takes it back."
 msgstr "Para compartir el teclado, pulsa una tecla dos veces. Esc o B lo deshace."
 
 msgid "Move left"
-msgstr "Mover a la izquierda"
+msgstr "Ir a la izquierda"
 
 msgid "Move right"
-msgstr "Mover a la derecha"
+msgstr "Ir a la derecha"
 
 msgid "Jump"
 msgstr "Saltar"
@@ -471,40 +471,40 @@ msgid "Controls reset to defaults."
 msgstr "Controles restablecidos."
 
 msgid "D-pad up"
-msgstr "Cruceta arriba"
+msgstr "Cruceta: arriba"
 
 msgid "D-pad down"
-msgstr "Cruceta abajo"
+msgstr "Cruceta: abajo"
 
 msgid "D-pad left"
-msgstr "Cruceta izquierda"
+msgstr "Cruceta: izquierda"
 
 msgid "D-pad right"
-msgstr "Cruceta derecha"
+msgstr "Cruceta: derecha"
 
 msgid "Left stick up"
-msgstr "Stick izquierdo arriba"
+msgstr "Stick izq.: arriba"
 
 msgid "Left stick down"
-msgstr "Stick izquierdo abajo"
+msgstr "Stick izq.: abajo"
 
 msgid "Left stick left"
-msgstr "Stick izquierdo a la izquierda"
+msgstr "Stick izq.: izquierda"
 
 msgid "Left stick right"
-msgstr "Stick izquierdo a la derecha"
+msgstr "Stick izq.: derecha"
 
 msgid "Right stick up"
-msgstr "Stick derecho arriba"
+msgstr "Stick der.: arriba"
 
 msgid "Right stick down"
-msgstr "Stick derecho abajo"
+msgstr "Stick der.: abajo"
 
 msgid "Right stick left"
-msgstr "Stick derecho a la izquierda"
+msgstr "Stick der.: izquierda"
 
 msgid "Right stick right"
-msgstr "Stick derecho a la derecha"
+msgstr "Stick der.: derecha"
 
 # A PlayStation button, like the three after it.
 msgid "Cross"

@@ -154,7 +154,7 @@ func _leave() -> void:
 
 
 func _button(row: Control, text: String, chosen: Callable) -> Button:
-	var made := WimiUiFactory.button(text, chosen)
+	var made := GameFont.keep_size(WimiUiFactory.button(text, chosen))
 	made.name = text.to_pascal_case()
 	made.custom_minimum_size.x = 220
 	row.add_child(made)

@@ -2,8 +2,6 @@ extends "res://tests/game_case.gd"
 ## The game in its twelve languages: every text is translated, the choice is kept and
 ## shows at once, and nothing is cut.
 
-## The smallest a button's words may shrink to, of 16 to 20.
-const READABLE := 13
 const ENGLISH := "en"
 ## What a screen shows as it is: people, and what is printed on the keys and buttons.
 const AS_THEY_ARE: Array[String] = ["Ikkisoad", "Makaai", "Back / Share", "A", "D", "P", "R", "W"]
@@ -102,11 +100,20 @@ func test_the_game_starts_in_the_system_s_language() -> void:
 		check_eq(TranslationServer.get_locale(), pair[1], pair[0] as String)
 
 
-func test_a_browser_offers_only_what_its_font_can_draw() -> void:
-	var offered := GameSettings.LANGUAGES.keys().filter(func(code: String) -> bool:
-		return GameSettings.can_show(GameSettings.LANGUAGES[code] as String, true))
-	check(ENGLISH in offered and "ru" in offered and "tr" in offered, str(offered))
-	check(not "ja" in offered and not "ko" in offered and not "zh_CN" in offered, "until the game has a font with them (N23): " + str(offered))
+func test_a_browser_offers_every_language() -> void:
+	for code: String in GameSettings.LANGUAGES:
+		check(GameSettings.can_show(GameSettings.LANGUAGES[code] as String, true), code)
+
+
+func test_the_font_has_every_letter_of_every_language() -> void:
+	for code: String in GameSettings.LANGUAGES:
+		settings.set_language(code)
+		check_eq(GameFont.current().base_font, GameFont.FILES.get(code, GameFont.FILES[""]), code)
+		if code == ENGLISH:
+			continue
+		var catalog := WimiL10nCatalog.parse(FileAccess.get_file_as_string("res://locale/%s.po" % code))
+		for id: String in catalog:
+			check(GameSettings.can_show((id + str(catalog[id]["str"])).replace("\n", "").replace("\u0004", ""), true), "%s: %s" % [code, catalog[id]["str"]])
 
 
 func test_the_chosen_language_shows_at_once_and_is_kept() -> void:
@@ -253,6 +260,8 @@ func _check_fits(root: Node, where: String) -> void:
 		if not control.is_visible_in_tree() or not (control is Button or control is Label):
 			continue
 		var text: String = control.atr(control.get("text") as String)
+		var drawn := control.get_theme_font_size("font_size")
+		check(text.is_empty() or drawn % GameFont.SMALL == 0, "%s: its pixels are uneven at %d: %s" % [where, drawn, text])
 		if text.is_empty() or _in_a_scroll(control):
 			if not control is Button or text.is_empty():
 				continue
@@ -264,7 +273,6 @@ func _check_fits(root: Node, where: String) -> void:
 			var room := control.size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
 			var width := control.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
 			check(width <= room + 1.0, "%s: cut: %s (%d of %d)" % [where, text, width, room])
-			check(size_ >= READABLE, "%s: too small (%d): %s" % [where, size_, text])
 
 
 func _in_a_scroll(control: Control) -> bool:
