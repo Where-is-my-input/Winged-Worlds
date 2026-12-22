@@ -59,7 +59,7 @@ world has moved, which looks like broken input and isn't.
 ## Shared modules
 
 Installed: `wimi_test`, `wimi_ui` (the pause menu and stage select, themed by `UI/game_theme.gd`) and
-`wimi_debug` (the clock), `wimi_settings`, `wimi_input`, `wimi_storage` and `wimi_grid`. The roadmap items name the others that apply. They come from
+`wimi_debug` (the clock), `wimi_settings`, `wimi_input`, `wimi_storage`, `wimi_grid` and `wimi_camera`. The roadmap items name the others that apply. They come from
 `J:\GitHub Repositories\wimi-components`:
 
 ```
