@@ -41,6 +41,7 @@ func test_the_main_menu_opens_settings_on_a_pad() -> void:
 	var menu := await open("res://UI/main_menu.tscn")
 	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_DPAD_DOWN)
 	check_eq(focused(), "Settings")
 	await pad(JOY_BUTTON_A)
 	check(menu.settings_menu.is_open(), "A opens them")

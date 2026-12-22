@@ -35,12 +35,10 @@ func _ready() -> void:
 	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	title.add_child(WimiUiFactory.label("Two players", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER))
 	column.add_child(title)
-	var halves := HBoxContainer.new()
-	halves.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	halves.add_theme_constant_override("separation", 0)
+	var halves := WorldHalves.new()
 	column.add_child(halves)
-	halves.add_child(_half("alya"))
-	halves.add_child(_half("yael"))
+	_who = halves.who
+	_how = halves.how
 	var foot := PanelContainer.new()
 	foot.theme_type_variation = &"CardPanel"
 	foot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -152,43 +150,6 @@ func _go_on() -> void:
 
 func _leave() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU)
-
-
-## One world: its character, who plays it and how.
-func _half(art: String) -> Control:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 16)
-	var figure := TextureRect.new()
-	var frame := AtlasTexture.new()
-	frame.atlas = load(WorldLook.ART % art)
-	var sheet := Vector2i(frame.atlas.get_size())
-	frame.region = Rect2i(CharacterLook.ROOM, Vector2i(sheet.x / CharacterLook.FRAMES, sheet.y) - CharacterLook.ROOM * 2)
-	figure.texture = frame
-	figure.flip_h = art == "alya"
-	figure.texture_filter = TEXTURE_FILTER_NEAREST
-	figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	figure.custom_minimum_size = Vector2(frame.region.size.x * 4.0, 176)
-	figure.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(figure)
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"CardPanel"
-	card.custom_minimum_size = Vector2(400, 150)
-	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(card)
-	var lines := VBoxContainer.new()
-	lines.alignment = BoxContainer.ALIGNMENT_CENTER
-	card.add_child(lines)
-	var who := WimiUiFactory.label("", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER)
-	who.add_theme_font_size_override("font_size", 26)
-	var how := WimiUiFactory.label("", &"", true, HORIZONTAL_ALIGNMENT_CENTER)
-	lines.add_child(who)
-	lines.add_child(how)
-	_who.append(who)
-	_how.append(how)
-	return column
 
 
 func _button(row: Control, text: String, chosen: Callable) -> Button:

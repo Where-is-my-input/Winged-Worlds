@@ -9,7 +9,7 @@ func _ready() -> void:
 	turn.tween_interval(0.12)
 
 func _on_area_2d_body_entered(body):
-	if !body.is_in_group("player"): return
+	if !body.is_in_group("player") or !body.is_mine(): return
 	match world:
 		Global.WORLD.PLATFORMER:
 			Global.platformFinished.emit(Global.WORLD.PLATFORMER)

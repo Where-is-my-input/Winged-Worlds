@@ -10,6 +10,8 @@ signal changed
 signal lost
 
 const KEYBOARD := "keyboard"
+## Every controller there is, for the only player at this machine.
+const ANY_PAD := "any"
 ## The seats: the character in the side view and the one on the grid.
 enum Seat { SIDE, GRID }
 
@@ -26,6 +28,8 @@ var list_pads: Callable = WimiInputEvents.connected_pads
 
 ## The device of each seat by its key ([] with one player).
 var _seats: Array[String] = []
+## The world played here when the other one is played over the network, else -1.
+var _online_seat := -1
 ## How often a player's controller went missing: whoever waits can tell a new loss.
 var losses := 0
 var _pads := WimiPadRegistry.new()
@@ -44,20 +48,40 @@ func are_two() -> bool:
 
 ## Two players: the devices (see device_of()) of the side view and of the grid.
 func seat_two(side: String, grid: String) -> void:
+	_online_seat = -1
 	_seats = [side, grid]
 	_write_actions()
 	changed.emit()
 
 
+## The player here has `which` world, on every device; somebody over the network
+## has the other.
+func seat_online(which: Seat) -> void:
+	_seats.clear()
+	_online_seat = which
+	_write_actions()
+	changed.emit()
+
+
+func is_online() -> bool:
+	return _online_seat >= 0
+
+
+## Whether the character of `which` world is played on this machine.
+func is_mine(which: Seat) -> bool:
+	return not is_online() or _online_seat == which
+
+
 func seat_one() -> void:
+	_online_seat = -1
 	_seats.clear()
 	_write_actions()
 	changed.emit()
 
 
-## The action to read for `action`: itself for one player, its seat's own for two.
+## The action to read for `action`: itself for one player, its seat's own otherwise.
 func action(name_: StringName) -> StringName:
-	return StringName(PREFIX + name_) if are_two() else name_
+	return StringName(PREFIX + name_) if are_two() or is_online() else name_
 
 
 ## The key of the device `event` came from, "" for none that can play.
@@ -138,6 +162,9 @@ func _write_actions() -> void:
 			if are_two():
 				WimiInputActions.add(own, _events(which, name_, _seats[which], _seats[0] == _seats[1]),
 						InputMap.action_get_deadzone(name_), true)
+			elif is_online():
+				WimiInputActions.add(own, _events(which, name_, KEYBOARD, false) + _events(which, name_, ANY_PAD, false) if is_mine(which) else [],
+						InputMap.action_get_deadzone(name_), true)
 			elif InputMap.has_action(own):
 				InputMap.erase_action(own)
 
@@ -164,8 +191,8 @@ func _events(which: Seat, name_: StringName, key: String, shared: bool) -> Array
 			return not mine.any(func(taken: StringName) -> bool:
 				return _bound(taken, slot).any(func(own: InputEvent) -> bool: return WimiInputEvents.same(own, event))))
 		found = found + more if key == KEYBOARD else more + found
-	var device := -1 if key == KEYBOARD else _pads.device_of(key)
-	if key != KEYBOARD and device < 0:
+	var device := -1 if key in [KEYBOARD, ANY_PAD] else _pads.device_of(key)
+	if not key in [KEYBOARD, ANY_PAD] and device < 0:
 		return []
 	var made: Array[InputEvent] = []
 	for event in found:

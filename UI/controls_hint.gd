@@ -32,6 +32,9 @@ func _ready() -> void:
 
 
 func _write() -> void:
+	if Global.players.is_online():
+		_write_online()
+		return
 	if Global.players.are_two():
 		_write_two()
 		return
@@ -43,6 +46,18 @@ func _write() -> void:
 		tr("Step: %s") % _settings.shown_input(["topdown_up", "topdown_left", "topdown_down", "topdown_right"]),
 		tr("Restart: %s   Pause: %s") % [_settings.shown_input(["restart"]), _settings.shown_input(["pause"])],
 	])
+
+
+## The controls over the world played here, and who has the other.
+func _write_online() -> void:
+	var common := tr("Restart: %s   Pause: %s") % [_settings.shown_input(["restart"]), _settings.shown_input(["pause"])]
+	var other := Global.online.other_name()
+	if Global.players.is_mine(Players.Seat.SIDE):
+		_side_view.text = "\n".join([tr("Move: %s") % _settings.shown_input(["platformer_left", "platformer_right"]) + "   " + tr("Jump: %s") % _settings.shown_input(["platformer_up"]), common])
+		_grid.text = other
+	else:
+		_side_view.text = other
+		_grid.text = "\n".join([tr("Step: %s") % _settings.shown_input(["topdown_up", "topdown_left", "topdown_down", "topdown_right"]), common])
 
 
 ## Each half in the words of its own player's device.

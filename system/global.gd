@@ -5,6 +5,8 @@ extends Node
 enum WORLD { PLATFORMER, TOPDOWN, NONE }
 enum WORLD_COLOR {WHITE, BLACK}
 
+## A key was taken on this machine.
+signal key_taken(key: Node2D)
 signal platformTrigger
 signal topDownTrigger
 
@@ -39,6 +41,8 @@ var timer := WimiGameTimer.new()
 
 ## One player or two, and on what. Kept until the game closes.
 var players := Players.new()
+## Playing with somebody over the network.
+var online := Online.new()
 
 var _music: AudioStreamPlayer = null
 ## True from a run's start until it is left or ends.
@@ -46,6 +50,8 @@ var _in_run := false
 ## Whether leaving now keeps the run: only once a stage is behind it, so
 ## opening a new game does not lose the run that could be continued.
 var _worth_keeping := false
+## A guest in the run of whoever hosts: nothing of it is kept as the player's own run.
+var _visiting := false
 
 
 func _ready() -> void:
@@ -54,6 +60,7 @@ func _ready() -> void:
 	timer.count_while_paused = true
 	add_child(timer)
 	add_child(players)
+	add_child(online)
 	useColors()
 	setBGM(true)
 
@@ -66,6 +73,7 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		keepRun()
+		online.leave()
 
 
 ## The colours kept in `progress`, or white and black.
@@ -114,6 +122,28 @@ func nextStage(after := 0.0) -> void:
 		progress.reach(currentStage)
 	_worth_keeping = true
 	keepRun()
+	online.start(after)
+	_to_the_stage(after)
+
+
+## A guest goes where the host's run is: the stage at `index`, `after` seconds from now.
+func follow(index: int, deaths_so_far: int, time: float, after: float) -> void:
+	if not _in_run:
+		setBGM()
+	_in_run = true
+	_visiting = true
+	get_tree().paused = false
+	currentStage = index
+	deaths = deaths_so_far
+	timer.stop()
+	timer.time = time
+	# Finished together: the next stage is open in the guest's own game too.
+	if after > 0.0 and index < Stages.ORDER.size():
+		progress.reach(index)
+	_to_the_stage(after)
+
+
+func _to_the_stage(after: float) -> void:
 	if after > 0.0:
 		var scene := get_tree().current_scene.get_instance_id()
 		await get_tree().create_timer(after).timeout
@@ -124,14 +154,16 @@ func nextStage(after := 0.0) -> void:
 
 
 func keepRun() -> void:
-	if _in_run and _worth_keeping and currentStage < Stages.ORDER.size():
+	if _in_run and not _visiting and _worth_keeping and currentStage < Stages.ORDER.size():
 		progress.keep_run(currentStage, deaths, timer.time)
 
 
 ## The run is left for a menu; it can be continued from there.
 func leaveRun() -> void:
-	keepRun()
 	timer.stop()
+	if not _in_run:
+		return
+	keepRun()
 	_in_run = false
 	setBGM(true)
 
@@ -141,13 +173,21 @@ func finishGame() -> void:
 	timer.stop()
 	_in_run = false
 	gameCleared = true
-	progress.forget_run()
+	if not _visiting:
+		progress.forget_run()
 	setBGM(true)
 
 
+## Where a finished or cancelled choice leads: the main menu, or together the online screen.
+func goHome() -> void:
+	get_tree().change_scene_to_file(Online.SCREEN if online.is_open() else "res://UI/main_menu.tscn")
+
+
 func _start_run(index: int, worth_keeping: bool) -> void:
+	_visiting = false
 	_in_run = true
 	_worth_keeping = worth_keeping
 	currentStage = index
 	setBGM()
+	online.start(0.0)
 	get_tree().change_scene_to_file("res://system/load_screen.tscn")

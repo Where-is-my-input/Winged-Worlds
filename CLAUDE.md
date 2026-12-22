@@ -37,6 +37,9 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 - Two players (`UI/two_players.gd`): `system/players.gd` ties each world to one device. Read a character's input through
   `Global.players.action()`, never the action itself.
 
+- Online (`system/online/`): each PC runs its own player's character and tells what it did; the host starts, restarts and ends
+  stages. Check `body.is_mine()` before a character's touch counts, and raise `NetSession.PROTOCOL` when a stage, rule or message changes.
+
 ## Running Godot
 
 - Godot 4.8 (Steam build), not on PATH. From Git Bash:
@@ -55,6 +58,7 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 bash addons/wimi_test/run_tests.sh                 # import + compile check + every suite
 bash addons/wimi_test/run_tests.sh --test=res://tests   # the game's own suites, about 40 s; WIMI_TEST_PARTS=3 before it splits them
 bash addons/wimi_test/run_tests.sh --test=<name>   # one suite
+bash tests/two_games.sh far                        # two real games play together over a simulated line, about 30 s
 ```
 
 A test that plays a stage has to move both characters: a step is often blocked until the other

@@ -47,6 +47,10 @@ text = "Play"
 layout_mode = 2
 text = "Two players"
 
+[node name="Online" type="Button" parent="Container/BoxContainer"]
+layout_mode = 2
+text = "Play online"
+
 [node name="StageSelect" type="Button" parent="Container/BoxContainer"]
 layout_mode = 2
 text = "Stage Select"
@@ -90,6 +94,7 @@ autostart = true
 [connection signal="pressed" from="Container/BoxContainer/Continue" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="Container/BoxContainer/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Container/BoxContainer/TwoPlayers" to="." method="_on_two_players_pressed"]
+[connection signal="pressed" from="Container/BoxContainer/Online" to="." method="_on_online_pressed"]
 [connection signal="pressed" from="Container/BoxContainer/StageSelect" to="." method="_on_stage_select_pressed"]
 [connection signal="pressed" from="Container/BoxContainer/Settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Container/BoxContainer/Credits" to="." method="_on_credits_pressed"]

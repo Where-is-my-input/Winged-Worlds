@@ -11,6 +11,8 @@ var gravity = ProjectSettings.get_setting("physics/2d/default_gravity")
 @onready var tmr_jump_buffer = $tmrJumpBuffer
 
 var facing = 1
+## Whether it stood on something after its last move.
+var on_ground := false
 
 func _ready():
 	Global.connect("platformFinished", finished)
@@ -18,7 +20,13 @@ func _ready():
 func finished(v):
 	queue_free()
 
+## Played on this machine, not over the network.
+func is_mine() -> bool:
+	return Global.players.is_mine(Players.Seat.SIDE)
+
 func _physics_process(delta):
+	if not is_mine():
+		return
 	# Add the gravity.
 	if not is_on_floor():
 		velocity.y += gravity * delta
@@ -29,8 +37,7 @@ func _physics_process(delta):
 	
 	if !tmr_jump_buffer.is_stopped() and is_on_floor():
 		velocity.y = JUMP_VELOCITY
-		audio_jump.play()
-		Global.platformColorSwap.emit()
+		leap()
 		tmr_jump_buffer.stop()
 
 	# Get the input direction and handle the movement/deceleration.
@@ -39,16 +46,33 @@ func _physics_process(delta):
 	var direction := signf(Input.get_axis(Global.players.action(&"platformer_left"), Global.players.action(&"platformer_right")))
 	if direction:
 		velocity.x = direction * SPEED
-		if facing != direction:
-			scale.x *= -1
-			facing = direction
+		turn(int(direction))
 		#look_at(Vector2(global_position.x + direction, global_position.y))
 	else:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
+	on_ground = is_on_floor()
+
+func turn(direction: int) -> void:
+	if facing != direction:
+		scale.x *= -1
+		facing = direction
+
+## A jump, as the other world and whoever listens notice it.
+func leap() -> void:
+	audio_jump.play()
+	Global.platformColorSwap.emit()
+
+## Puts it where its player, on another machine, has it.
+func show_at(at: Vector2, speed: Vector2, grounded: bool, direction: int) -> void:
+	global_position = at
+	velocity = speed
+	on_ground = grounded
+	turn(direction)
 
 func die():
+	if not is_mine(): return
 	audio_death.play()
 	Global.died.emit(self)
 	Global.restart.emit()

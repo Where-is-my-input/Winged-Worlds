@@ -266,3 +266,50 @@ order, with what was built.
     - **Tests:** in `look_test.gd`: every action shows its frames, every frame is drawn, whole, and stands on the
       ground. Built by Opus 5.6 in the owner's session.
     - **Try by hand:** jump, walk, bump into a wall, die, finish a stage, and wait a few seconds.
+
+### N14. Online multiplayer
+- N14. **Online multiplayer (L).** Added 21 December 2026, from the dashboard:
+  "Also add online multiplayer".
+  - Co-op, one player in each world (**your answer, 21 December 2026:** "yes"), on the stages there are.
+  - Modules: `wimi_net` (Steam and direct IP, on Steam's test AppID 480), and the `steam-online` skill.
+    The host runs both worlds. Today the worlds talk through global signals and each character
+    reads the keyboard directly, so input has to be split per player first.
+  - **Your answers (21 December 2026):** online on Windows through Steam, with the web version staying
+    single-player: "Fine". Two players on the same PC first: "yes".
+  - Phases, to be split when it starts: **a.** two players on one PC; **b.** the same over a network;
+    **c.** Steam lobbies and invites; **d.** disconnects, restarts and stage changes.
+  - ✅ **Phase a built (22 December 2026): two players on one PC.** **Two players** on the main menu opens a join
+    screen: whoever presses first takes the light world, the next one the dark world; they can swap. It works with
+    two controllers, a controller and the keyboard, or both on the keyboard, on Windows and on the web.
+    - With a controller each, A jumps and the grid takes the D-pad or either stick. Each device moves only its own
+      world; either player can pause and restart. **One player** on the menu goes back.
+    - An unplugged controller pauses the game and says whose it is; it plays on when plugged in again.
+    - Any controller's stick now walks the menus, not only the first controller's.
+    - **How:** `system/players.gd` (`Global.players`) gives each world `seat_*` actions tied to its player's device.
+      Characters read `Global.players.action()`, which phase b can feed from the network. Module: `wimi_input`
+      (the pad registry).
+    - **The numbers:** one player is as before: 2,326 replayed states, none different.
+    - **Tests:** `two_players_test.gd`, 17 tests, one finishing a stage on two controllers. Built by Opus 5.6 in the
+      owner's session; an Opus review at high effort found ten problems, all fixed.
+    - **Try by hand:** real controllers, one pulled out in the middle of a stage.
+    - **For you to decide:** whether two players share the solo game's saved run (they do now).
+  - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
+  - **Done when:** two PCs finish the game together.
+  - ✅ **Phases b, c and d built (22 December 2026): online play.** **Play online** on the main menu opens a game for
+    Steam friends or on the same network, or joins one: friends' games and games on the network are listed, and an
+    address can be written. Both see who has which world; the host swaps them, and picks Continue, New game or a stage.
+    - Either player can pause (the other sees who did) and restart. When one leaves, the other is told and is back on
+      the online screen; the run is kept with the host, and goes on with Continue when the friend is back.
+    - A guest's own saved run is never touched. Stages reached together open in the guest's game too.
+    - An invite can be taken at any time, also in the middle of a game alone.
+    - **How:** not the host running both worlds, as first planned: each PC runs its own player's character, so nobody
+      waits for the network to jump, and tells what it did (`system/online/online_link.gd`). The other character is
+      shown a few hundredths of a second behind. The host starts, restarts and ends stages (`online_stage.gd`,
+      `online.gd`). `NetSession.PROTOCOL` must go up when a message, a rule or a stage changes. Port 47283.
+    - Modules: `wimi_net` 1.10.0, GodotSteam 4.23.2, on Steam's test AppID 480. `wimi_grid` got `follow_step` (1.2.0).
+    - **The numbers:** alone, 2,326 replayed states, none different.
+    - **Tests:** `online_test.gd` (25), and `bash tests/two_games.sh [far|bad]`: two real copies of the game play a
+      stage together over a simulated line, with up to 70 ms of delay each way, 3% loss and spikes, and end every part
+      in the same state. An Opus review at high effort found seven problems, all fixed. Built by Opus 5.6.
+    - **Not tested:** two PCs, and Steam itself between two accounts (lobby, invites, overlay).
+    - **Try by hand:** two PCs, two Steam accounts: open, invite, play a stage, pause, leave, come back.

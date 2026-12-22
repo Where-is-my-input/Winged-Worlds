@@ -13,7 +13,14 @@ func _ready() -> void:
 	mover.moved.connect(_moved)
 
 
+## Played on this machine, not over the network.
+func is_mine() -> bool:
+	return Global.players.is_mine(Players.Seat.GRID)
+
+
 func _physics_process(_delta: float) -> void:
+	if not is_mine():
+		return
 	var pushed := Vector2(_axis(&"topdown_left", &"topdown_right"), _axis(&"topdown_up", &"topdown_down"))
 	if pushed == Vector2.ZERO:
 		return
@@ -36,6 +43,8 @@ func _moved(from: Vector2, to: Vector2) -> void:
 
 
 func die() -> void:
+	if not is_mine():
+		return
 	audio_death.play()
 	Global.died.emit(self)
 	Global.restart.emit()

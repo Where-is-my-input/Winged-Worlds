@@ -4,6 +4,8 @@ extends CanvasLayer
 ## The stage opens it; it only pauses the tree and says what was chosen.
 
 signal restart_chosen
+signal opened
+signal closed
 
 const MAIN_MENU := "res://UI/main_menu.tscn"
 const STAGE_SELECT := "res://UI/stage_select.tscn"
@@ -17,6 +19,8 @@ const MOVES: Array[StringName] = [
 
 ## True from opening until the game goes on.
 var is_open := false
+## The other player, over the network, has the game paused too.
+var held := false
 
 var _panel: Control
 var _missing: Label
@@ -38,10 +42,23 @@ func open() -> void:
 		return
 	is_open = true
 	get_tree().paused = true
-	_stage_select.visible = Global.progress.has_choice()
+	_stage_select.visible = Global.progress.has_choice() and not Global.online.is_guest()
 	_show_missing()
 	visible = true
 	_resume.grab_focus()
+	opened.emit()
+
+
+## Out of the way at once: the stage restarts.
+func close() -> void:
+	if not is_open:
+		return
+	visible = false
+	is_open = false
+	if _settings_menu.is_open():
+		_settings_menu.close()
+	_panel.visible = true
+	closed.emit()
 
 
 ## Says which player's controller is unplugged.
@@ -58,13 +75,18 @@ func resume() -> void:
 	var losses := Global.players.losses
 	while MOVES.any(func(action: StringName) -> bool: return Input.is_action_pressed(Global.players.action(action))):
 		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	if not is_open:
+		return
 	if Global.players.losses != losses:
 		# A controller went while waiting.
 		visible = true
 		_resume.grab_focus()
 		return
 	is_open = false
-	get_tree().paused = false
+	closed.emit()
+	get_tree().paused = held
 
 
 func _input(event: InputEvent) -> void:
@@ -86,13 +108,19 @@ func _settings_closed() -> void:
 
 
 func _on_restart() -> void:
-	visible = false
-	is_open = false
+	close()
 	restart_chosen.emit()
+	is_open = false
+	closed.emit()
 
 
 func _leave_to(scene: String) -> void:
 	Global.leaveRun()
+	if Global.online.together():
+		if scene == MAIN_MENU:
+			Global.online.leave()
+		else:
+			Global.online.call_back()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene)
 

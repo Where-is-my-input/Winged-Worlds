@@ -103,7 +103,7 @@ func _bump(_wall: Object, step: Vector2i) -> void:
 func _watch_the_ground(delta: float) -> void:
 	if _on_grid():
 		return
-	var grounded := _body.is_on_floor()
+	var grounded := _grounded()
 	_aloft = 0.0 if grounded else _aloft + delta
 	if grounded != _was_grounded:
 		if grounded:
@@ -112,20 +112,24 @@ func _watch_the_ground(delta: float) -> void:
 	_was_grounded = grounded
 
 
+func _grounded() -> bool:
+	return _body.get("on_ground")
+
+
 func _on_grid() -> bool:
 	return _body.has_node("WimiGridMover")
 
 
 func _is_walking() -> bool:
-	return _step_left > 0.0 if _on_grid() else _body.is_on_floor() and absf(_body.velocity.x) > 1.0
+	return _step_left > 0.0 if _on_grid() else _grounded() and absf(_body.velocity.x) > 1.0
 
 
 func _is_waiting() -> bool:
-	return not _is_walking() and (_on_grid() or _body.is_on_floor())
+	return not _is_walking() and (_on_grid() or _grounded())
 
 
 func frame_now() -> int:
-	if not _on_grid() and not _body.is_on_floor():
+	if not _on_grid() and not _grounded():
 		if absf(_body.velocity.y) < TOP_SPEED:
 			return TOP
 		var down := int(_aloft / BEAT_TIME) % 2 == 1

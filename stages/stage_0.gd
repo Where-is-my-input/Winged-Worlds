@@ -19,13 +19,24 @@ var platformerFinished := false
 ## pause counts then.
 var busy := true
 
+## True while the stage is out or coming in.
+var loading_now := true
+
 var pause_menu := PauseMenu.new()
+## Played with somebody over the network: null otherwise.
+var _online: OnlineStage = null
+## A character played here died: why the stage restarts.
+var _fell := false
 ## Above the loading screen, so a death is still seen as the stage goes.
 var _over := CanvasLayer.new()
 
 
 func _ready() -> void:
 	label.text = str(Global.currentStage)
+	# First, so that an arrival is told before what follows from it.
+	if Global.online.together():
+		_online = OnlineStage.new(self)
+		add_child(_online)
 	Global.topdownFinished.connect(finished)
 	Global.platformFinished.connect(finished)
 	Global.restart.connect(restart)
@@ -43,6 +54,7 @@ func _ready() -> void:
 
 func loadStage() -> void:
 	busy = true
+	loading_now = true
 	Global.timer.stop()
 	loading.visible = true
 	get_tree().paused = true
@@ -51,12 +63,29 @@ func loadStage() -> void:
 		(half[0] as SubViewport).add_child(world)
 		WorldLook.dress(world)
 	await get_tree().create_timer(0.5).timeout
-	get_tree().paused = false
+	if _online:
+		await _online.both_loaded()
+		if not is_inside_tree():
+			return
+	get_tree().paused = pause_menu.is_open or pause_menu.held
 	loading.visible = false
 	busy = false
+	loading_now = false
 	Global.timer.start()
 	if not Global.players.missing().is_empty():
 		pause_menu.open()
+	if _online:
+		_online.can_play()
+
+
+## The side view and the grid, as long as they are in.
+func worlds() -> Array[Node]:
+	var found: Array[Node] = []
+	for half in [platformer_subviewport, topdown_subviewport]:
+		for world: Node in (half as Node).get_children():
+			if not world.is_queued_for_deletion():
+				found.append(world)
+	return found
 
 
 func finished(value: Global.WORLD) -> void:
@@ -77,6 +106,8 @@ func finished(value: Global.WORLD) -> void:
 func _show_death(body: Node2D) -> void:
 	if busy:
 		return
+	if body.is_mine():
+		_fell = true
 	var half := body.get_viewport().get_parent() as Control
 	var at := half.global_position + body.get_viewport().get_canvas_transform() * body.global_position
 	at.y = minf(at.y, half.size.y - 48.0)
@@ -108,7 +139,20 @@ func _fall_away(body: Node2D, at: Vector2) -> void:
 func restart() -> void:
 	if busy:
 		return
+	if _online and not _online.may_restart(_fell):
+		# The host says when. After a death nothing counts until then.
+		busy = _fell
+		return
+	restart_now()
+
+
+func restart_now() -> void:
 	busy = true
+	loading_now = true
+	_fell = false
+	pause_menu.close()
+	if _online:
+		_online.held.by = ""
 	Global.deaths += 1
 	platformerFinished = false
 	topdownFinished = false
@@ -143,4 +187,7 @@ func _input(event: InputEvent) -> void:
 
 func finishStage() -> void:
 	busy = true
+	if _online and not Global.online.is_host():
+		# The host starts the next one for both.
+		return
 	Global.nextStage(EXIT_TIME)

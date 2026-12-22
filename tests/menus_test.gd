@@ -7,6 +7,7 @@ func test_the_credits_open_and_close_on_a_pad() -> void:
 	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_A)
 	check(menu.credits.visible, "A opens them")
 	await pad(JOY_BUTTON_A)

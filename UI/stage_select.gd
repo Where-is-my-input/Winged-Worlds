@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _back() -> void:
-	get_tree().change_scene_to_file("res://UI/main_menu.tscn")
+	Global.goHome()
 
 
 func _input(event: InputEvent) -> void:

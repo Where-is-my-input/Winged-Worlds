@@ -23,5 +23,8 @@ taken in. So save, then say so.
   - Should the menus get a pixel font too? They use the engine's smooth one. A free font would have to be downloaded: say yes and I will bring you names, sizes and licences to pick from.
 
 **Tier D**
-- [N14](ROADMAP.md#n14) (two players on one PC). One choice:
+- [N14](docs/roadmap-built.md#n14-online-multiplayer) (two players on one PC). One choice:
   - Should two players have a saved run of their own? Now Continue goes on with the same run, alone or together, and the stages reached are shared.
+- [N14](docs/roadmap-built.md#n14-online-multiplayer) (online play). Two choices:
+  - A real test needs two PCs with two Steam accounts. Can you try it with a friend?
+  - Until the game has a Steam AppID of its own, friends see "Spacewar" while it is open. Do you want one (Steam charges a fee per game) before showing online play to others?

@@ -6,6 +6,7 @@ extends Control
 @onready var continue_button: Button = $Container/BoxContainer/Continue
 @onready var play: Button = $Container/BoxContainer/Play
 @onready var two_players: Button = $Container/BoxContainer/TwoPlayers
+@onready var online: Button = $Container/BoxContainer/Online
 @onready var stage_select: Button = $Container/BoxContainer/StageSelect
 @onready var settings_button: Button = $Container/BoxContainer/Settings
 @onready var credits_button: Button = $Container/BoxContainer/Credits
@@ -32,6 +33,7 @@ func _ready() -> void:
 	color_0.popup_closed.connect(_keep_colors)
 	color_1.popup_closed.connect(_keep_colors)
 	_show_players()
+	online.visible = Online.is_possible()
 	stage_select.visible = Global.progress.has_choice()
 	for unlocked: Control in [color_0, color_1]:
 		unlocked.visible = Global.gameCleared
@@ -64,6 +66,13 @@ func _show_players() -> void:
 	var players := Global.players
 	two_players.text = "One player" if players.are_two() else "Two players"
 	characters.name_players([players.device_name(players.seat(Players.Seat.SIDE)), players.device_name(players.seat(Players.Seat.GRID))] if players.are_two() else [])
+
+
+func _on_online_pressed() -> void:
+	if Global.players.are_two():
+		Global.players.seat_one()
+	Global.online.notice = ""
+	get_tree().change_scene_to_file(Online.SCREEN)
 
 
 func _on_stage_select_pressed() -> void:
