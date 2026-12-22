@@ -263,6 +263,8 @@ var _goodbye: WimiGoodbye = null
 ## Connections left with a goodbye still arriving: {peer, until (ms), hosted,
 ## waiting (the ids told that haven't closed yet)}.
 var _lingering: Array[Dictionary] = []
+## Between hold_messages() and release_messages().
+var _holding: bool = false
 ## Why leave_session is about to be called, when it isn't this player leaving.
 var _pending_end: int = End.NONE
 
@@ -308,6 +310,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	release_messages()
 	_drain_lingering()
 	if not _wired:
 		return
@@ -666,6 +669,56 @@ func take_launch_lobby() -> int:
 	return steam.launch_lobby()
 
 
+# --- Loading with the connection up -----------------------------------------------
+
+## Nothing the others send reaches the game until release_messages(): for a scene
+## that takes long to load, spread over frames, and has to be whole before it hears
+## of anything. Meanwhile the session services the connection once a frame, so
+## nobody takes this player for gone; what arrives waits, and is handed over in
+## order the frame after the release. Turning SceneTree.multiplayer_poll off alone
+## answers nobody, and a host over ENet drops the player 5 to 30 s later.
+##
+## A host that closes meanwhile is heard at once, and one that vanishes as soon as
+## ever (session_ended). A host with no guests yet lets nobody in: they knock until
+## the release. Leaving the session releases it. The hold is the whole tree's
+## (SceneTree.multiplayer_poll).
+func hold_messages() -> void:
+	if _holding:
+		return
+	_holding = true
+	get_tree().multiplayer_poll = false
+	# Where the tree's own poll would be: what it defers, a session that ended,
+	# is done before any node's _process finds a dead connection.
+	get_tree().process_frame.connect(_service_held)
+
+
+func release_messages() -> void:
+	if not _holding:
+		return
+	_holding = false
+	get_tree().process_frame.disconnect(_service_held)
+	get_tree().multiplayer_poll = true
+
+
+func is_holding_messages() -> bool:
+	return _holding
+
+
+## The peer's own poll answers the other side and queues what it sent;
+## SceneMultiplayer's, which would hand it to the game, is only run once the
+## connection is gone, when it has nothing left to do but say so.
+func _service_held() -> void:
+	if not in_session():
+		return
+	var peer := multiplayer.multiplayer_peer
+	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		if multiplayer.is_server() and multiplayer.get_peers().is_empty():
+			return
+		peer.poll()
+	if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		multiplayer.poll()
+
+
 # --- Leaving -------------------------------------------------------------------
 
 ## Out of the session (a host's leaving ends it for everyone).
@@ -914,6 +967,7 @@ func _begin_hosting() -> void:
 ## The connection stays up a moment for those `told` goodbye just now (see
 ## _say_goodbye); the session is out of it at once either way.
 func _close_peer(told: Array[int] = []) -> void:
+	release_messages()
 	var peer: MultiplayerPeer = multiplayer.multiplayer_peer if in_session() else null
 	var hosted := role == Role.HOST
 	var others: Array[int] = []
@@ -1186,6 +1240,7 @@ func _publish_lobby() -> void:
 
 func _on_peer_authenticating(peer_id: int) -> void:
 	_keep_unreliable(peer_id)
+	_limit_silence(peer_id)
 	var sm := multiplayer as SceneMultiplayer
 	if not multiplayer.is_server():
 		if peer_id != 1:
@@ -1227,6 +1282,21 @@ func _keep_unreliable(peer_id: int) -> void:
 	var link := enet.get_peer(peer_id)
 	if link != null:
 		link.throttle_configure(ENET_THROTTLE_INTERVAL_MS, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
+
+
+## How long ENet waits for the peer at `peer_id` to answer, when the config says
+## so: the least and the most the same, so it no longer hangs on the round trip.
+## Each side sets its own, for its own wait.
+func _limit_silence(peer_id: int) -> void:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if config.enet_silence_limit <= 0.0 or enet == null:
+		return
+	if not multiplayer.is_server() and peer_id != MultiplayerPeer.TARGET_PEER_SERVER:
+		return
+	var link := enet.get_peer(peer_id)
+	if link != null:
+		var limit := int(config.enet_silence_limit * 1000.0)
+		link.set_timeout(0, limit, limit)
 
 
 func _on_auth_received(peer_id: int, data: PackedByteArray) -> void:

@@ -74,6 +74,13 @@ extends Resource
 ## other peers are not touched.
 @export var enet_keep_unreliable: bool = false
 
+## How long ENet waits for a connection that answers nothing before dropping it,
+## seconds; 0 (the default) leaves ENet's own 5 to 30, which on a fast line is 5.
+## A single frame that takes longer drops the player it happens to, so it should be
+## past the longest a slow PC may stand still. One really gone is noticed after
+## this to twice this. Each side's is for its own wait: set it on every build.
+@export var enet_silence_limit: float = 0.0
+
 @export_group("Timeouts (seconds)")
 @export var enet_connect_timeout: float = 8.0
 @export var enet_auth_timeout: float = 3.0

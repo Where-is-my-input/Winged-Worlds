@@ -56,9 +56,9 @@ Depends on `wimi_storage` (the ban list's atomic save).
 
 | Class | What it is |
 |---|---|
-| `WimiNetConfig` (Resource) | AppID, lobby game tag, protocol version, port, max players, timeouts, message limits, rate limits, public data limits (`max_info_bytes`, `max_info_text`, `info_rate`, `info_burst`), the ping (`ping_interval`, `share_pings`), `rejoin_wait`, `prefer_typed_name`, `enet_keep_unreliable`, presence strings, and every user-facing text (`texts` overrides `DEFAULT_TEXTS`; `text(key, args)` runs `tr()`, `has_text(key)`; static `fill(template, values)`). |
+| `WimiNetConfig` (Resource) | AppID, lobby game tag, protocol version, port, max players, timeouts, message limits, rate limits, public data limits (`max_info_bytes`, `max_info_text`, `info_rate`, `info_burst`), the ping (`ping_interval`, `share_pings`), `rejoin_wait`, `prefer_typed_name`, `enet_keep_unreliable`, `enet_silence_limit`, presence strings, and every user-facing text (`texts` overrides `DEFAULT_TEXTS`; `text(key, args)` runs `tr()`, `has_text(key)`; static `fill(template, values)`). |
 | `WimiNetTexts` (static) | Those texts in other languages, ready for `config.texts`: `PT_BR` (Brazilian Portuguese). The same keys and placeholders as `DEFAULT_TEXTS` (`tests/net_texts_test.gd` checks). Copy one (`PT_BR.duplicate()`), or merge a game's own words over a few keys (`PT_BR.merged({"session_full": "..."}, true)`). |
-| `WimiNetSession` (Node) | `host(mode)`, `host_lan(port, bind)`, `host_server(port, bind)`, `host_steam(public)`, `host_custom(peer)`, `join_lan(addr, port)`, `join_steam(lobby)`, `join_custom(peer)`, `leave_session()`, `kick()`, `ban()`, `request_lobbies(public, filters, open_slots)`, `lobby_tags` / `set_lobby_tags()`, `guests_on_the_way()`, `invite_friends()`, `send_snapshot(peer, value)`, `broadcast_snapshot(value)`, `request_sender()`, `my_id()`, `name_of()`, `set_my_info(info)` / `my_info` / `info_of(peer)`, `ping_ms(peer)`, `refusal_key` / `refusal_values` (the last refusal, guest), `last_end` (left, host left, lost), `held_places()` / `held_place(peer)` / `place_time_left(peer)` / `give_up_place(peer)` / `returned_from(peer)` (see "Coming back after a drop"), `start_from_command_line()`, `parse_command_line()` (static), `use_steam_service()`; signals `status`, `connection_failed`, `session_started`, `session_ended`, `peer_joined`, `peer_left`, `place_held`, `player_returned`, `place_ended`, `roster_changed`, `welcome_received`, `lobbies_listed`, `snapshot_received`, `snapshot_failed`; hooks `join_extra`, `join_validator`, `place_keeper`, `welcome_extra`, `welcome_validator` (may await), `key_adopter`, `lobby_world`, `legacy_refusal`, `legacy_reply`, `invite_handler`, `info_validator`. |
+| `WimiNetSession` (Node) | `host(mode)`, `host_lan(port, bind)`, `host_server(port, bind)`, `host_steam(public)`, `host_custom(peer)`, `join_lan(addr, port)`, `join_steam(lobby)`, `join_custom(peer)`, `leave_session()`, `kick()`, `ban()`, `request_lobbies(public, filters, open_slots)`, `lobby_tags` / `set_lobby_tags()`, `guests_on_the_way()`, `invite_friends()`, `send_snapshot(peer, value)`, `broadcast_snapshot(value)`, `hold_messages()` / `release_messages()` / `is_holding_messages()`, `request_sender()`, `my_id()`, `name_of()`, `set_my_info(info)` / `my_info` / `info_of(peer)`, `ping_ms(peer)`, `refusal_key` / `refusal_values` (the last refusal, guest), `last_end` (left, host left, lost), `held_places()` / `held_place(peer)` / `place_time_left(peer)` / `give_up_place(peer)` / `returned_from(peer)` (see "Coming back after a drop"), `start_from_command_line()`, `parse_command_line()` (static), `use_steam_service()`; signals `status`, `connection_failed`, `session_started`, `session_ended`, `peer_joined`, `peer_left`, `place_held`, `player_returned`, `place_ended`, `roster_changed`, `welcome_received`, `lobbies_listed`, `snapshot_received`, `snapshot_failed`; hooks `join_extra`, `join_validator`, `place_keeper`, `welcome_extra`, `welcome_validator` (may await), `key_adopter`, `lobby_world`, `legacy_refusal`, `legacy_reply`, `invite_handler`, `info_validator`. |
 | `WimiSteamService` (Node) | GodotSteam behind a small API: `start()`, `available()`, `reason()`, lobbies (`create_lobby`, `join_lobby`, `leave_lobby`, `lobby_data`, `is_lobby_member`, `lobby_member_count`...), `request_lobbies(public, filters, open_slots)`, rich presence, `open_invite_dialog`, `create_host_peer`/`create_client_peer`, `peer_steam_id`, `persona_of`, `is_friend`, `filter_text`, `refuse_accounts`, `launch_lobby()`, Steam's on-screen keyboard (`has_gamepad_keyboard()`: in Big Picture or on a Steam Deck; `ask_text(text, title, max_length, done)` calls `done(accepted, text)` once, and is a `WimiKeypadDialog.external_entry` as it stands); statics `refusal_here()`, `plugin_loaded()`, `old_editor_api()`, `init_steam()`. `MAX_MESSAGE_BYTES` = 512 KB. |
 | `WimiFakeSteam` (Node) | Test double of `WimiSteamService`: an in-process "Steam" shared by every fake (lobbies, members, names); with `peer_port` its peers are localhost ENet so a session's whole Steam path runs in a test. Records what it was asked. `reset_world()`, `add_lobby()`; `shift_ids` makes its joiners report another peer id than the host knows them by; `big_picture` or `deck` gives it an on-screen keyboard, `asked_texts` records what it was asked, `type_text()` answers. |
 | `WimiMatchmaker` (Node) | Finds a partner over Steam by lobby tags, driven by a session: `start(tags)`, `set_tags()`, `cancel()`, `close()`, `stages` (tag pairings, wider after a wait), the higher-id-gives-way tie-break, later stages only with hosts who reached them (`both_waited`, `accepts()` for the door), never leaving a guest on the way in, failed lobbies skipped; signals `matched`, `lobby_opened`, `join_failed`, `stage_reached`, `state_changed`, `stopped`. See "Finding a partner by lobby tags". |
@@ -294,6 +294,42 @@ for both ways.
 It is about ENet's own dropping only: packets the network loses are still
 lost, and Steam or any other peer is left as it is. No message of the session
 changes, so builds with and without it play together.
+
+## Loading for long with the connection up (1.11)
+
+A scene built over many frames behind a loading screen often has to be whole
+before it hears of anything. `SceneTree.multiplayer_poll = false` keeps the
+messages away, but then nobody answers the other side either. Over ENet the host
+takes the guest for gone after 5 to 30 s, 5 to 9 on a fast line, and the guest
+doesn't know: it plays on, alone, in a world nobody else is in.
+
+```gdscript
+Net.hold_messages()      # the scene starts to load
+...                      # frames go on, for as long as it takes
+Net.release_messages()   # whole: everything sent meanwhile arrives now, in order
+```
+
+- While held, the session polls the peer once a frame (`MultiplayerPeer.poll()`:
+  it answers, and queues what came) and leaves SceneMultiplayer alone. Works for
+  any peer. Over Steam nobody is dropped either way, but it keeps Steam's own
+  receive queue, which has a limit, empty.
+- What waits is in memory: some 6,000 packets, under 0.5 MB, for 40 s of
+  sTRAINded. It is all handed over in one frame.
+- `session_ended` still comes: at once when the host closes, after the silence
+  limit when it vanishes. With `rejoin_wait`, a host's goodbye waits with the
+  rest, so an ending on purpose reads as `End.LOST`.
+- A host with no guests that holds lets nobody in until the release. One with
+  guests is serviced for them, and whoever knocks meanwhile waits no longer than
+  its own `enet_auth_timeout`.
+- Leaving the session releases it.
+
+**`config.enet_silence_limit`** (seconds; 0, the default, is ENet's own 5 to 30)
+is for the frames nothing can be polled in: a scene loaded in one go, the first
+draw. A single frame shorter than this loses nobody. Someone really gone is
+noticed after this to twice this, as ENet looks less and less often. Each side
+sets its own wait, so give every build the same.
+
+No message changes: builds with and without it play together.
 
 ## Coming back after a drop (1.9)
 
