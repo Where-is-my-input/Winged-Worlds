@@ -41,3 +41,16 @@ func _files(folder: String) -> PackedStringArray:
 	for inner in DirAccess.get_directories_at(folder):
 		found.append_array(_files(folder.path_join(inner)))
 	return found
+
+
+func test_the_menu_of_a_finished_game_fits_and_can_quit() -> void:
+	Global.gameCleared = true
+	Global.progress.keep_run(3, 0, 1.0)
+	var menu := await open("res://UI/main_menu.tscn")
+	var quit: Button = menu.quit
+	check(quit.visible, "there is a way out without a keyboard")
+	check(quit.get_global_rect().end.y <= 648.0, "on the screen: it ends at %.0f" % quit.get_global_rect().end.y)
+	check(menu.color_0.is_visible_in_tree() and menu.color_1.is_visible_in_tree(), "with every other choice shown")
+	quit.grab_focus()
+	await pad(JOY_BUTTON_DPAD_UP)
+	check(focused().begins_with("color"), "a pad reaches the colours")

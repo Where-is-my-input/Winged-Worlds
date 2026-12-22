@@ -10,8 +10,9 @@ extends Control
 @onready var stage_select: Button = $Container/BoxContainer/StageSelect
 @onready var settings_button: Button = $Container/BoxContainer/Settings
 @onready var credits_button: Button = $Container/BoxContainer/Credits
-@onready var color_0: ColorPickerButton = $Container/BoxContainer/color0
-@onready var color_1: ColorPickerButton = $Container/BoxContainer/color1
+@onready var color_0: ColorPickerButton = $Container/BoxContainer/Colors/color0
+@onready var color_1: ColorPickerButton = $Container/BoxContainer/Colors/color1
+@onready var quit: Button = $Container/BoxContainer/Quit
 @onready var credits: Control = $credits
 @onready var timer: Timer = $Timer
 
@@ -35,8 +36,10 @@ func _ready() -> void:
 	_show_players()
 	online.visible = Online.is_possible()
 	stage_select.visible = Global.progress.has_choice()
-	for unlocked: Control in [color_0, color_1]:
-		unlocked.visible = Global.gameCleared
+	$Container/BoxContainer/Colors.visible = Global.gameCleared
+	for choice: ColorPickerButton in [color_0, color_1]:
+		_plain(choice.get_picker())
+	quit.visible = not OS.has_feature("web")
 	continue_button.visible = not Global.progress.run().is_empty()
 	if continue_button.visible:
 		play.text = "New game" # l10n
@@ -92,6 +95,22 @@ func _settings_closed() -> void:
 func _on_credits_pressed() -> void:
 	credits.visible = true
 	credits_button.release_focus()
+
+
+func _on_quit_pressed() -> void:
+	# quit() alone tells nobody, and closing is when the run and settings are kept.
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	get_tree().quit()
+
+
+## Only what has no words: the picker's own are in English whatever the language.
+func _plain(picker: ColorPicker) -> void:
+	picker.edit_alpha = false
+	picker.can_add_swatches = false
+	picker.presets_visible = false
+	picker.sampler_visible = false
+	picker.color_modes_visible = false
+	picker.hex_visible = false
 
 
 func _on_color_0_color_changed(color: Color) -> void:

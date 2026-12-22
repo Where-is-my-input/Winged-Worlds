@@ -14,7 +14,7 @@ msgid "Game Time"
 msgstr "Temps de jeu"
 
 msgid "Thank you for playing!"
-msgstr "Merci d’avoir joué !"
+msgstr "Merci d’avoir joué !"
 
 msgid "Main menu"
 msgstr "Menu principal"
@@ -42,18 +42,22 @@ msgstr "Paramètres"
 msgid "Credits"
 msgstr "Crédits"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Quitter"
+
 msgid "Move: %s"
-msgstr "Bouger : %s"
+msgstr "Se déplacer : %s"
 
 msgid "Jump: %s"
-msgstr "Sauter : %s"
+msgstr "Sauter : %s"
 
 # The keys that take one step of a whole tile on the grid, unlike "Move", which is held.
 msgid "Step: %s"
-msgstr "Pas : %s"
+msgstr "Un pas : %s"
 
 msgid "Restart: %s   Pause: %s"
-msgstr "Recommencer : %s   Pause : %s"
+msgstr "Recommencer : %s   Pause : %s"
 
 msgid "Code"
 msgstr "Code"
@@ -64,7 +68,7 @@ msgstr "Graphismes"
 
 # B is the controller's button.
 msgid "Esc or B: back"
-msgstr "Échap ou B : retour"
+msgstr "Échap ou B : retour"
 
 msgid "Music"
 msgstr "Musique"
@@ -129,7 +133,7 @@ msgstr "Toi"
 
 # Asked of both players once they are in.
 msgid "Ready?"
-msgstr "Prêts ?"
+msgstr "Prêts ?"
 
 # %s is a player's name: the host decides, wait for them.
 msgid "%s starts the game"
@@ -140,7 +144,7 @@ msgid "Player %d"
 msgstr "Joueur %d"
 
 msgid "Waiting for the other player.\nThis PC's address: %s"
-msgstr "En attente de l’autre joueur.\nAdresse de ce PC : %s"
+msgstr "En attente de l’autre joueur.\nAdresse de ce PC : %s"
 
 msgid "Write the other PC's address first."
 msgstr "Écris d’abord l’adresse de l’autre PC."
@@ -192,16 +196,16 @@ msgid "Jump"
 msgstr "Sauter"
 
 msgid "Step up"
-msgstr "Pas en haut"
+msgstr "Un pas en haut"
 
 msgid "Step down"
-msgstr "Pas en bas"
+msgstr "Un pas en bas"
 
 msgid "Step left"
-msgstr "Pas à gauche"
+msgstr "Un pas à gauche"
 
 msgid "Step right"
-msgstr "Pas à droite"
+msgstr "Un pas à droite"
 
 msgid "Pause"
 msgstr "Pause"
@@ -309,7 +313,7 @@ msgid "That game is another version. Update both and try again."
 msgstr "Cette partie est d’une autre version. Mets les deux jeux à jour et réessaie."
 
 msgid "That game isn't open to you."
-msgstr "Cette partie ne t’est pas ouverte."
+msgstr "Tu n’as pas accès à cette partie."
 
 msgid "That game is over."
 msgstr "Cette partie est terminée."
@@ -324,7 +328,7 @@ msgid "You've blocked someone in that game."
 msgstr "Tu as bloqué quelqu’un dans cette partie."
 
 msgid "Too many tries. Wait a moment, then try again."
-msgstr "Trop d’essais. Attends un moment, puis réessaie."
+msgstr "Trop de tentatives. Attends un moment, puis réessaie."
 
 msgid "Steam isn't available."
 msgstr "Steam n’est pas disponible."
@@ -442,69 +446,69 @@ msgid "No controller detected."
 msgstr "Aucune manette détectée."
 
 msgid "Controller: %s"
-msgstr "Manette : %s"
+msgstr "Manette : %s"
 
 msgid "Controllers: %d connected"
-msgstr "Manettes connectées : %d"
+msgstr "Manettes connectées : %d"
 
 msgid "Select to rebind; right-click or Delete to clear"
-msgstr "Sélectionne pour changer ; clic droit ou Suppr pour effacer"
+msgstr "Sélectionne pour changer ; clic droit ou Suppr pour effacer"
 
 msgid "Select a binding, then press the new input."
 msgstr "Sélectionne une commande, puis appuie sur la nouvelle touche."
 
 msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
-msgstr "Appuie sur une touche ou un bouton de souris pour « %s ». Échap ou un bouton de manette annule."
+msgstr "Appuie sur une touche ou un bouton de souris pour « %s ». Échap ou un bouton de manette annule."
 
 msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
-msgstr "Appuie sur un bouton, une gâchette ou un stick de la manette pour « %s ». Échap ou un clic annule."
+msgstr "Appuie sur un bouton, une gâchette ou un stick de la manette pour « %s ». Échap ou un clic annule."
 
 # The action, its new key, and the action that got the old key.
 msgid "%s: %s, swapped with %s."
-msgstr "%s : %s, échangé avec %s."
+msgstr "%s : %s, échangé avec %s."
 
 # %s is an action ("Jump"): no key is tied to it any more.
 msgid "%s cleared."
-msgstr "%s : commande effacée."
+msgstr "%s : commande effacée."
 
 msgid "Controls reset to defaults."
 msgstr "Commandes par défaut rétablies."
 
 msgid "D-pad up"
-msgstr "Croix haut"
+msgstr "Croix dir. : haut"
 
 msgid "D-pad down"
-msgstr "Croix bas"
+msgstr "Croix dir. : bas"
 
 msgid "D-pad left"
-msgstr "Croix gauche"
+msgstr "Croix dir. : gauche"
 
 msgid "D-pad right"
-msgstr "Croix droite"
+msgstr "Croix dir. : droite"
 
 msgid "Left stick up"
-msgstr "Stick gauche vers le haut"
+msgstr "Stick gauche : haut"
 
 msgid "Left stick down"
-msgstr "Stick gauche vers le bas"
+msgstr "Stick gauche : bas"
 
 msgid "Left stick left"
-msgstr "Stick gauche vers la gauche"
+msgstr "Stick gauche : gauche"
 
 msgid "Left stick right"
-msgstr "Stick gauche vers la droite"
+msgstr "Stick gauche : droite"
 
 msgid "Right stick up"
-msgstr "Stick droit vers le haut"
+msgstr "Stick droit : haut"
 
 msgid "Right stick down"
-msgstr "Stick droit vers le bas"
+msgstr "Stick droit : bas"
 
 msgid "Right stick left"
-msgstr "Stick droit vers la gauche"
+msgstr "Stick droit : gauche"
 
 msgid "Right stick right"
-msgstr "Stick droit vers la droite"
+msgstr "Stick droit : droite"
 
 # A PlayStation button, like the three after it.
 msgid "Cross"

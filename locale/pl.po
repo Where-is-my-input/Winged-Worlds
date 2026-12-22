@@ -42,6 +42,10 @@ msgstr "Ustawienia"
 msgid "Credits"
 msgstr "Twórcy"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Wyjdź"
+
 msgid "Move: %s"
 msgstr "Ruch: %s"
 
@@ -91,13 +95,13 @@ msgid "Joining..."
 msgstr "Dołączanie..."
 
 msgid "Open a game for Steam friends"
-msgstr "Otwórz grę dla znajomych ze Steam"
+msgstr "Utwórz grę dla znajomych ze Steam"
 
 msgid "Open a game on this network"
-msgstr "Otwórz grę w tej sieci"
+msgstr "Utwórz grę w tej sieci"
 
 msgid "Looking for open games..."
-msgstr "Szukam otwartych gier..."
+msgstr "Wyszukiwanie otwartych gier..."
 
 # The other PC's IP address, inside the empty field.
 msgid "Address"
@@ -129,7 +133,7 @@ msgstr "Ty"
 
 # Asked of both players once they are in.
 msgid "Ready?"
-msgstr "Gotowe?"
+msgstr "Gotowi?"
 
 # %s is a player's name: the host decides, wait for them.
 msgid "%s starts the game"
@@ -146,7 +150,7 @@ msgid "Write the other PC's address first."
 msgstr "Najpierw wpisz adres drugiego komputera."
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
-msgstr "Okno Steam się nie otworzyło. Znajomi mogą też dołączyć przez twoją nazwę na swojej liście znajomych."
+msgstr "Okno Steam się nie otworzyło. Znajomi mogą też dołączyć, klikając twoją nazwę na swojej liście znajomych."
 
 # %s is a player's name.
 msgid "Join %s"
@@ -180,7 +184,7 @@ msgid "Press a key or a button"
 msgstr "Naciśnij klawisz lub przycisk"
 
 msgid "To share the keyboard, press a key twice. Esc or B takes it back."
-msgstr "Aby dzielić klawiaturę, naciśnij klawisz dwa razy. Esc lub B cofa."
+msgstr "Wspólna klawiatura: naciśnij klawisz dwa razy. Esc lub B cofa."
 
 msgid "Move left"
 msgstr "W lewo"
@@ -208,7 +212,7 @@ msgstr "Pauza"
 
 # The volume of all sound together.
 msgid "Everything"
-msgstr "Wszystko"
+msgstr "Ogólna"
 
 msgid "Sound effects"
 msgstr "Efekty dźwiękowe"
@@ -306,10 +310,10 @@ msgid "That game already has two players."
 msgstr "Ta gra ma już dwoje graczy."
 
 msgid "That game is another version. Update both and try again."
-msgstr "Ta gra ma inną wersję. Zaktualizuj obie i spróbuj ponownie."
+msgstr "Ta gra ma inną wersję. Zaktualizujcie obie i spróbujcie ponownie."
 
 msgid "That game isn't open to you."
-msgstr "Ta gra nie jest dla ciebie otwarta."
+msgstr "Nie możesz dołączyć do tej gry."
 
 msgid "That game is over."
 msgstr "Ta gra już się skończyła."
@@ -321,7 +325,7 @@ msgid "Someone in that game has blocked you."
 msgstr "Ktoś w tej grze cię zablokował."
 
 msgid "You've blocked someone in that game."
-msgstr "Blokujesz kogoś w tej grze."
+msgstr "Ktoś w tej grze jest przez ciebie zablokowany."
 
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Za dużo prób. Poczekaj chwilę i spróbuj ponownie."
@@ -336,10 +340,10 @@ msgid "Steam needs updating."
 msgstr "Steam wymaga aktualizacji."
 
 msgid "Not logged in to Steam."
-msgstr "Brak logowania do Steam."
+msgstr "Nie zalogowano do Steam."
 
 msgid "Steam could not open the game (error %d)."
-msgstr "Steam nie mógł otworzyć gry (błąd %d)."
+msgstr "Steam nie mógł utworzyć gry (błąd %d)."
 
 msgid "Steam could not join that game (error %d)."
 msgstr "Steam nie mógł dołączyć do tej gry (błąd %d)."
@@ -348,7 +352,7 @@ msgid "Steam didn't answer. Try again."
 msgstr "Steam nie odpowiedział. Spróbuj ponownie."
 
 msgid "Opening the game..."
-msgstr "Otwieranie gry..."
+msgstr "Tworzenie gry..."
 
 msgid "Connected."
 msgstr "Połączono."
@@ -360,7 +364,7 @@ msgid "Leave this game first."
 msgstr "Najpierw wyjdź z tej gry."
 
 msgid "Could not open a game on this network."
-msgstr "Nie udało się otworzyć gry w tej sieci."
+msgstr "Nie udało się utworzyć gry w tej sieci."
 
 msgid "Could not connect."
 msgstr "Nie udało się połączyć."
@@ -377,7 +381,7 @@ msgstr "Ktoś"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
-msgstr "Gra we dwoje"
+msgstr "Gra we dwójkę"
 
 # %s is a player's name.
 msgid "%s left"

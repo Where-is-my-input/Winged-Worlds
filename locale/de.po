@@ -42,6 +42,10 @@ msgstr "Einstellungen"
 msgid "Credits"
 msgstr "Credits"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Beenden"
+
 msgid "Move: %s"
 msgstr "Bewegen: %s"
 
@@ -91,10 +95,10 @@ msgid "Joining..."
 msgstr "Beitreten ..."
 
 msgid "Open a game for Steam friends"
-msgstr "Spiel für Steam-Freunde öffnen"
+msgstr "Spiel für Steam-Freunde erstellen"
 
 msgid "Open a game on this network"
-msgstr "Spiel in diesem Netzwerk öffnen"
+msgstr "Spiel in diesem Netzwerk erstellen"
 
 msgid "Looking for open games..."
 msgstr "Suche nach offenen Spielen ..."
@@ -146,15 +150,15 @@ msgid "Write the other PC's address first."
 msgstr "Gib zuerst die Adresse des anderen PCs ein."
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
-msgstr "Das Steam-Fenster ging nicht auf. Freunde können auch über deinen Namen in ihrer Freundesliste beitreten."
+msgstr "Das Steam-Fenster hat sich nicht geöffnet. Freunde können auch über deinen Namen in ihrer Freundesliste beitreten."
 
 # %s is a player's name.
 msgid "Join %s"
-msgstr "%s beitreten"
+msgstr "Bei %s mitspielen"
 
 # %s is an IP address.
 msgid "Join the game at %s"
-msgstr "Spiel bei %s beitreten"
+msgstr "Spiel unter %s beitreten"
 
 # %s is a controller: "Controller 1".
 msgid "%s is unplugged"
@@ -208,7 +212,7 @@ msgstr "Pause"
 
 # The volume of all sound together.
 msgid "Everything"
-msgstr "Alles"
+msgstr "Gesamt"
 
 msgid "Sound effects"
 msgstr "Soundeffekte"
@@ -219,7 +223,7 @@ msgstr "Seitenansicht"
 
 # The half seen from above, played tile by tile. Its other half is "Side view".
 msgid "Grid"
-msgstr "Raster"
+msgstr "Draufsicht"
 
 # A heading in Controls, over Restart and Pause.
 msgid "Game"
@@ -309,7 +313,7 @@ msgid "That game is another version. Update both and try again."
 msgstr "Dieses Spiel hat eine andere Version. Aktualisiert beide und versucht es noch einmal."
 
 msgid "That game isn't open to you."
-msgstr "Dieses Spiel ist nicht für dich offen."
+msgstr "Du kannst diesem Spiel nicht beitreten."
 
 msgid "That game is over."
 msgstr "Dieses Spiel ist vorbei."
@@ -339,7 +343,7 @@ msgid "Not logged in to Steam."
 msgstr "Nicht bei Steam angemeldet."
 
 msgid "Steam could not open the game (error %d)."
-msgstr "Steam konnte das Spiel nicht öffnen (Fehler %d)."
+msgstr "Steam konnte das Spiel nicht erstellen (Fehler %d)."
 
 msgid "Steam could not join that game (error %d)."
 msgstr "Steam konnte dem Spiel nicht beitreten (Fehler %d)."
@@ -348,7 +352,7 @@ msgid "Steam didn't answer. Try again."
 msgstr "Steam hat nicht geantwortet. Versuch es noch einmal."
 
 msgid "Opening the game..."
-msgstr "Spiel wird geöffnet ..."
+msgstr "Spiel wird erstellt ..."
 
 msgid "Connected."
 msgstr "Verbunden."
@@ -360,7 +364,7 @@ msgid "Leave this game first."
 msgstr "Verlass zuerst dieses Spiel."
 
 msgid "Could not open a game on this network."
-msgstr "In diesem Netzwerk konnte kein Spiel geöffnet werden."
+msgstr "In diesem Netzwerk konnte kein Spiel erstellt werden."
 
 msgid "Could not connect."
 msgstr "Verbindung nicht möglich."
@@ -381,7 +385,7 @@ msgstr "Spielt zu zweit"
 
 # %s is a player's name.
 msgid "%s left"
-msgstr "%s ist weg"
+msgstr "%s hat das Spiel verlassen"
 
 msgid "%s paused the game"
 msgstr "%s hat das Spiel pausiert"

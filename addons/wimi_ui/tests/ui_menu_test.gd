@@ -232,6 +232,55 @@ func test_text_rows() -> void:
 		"Enter while editing submits and stays on the row")
 
 
+func test_letters_a_menu_uses_can_be_typed() -> void:
+	var typed: Array[InputEventKey] = []
+	for code: Key in [KEY_X, KEY_BACKSPACE, KEY_W, KEY_S]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		typed.append(event)
+	InputMap.action_add_event(&"ui_cancel", typed[0])
+	InputMap.action_add_event(&"ui_cancel", typed[1])
+	InputMap.action_add_event(&"ui_up", typed[2])
+	InputMap.action_add_event(&"ui_down", typed[3])
+	var stack: WimiMenuStack = _menu()["stack"]
+	var join := _screen(stack, "join", "Join", false)
+	var address := _row(join, LineEdit.new(), "AddressEdit") as LineEdit
+	_row(join, Button.new(), "JoinButton", "JOIN")
+	WimiMenuNav.text_row(address)
+	stack.push(join)
+	await frames(2)
+	WimiMenuNav.focus(address)
+	await press(&"ui_accept")
+	for letter: String in ["w", "s", "x", "x"]:
+		await _press_letter(letter)
+	check_eq(address.text, "wsxx", "letters that are also menu keys are typed")
+	await _press_letter("")
+	check_eq(address.text, "wsx", "Backspace deletes one")
+	check(address.is_editing() and focused() == address, "and the field is still being written in")
+	address.select_all()
+	await _press_letter("")
+	check_eq(address.text, "", "or what is selected")
+	await key(KEY_ESCAPE)
+	check(not address.is_editing(), "Esc still ends it")
+	InputMap.action_erase_event(&"ui_cancel", typed[0])
+	InputMap.action_erase_event(&"ui_cancel", typed[1])
+	InputMap.action_erase_event(&"ui_up", typed[2])
+	InputMap.action_erase_event(&"ui_down", typed[3])
+
+
+## The key of `letter` as a keyboard sends it; "" is Backspace.
+func _press_letter(letter: String) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(letter.to_upper()) if letter else KEY_BACKSPACE
+		event.physical_keycode = event.keycode
+		event.unicode = letter.unicode_at(0) if letter else 0
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await frames(1)
+
+
 func test_held_directions_repeat() -> void:
 	var built := _menu()
 	var stack: WimiMenuStack = built["stack"]

@@ -89,6 +89,7 @@ func _build_find(foot: Control) -> void:
 	_address.name = "Address"
 	_address.placeholder_text = "Address" # l10n
 	_address.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_address.context_menu_enabled = false # Its words are the engine's, in English only.
 	_address.text_submitted.connect(func(_text: String) -> void: _join_address())
 	WimiMenuNav.text_row(_address)
 	row.add_child(_address)

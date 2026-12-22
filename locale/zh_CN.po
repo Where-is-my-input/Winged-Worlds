@@ -31,7 +31,7 @@ msgid "Two players"
 msgstr "双人游戏"
 
 msgid "Play online"
-msgstr "在线游戏"
+msgstr "联机游戏"
 
 msgid "Stage select"
 msgstr "选择关卡"
@@ -41,6 +41,10 @@ msgstr "设置"
 
 msgid "Credits"
 msgstr "制作人员"
+
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "退出游戏"
 
 msgid "Move: %s"
 msgstr "移动：%s"
@@ -53,7 +57,7 @@ msgid "Step: %s"
 msgstr "走一格：%s"
 
 msgid "Restart: %s   Pause: %s"
-msgstr "重来：%s   暂停：%s"
+msgstr "重新开始：%s   暂停：%s"
 
 msgid "Code"
 msgstr "程序"
@@ -91,10 +95,10 @@ msgid "Joining..."
 msgstr "正在加入..."
 
 msgid "Open a game for Steam friends"
-msgstr "为 Steam 好友开房间"
+msgstr "为 Steam 好友创建房间"
 
 msgid "Open a game on this network"
-msgstr "在本地网络开房间"
+msgstr "创建局域网房间"
 
 msgid "Looking for open games..."
 msgstr "正在寻找房间..."
@@ -133,7 +137,7 @@ msgstr "准备好了吗？"
 
 # %s is a player's name: the host decides, wait for them.
 msgid "%s starts the game"
-msgstr "由 %s 开始游戏"
+msgstr "等待 %s 开始游戏"
 
 # The name of a player without Steam.
 msgid "Player %d"
@@ -146,7 +150,7 @@ msgid "Write the other PC's address first."
 msgstr "请先输入对方电脑的地址。"
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
-msgstr "Steam 窗口没有打开。好友也可以从好友列表中你的名字加入。"
+msgstr "Steam 窗口没有打开。好友也可以在好友列表中点你的名字加入。"
 
 # %s is a player's name.
 msgid "Join %s"
@@ -158,7 +162,7 @@ msgstr "加入 %s 上的房间"
 
 # %s is a controller: "Controller 1".
 msgid "%s is unplugged"
-msgstr "%s已断开"
+msgstr "%s 已断开"
 
 # The title of the pause menu.
 msgid "Paused"
@@ -170,7 +174,7 @@ msgstr "回到游戏"
 
 # The stage from its start, not the whole run.
 msgid "Restart"
-msgstr "重来"
+msgstr "重新开始"
 
 # A button: go on with these two players.
 msgid "Ready"
@@ -180,7 +184,7 @@ msgid "Press a key or a button"
 msgstr "按任意键或按钮"
 
 msgid "To share the keyboard, press a key twice. Esc or B takes it back."
-msgstr "想共用键盘，就按两次键。按 Esc 或 B 撤销。"
+msgstr "如需共用键盘，请按两次键。按 Esc 或 B 撤销。"
 
 msgid "Move left"
 msgstr "向左移动"
@@ -208,7 +212,7 @@ msgstr "暂停"
 
 # The volume of all sound together.
 msgid "Everything"
-msgstr "全部"
+msgstr "主音量"
 
 msgid "Sound effects"
 msgstr "音效"
@@ -219,7 +223,7 @@ msgstr "侧视"
 
 # The half seen from above, played tile by tile. Its other half is "Side view".
 msgid "Grid"
-msgstr "网格"
+msgstr "俯视"
 
 # A heading in Controls, over Restart and Pause.
 msgid "Game"
@@ -339,7 +343,7 @@ msgid "Not logged in to Steam."
 msgstr "尚未登录 Steam。"
 
 msgid "Steam could not open the game (error %d)."
-msgstr "Steam 无法开房间（错误 %d）。"
+msgstr "Steam 无法创建房间（错误 %d）。"
 
 msgid "Steam could not join that game (error %d)."
 msgstr "Steam 无法加入房间（错误 %d）。"
@@ -348,7 +352,7 @@ msgid "Steam didn't answer. Try again."
 msgstr "Steam 没有响应，请重试。"
 
 msgid "Opening the game..."
-msgstr "正在开房间..."
+msgstr "正在创建房间..."
 
 msgid "Connected."
 msgstr "已连接。"
@@ -360,7 +364,7 @@ msgid "Leave this game first."
 msgstr "请先离开当前房间。"
 
 msgid "Could not open a game on this network."
-msgstr "无法在本地网络开房间。"
+msgstr "无法创建局域网房间。"
 
 msgid "Could not connect."
 msgstr "无法连接。"
@@ -373,7 +377,7 @@ msgstr "另一位玩家结束了游戏。"
 
 # Stands for a player whose name isn't known.
 msgid "Someone"
-msgstr "某人"
+msgstr "玩家"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
@@ -405,10 +409,10 @@ msgid "System language"
 msgstr "系统语言"
 
 msgid "Window mode"
-msgstr "窗口模式"
+msgstr "显示模式"
 
 msgid "Windowed"
-msgstr "窗口"
+msgstr "窗口化"
 
 msgid "Borderless fullscreen"
 msgstr "无边框全屏"
@@ -457,7 +461,7 @@ msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
 msgstr "请按下用于“%s”的按键或鼠标键。按 Esc 或手柄按钮取消。"
 
 msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
-msgstr "请按下手柄按钮、扳机或推动摇杆，用于“%s”。按 Esc 或点击鼠标取消。"
+msgstr "请按下用于“%s”的手柄按钮、扳机，或推动摇杆。按 Esc 或点击鼠标取消。"
 
 # The action, its new key, and the action that got the old key.
 msgid "%s: %s, swapped with %s."

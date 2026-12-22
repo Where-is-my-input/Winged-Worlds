@@ -42,6 +42,10 @@ msgstr "Configurações"
 msgid "Credits"
 msgstr "Créditos"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Sair"
+
 msgid "Move: %s"
 msgstr "Mover: %s"
 
@@ -50,7 +54,7 @@ msgstr "Pular: %s"
 
 # The keys that take one step of a whole tile on the grid, unlike "Move", which is held.
 msgid "Step: %s"
-msgstr "Andar: %s"
+msgstr "Passo: %s"
 
 msgid "Restart: %s   Pause: %s"
 msgstr "Reiniciar: %s   Pausar: %s"
@@ -91,13 +95,13 @@ msgid "Joining..."
 msgstr "Entrando..."
 
 msgid "Open a game for Steam friends"
-msgstr "Abrir um jogo para amigos da Steam"
+msgstr "Abrir uma partida para amigos da Steam"
 
 msgid "Open a game on this network"
-msgstr "Abrir um jogo nesta rede"
+msgstr "Abrir uma partida nesta rede"
 
 msgid "Looking for open games..."
-msgstr "Procurando jogos abertos..."
+msgstr "Procurando partidas abertas..."
 
 # The other PC's IP address, inside the empty field.
 msgid "Address"
@@ -133,7 +137,7 @@ msgstr "Tudo pronto?"
 
 # %s is a player's name: the host decides, wait for them.
 msgid "%s starts the game"
-msgstr "%s começa o jogo"
+msgstr "%s começa a partida"
 
 # The name of a player without Steam.
 msgid "Player %d"
@@ -143,18 +147,18 @@ msgid "Waiting for the other player.\nThis PC's address: %s"
 msgstr "Esperando o outro jogador.\nEndereço deste PC: %s"
 
 msgid "Write the other PC's address first."
-msgstr "Primeiro escreva o endereço do outro PC."
+msgstr "Digite primeiro o endereço do outro PC."
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
 msgstr "A janela da Steam não abriu. Seus amigos também podem entrar pelo seu nome na lista de amigos deles."
 
 # %s is a player's name.
 msgid "Join %s"
-msgstr "Entrar no jogo de %s"
+msgstr "Entrar na partida de %s"
 
 # %s is an IP address.
 msgid "Join the game at %s"
-msgstr "Entrar no jogo em %s"
+msgstr "Entrar na partida em %s"
 
 # %s is a controller: "Controller 1".
 msgid "%s is unplugged"
@@ -192,16 +196,16 @@ msgid "Jump"
 msgstr "Pular"
 
 msgid "Step up"
-msgstr "Andar para cima"
+msgstr "Passo para cima"
 
 msgid "Step down"
-msgstr "Andar para baixo"
+msgstr "Passo para baixo"
 
 msgid "Step left"
-msgstr "Andar à esquerda"
+msgstr "Passo à esquerda"
 
 msgid "Step right"
-msgstr "Andar à direita"
+msgstr "Passo à direita"
 
 msgid "Pause"
 msgstr "Pausar"
@@ -219,7 +223,7 @@ msgstr "Visão lateral"
 
 # The half seen from above, played tile by tile. Its other half is "Side view".
 msgid "Grid"
-msgstr "Grade"
+msgstr "Visão de cima"
 
 # A heading in Controls, over Restart and Pause.
 msgid "Game"
@@ -300,28 +304,28 @@ msgid "D-pad"
 msgstr "Direcional"
 
 msgid "No answer from that game."
-msgstr "Esse jogo não respondeu."
+msgstr "Essa partida não respondeu."
 
 msgid "That game already has two players."
-msgstr "Esse jogo já tem dois jogadores."
+msgstr "Essa partida já tem dois jogadores."
 
 msgid "That game is another version. Update both and try again."
-msgstr "Esse jogo é de outra versão. Atualize os dois e tente de novo."
+msgstr "Essa partida é de outra versão. Atualize os dois jogos e tente de novo."
 
 msgid "That game isn't open to you."
-msgstr "Esse jogo não está aberto para você."
+msgstr "Essa partida não está aberta para você."
 
 msgid "That game is over."
-msgstr "Esse jogo já acabou."
+msgstr "Essa partida já acabou."
 
 msgid "Your Steam account can't join games yet."
-msgstr "Sua conta da Steam ainda não pode entrar em jogos."
+msgstr "Sua conta da Steam ainda não pode entrar em partidas."
 
 msgid "Someone in that game has blocked you."
-msgstr "Alguém nesse jogo bloqueou você."
+msgstr "Alguém nessa partida bloqueou você."
 
 msgid "You've blocked someone in that game."
-msgstr "Você bloqueou alguém nesse jogo."
+msgstr "Você bloqueou alguém nessa partida."
 
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Tentativas demais. Espere um pouco e tente de novo."
@@ -339,16 +343,16 @@ msgid "Not logged in to Steam."
 msgstr "Você não entrou na sua conta da Steam."
 
 msgid "Steam could not open the game (error %d)."
-msgstr "A Steam não conseguiu abrir o jogo (erro %d)."
+msgstr "A Steam não conseguiu abrir a partida (erro %d)."
 
 msgid "Steam could not join that game (error %d)."
-msgstr "A Steam não conseguiu entrar nesse jogo (erro %d)."
+msgstr "A Steam não conseguiu entrar nessa partida (erro %d)."
 
 msgid "Steam didn't answer. Try again."
 msgstr "A Steam não respondeu. Tente de novo."
 
 msgid "Opening the game..."
-msgstr "Abrindo o jogo..."
+msgstr "Abrindo a partida..."
 
 msgid "Connected."
 msgstr "Conectado."
@@ -357,10 +361,10 @@ msgid "Invite friends with the button, or from Steam's friends list."
 msgstr "Convide amigos pelo botão ou pela lista de amigos da Steam."
 
 msgid "Leave this game first."
-msgstr "Saia deste jogo primeiro."
+msgstr "Saia desta partida primeiro."
 
 msgid "Could not open a game on this network."
-msgstr "Não foi possível abrir um jogo nesta rede."
+msgstr "Não foi possível abrir uma partida nesta rede."
 
 msgid "Could not connect."
 msgstr "Não foi possível conectar."
@@ -369,7 +373,7 @@ msgid "The connection was lost."
 msgstr "A conexão caiu."
 
 msgid "The other player ended the game."
-msgstr "O outro jogador encerrou o jogo."
+msgstr "O outro jogador encerrou a partida."
 
 # Stands for a player whose name isn't known.
 msgid "Someone"
@@ -377,7 +381,7 @@ msgstr "Alguém"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
-msgstr "Jogando a dois"
+msgstr "Jogando em dupla"
 
 # %s is a player's name.
 msgid "%s left"
@@ -511,7 +515,7 @@ msgid "Cross"
 msgstr "Xis"
 
 msgid "Circle"
-msgstr "Bolinha"
+msgstr "Círculo"
 
 msgid "Square"
 msgstr "Quadrado"

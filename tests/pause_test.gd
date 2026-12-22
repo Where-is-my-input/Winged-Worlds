@@ -68,3 +68,17 @@ func test_no_pause_while_the_stage_loads() -> void:
 	check(not menu().visible, "Esc waits for the stage")
 	await wait_until(func() -> bool: return not stage.busy)
 	check(not get_tree().paused, "and the stage plays")
+
+
+func test_a_stage_can_be_left_with_pause_bound_to_nothing() -> void:
+	var settings: GameSettings = get_node("/root/Settings")
+	settings.clear_binding("pause", WimiInputEvents.Slot.KEYBOARD)
+	settings.clear_binding("pause", WimiInputEvents.Slot.PAD)
+	await open_stage(2)
+	await key(KEY_ESCAPE)
+	check(menu().visible, "Esc still pauses")
+	await key(KEY_ESCAPE)
+	await wait_until(func() -> bool: return not get_tree().paused)
+	await pad(JOY_BUTTON_START)
+	check(menu().visible, "and so does Start")
+	settings.reset_all()

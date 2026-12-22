@@ -141,10 +141,12 @@ func _heard(kind: OnlineLink.Kind, value: Variant) -> void:
 				Global.topdownColorSwap.emit()
 		OnlineLink.Kind.KEY:
 			var key := _key_at(value as String)
-			if key:
+			if key and not _is_mine_there(key):
 				key.take()
 		OnlineLink.Kind.ARRIVED:
-			if value == Global.WORLD.PLATFORMER:
+			if Global.players.is_mine(Players.Seat.SIDE if value == Global.WORLD.PLATFORMER else Players.Seat.GRID):
+				pass # Only this game knows when its own character arrives.
+			elif value == Global.WORLD.PLATFORMER:
 				Global.platformFinished.emit(value)
 			elif value == Global.WORLD.TOPDOWN:
 				Global.topdownFinished.emit(value)
@@ -206,6 +208,14 @@ func _world_of(node: Node) -> Node:
 		if world.is_ancestor_of(node):
 			return world
 	return null
+
+
+## Whether `key` is in the half this player walks: nobody else can take it there.
+func _is_mine_there(key: Node) -> bool:
+	for body in [_character("cb2Platformer"), _character("CharacterBody2D")]:
+		if body and body.is_mine() and body.get_viewport() == key.get_viewport():
+			return true
+	return false
 
 
 ## The key said as "<half>/<its path there>", null for anything else.

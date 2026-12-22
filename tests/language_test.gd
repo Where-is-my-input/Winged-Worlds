@@ -148,7 +148,7 @@ func test_the_hints_in_a_stage_change_too() -> void:
 	settings.set_language("pt_BR")
 	await settle()
 	check(hint._side_view.text.contains("Pular: W"), hint._side_view.text)
-	check(hint._grid.text.contains("Andar: Cima / Esquerda"), hint._grid.text)
+	check(hint._grid.text.contains("Passo: Cima / Esquerda"), hint._grid.text)
 
 
 func test_keys_and_buttons_keep_their_names() -> void:

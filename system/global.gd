@@ -128,6 +128,8 @@ func nextStage(after := 0.0) -> void:
 	timer.stop()
 	if currentStage < Stages.ORDER.size():
 		progress.reach(currentStage)
+	else:
+		gameCleared = true
 	_worth_keeping = true
 	keepRun()
 	online.start(after)
@@ -146,7 +148,9 @@ func follow(index: int, deaths_so_far: int, time: float, after: float) -> void:
 	timer.stop()
 	timer.time = time
 	# Finished together: the next stage is open in the guest's own game too.
-	if after > 0.0 and index < Stages.ORDER.size():
+	if index >= Stages.ORDER.size():
+		gameCleared = true
+	elif after > 0.0:
 		progress.reach(index)
 	_to_the_stage(after)
 

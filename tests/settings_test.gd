@@ -31,6 +31,15 @@ func test_volumes_and_window_are_kept() -> void:
 	check(InputMap.event_is_action(WimiInputEvents.key(KEY_T), "restart"), "the new key too")
 
 
+func test_a_change_is_written_without_closing_the_menu() -> void:
+	settings.set_volume("BGM", 0.25)
+	check(settings.is_dirty(), "not at once: a slider would write at every step")
+	await get_tree().create_timer(GameSettings.SAVE_AFTER + 0.3).timeout
+	var kept := ConfigFile.new()
+	check_eq(kept.load(settings.file_path), OK, "a browser tab can close without a word")
+	check_near(float(str(kept.get_value("audio", "BGM", 1.0))), 0.25, 0.001)
+
+
 func test_every_sound_has_its_volume() -> void:
 	await open_stage(5)
 	for player: Node in get_tree().root.find_children("*", "AudioStreamPlayer2D", true, false):

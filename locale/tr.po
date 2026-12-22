@@ -42,6 +42,10 @@ msgstr "Ayarlar"
 msgid "Credits"
 msgstr "Yapımcılar"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Çıkış"
+
 msgid "Move: %s"
 msgstr "Hareket: %s"
 
@@ -146,7 +150,7 @@ msgid "Write the other PC's address first."
 msgstr "Önce diğer bilgisayarın adresini yaz."
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
-msgstr "Steam penceresi açılmadı. Arkadaşların kendi listelerindeki adından da katılabilir."
+msgstr "Steam penceresi açılmadı. Arkadaşların, listelerindeki adına tıklayarak da katılabilir."
 
 # %s is a player's name.
 msgid "Join %s"
@@ -208,7 +212,7 @@ msgstr "Duraklat"
 
 # The volume of all sound together.
 msgid "Everything"
-msgstr "Tümü"
+msgstr "Ana ses"
 
 msgid "Sound effects"
 msgstr "Ses efektleri"
@@ -306,10 +310,10 @@ msgid "That game already has two players."
 msgstr "O oyunda zaten iki oyuncu var."
 
 msgid "That game is another version. Update both and try again."
-msgstr "O oyun başka bir sürüm. İkisini de güncelleyip tekrar dene."
+msgstr "O oyunun sürümü farklı. İkisini de güncelleyip tekrar dene."
 
 msgid "That game isn't open to you."
-msgstr "O oyun sana açık değil."
+msgstr "O oyuna katılamazsın."
 
 msgid "That game is over."
 msgstr "O oyun bitti."
@@ -339,7 +343,7 @@ msgid "Not logged in to Steam."
 msgstr "Steam’e giriş yapılmamış."
 
 msgid "Steam could not open the game (error %d)."
-msgstr "Steam oyunu açamadı (hata %d)."
+msgstr "Steam lobi açamadı (hata %d)."
 
 msgid "Steam could not join that game (error %d)."
 msgstr "Steam o oyuna katılamadı (hata %d)."
@@ -348,7 +352,7 @@ msgid "Steam didn't answer. Try again."
 msgstr "Steam yanıt vermedi. Tekrar dene."
 
 msgid "Opening the game..."
-msgstr "Oyun açılıyor..."
+msgstr "Lobi açılıyor..."
 
 msgid "Connected."
 msgstr "Bağlandı."
@@ -377,7 +381,7 @@ msgstr "Birisi"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
-msgstr "İki kişilik oynuyor"
+msgstr "İki kişi oynuyor"
 
 # %s is a player's name.
 msgid "%s left"
@@ -454,14 +458,14 @@ msgid "Select a binding, then press the new input."
 msgstr "Bir kontrol seç, sonra yeni tuşa bas."
 
 msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
-msgstr "“%s” için bir tuşa veya fare düğmesine bas. Esc veya oyun kolundaki bir tuş iptal eder."
+msgstr "“%s” için bir klavye veya fare tuşuna bas. Esc veya oyun kolundaki bir tuş iptal eder."
 
 msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
 msgstr "“%s” için oyun kolunda bir tuşa, tetiğe veya çubuğa bas. Esc veya fare tıklaması iptal eder."
 
 # The action, its new key, and the action that got the old key.
 msgid "%s: %s, swapped with %s."
-msgstr "%s: %s, %s ile değiştirildi."
+msgstr "%s: %s, “%s” ile yer değiştirdi."
 
 # %s is an action ("Jump"): no key is tied to it any more.
 msgid "%s cleared."
@@ -511,7 +515,7 @@ msgid "Cross"
 msgstr "Çarpı"
 
 msgid "Circle"
-msgstr "Yuvarlak"
+msgstr "Daire"
 
 msgid "Square"
 msgstr "Kare"

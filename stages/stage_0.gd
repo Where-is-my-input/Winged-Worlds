@@ -175,12 +175,25 @@ func deloadStage() -> void:
 			child.queue_free()
 
 
+## Esc always pauses, and Start when no button does: with those taken off in Settings there
+## would be no way out of a stage.
+static func asks_to_pause(event: InputEvent) -> bool:
+	if Settings.goes_down(event, &"pause"):
+		return true
+	var pressed_key := event as InputEventKey
+	if pressed_key:
+		return pressed_key.pressed and not pressed_key.echo and pressed_key.physical_keycode == KEY_ESCAPE
+	var button := event as InputEventJoypadButton
+	return button != null and button.pressed and button.button_index == JOY_BUTTON_START \
+			and Settings.get_binding("pause", WimiInputEvents.Slot.PAD) == null
+
+
 func _input(event: InputEvent) -> void:
 	if busy or pause_menu.is_open:
 		return
-	if event.is_action_pressed("restart"):
+	if Settings.goes_down(event, &"restart"):
 		restart()
-	elif event.is_action_pressed("pause"):
+	elif asks_to_pause(event):
 		get_viewport().set_input_as_handled()
 		pause_menu.open()
 

@@ -20,6 +20,8 @@ const LANGUAGES := { # l10n-skip-begin: each language is called by its own name
 	"tr": "Türkçe",
 	"ko": "한국어",
 } # l10n-skip-end
+## Seconds from the last change to the file: a slider being dragged is one change.
+const SAVE_AFTER := 0.5
 const ACTION_NAMES := { # l10n-begin
 	"platformer_left": "Move left",
 	"platformer_right": "Move right",
@@ -36,6 +38,9 @@ const ACTION_NAMES := { # l10n-begin
 var system_locale := "en" if is_script_run() else OS.get_locale()
 ## The device used last: what the controls on screen are written for.
 var device := WimiInputDevice.new()
+var _saving := Timer.new()
+## Actions a trigger or stick is holding down.
+var _pulled := {}
 
 
 func _init() -> void:
@@ -54,6 +59,22 @@ func _init() -> void:
 		if can_show(LANGUAGES[code]):
 			language_codes.append(code)
 			language_names.append(LANGUAGES[code])
+
+
+func _ready() -> void:
+	super()
+	_saving.one_shot = true
+	_saving.wait_time = SAVE_AFTER
+	_saving.timeout.connect(_save_changes)
+	add_child(_saving)
+	setting_changed.connect(func(_section: String, _key: String, _value: Variant) -> void: _saving.start())
+	bindings_changed.connect(_saving.start)
+
+
+## A browser tab closes without a word, so a change doesn't wait for the menu to close.
+func _save_changes() -> void:
+	if is_dirty():
+		save()
 
 
 func toggle_full_screen() -> void:
@@ -98,8 +119,24 @@ static func menu() -> GameSettingsMenu:
 	return GameSettingsMenu.new()
 
 
+## Whether `event` is what puts `action` down. A trigger or stick tells every small change, so
+## holding or letting go of one would count again.
+func goes_down(event: InputEvent, action: StringName) -> bool:
+	if not event.is_action_pressed(action):
+		return false
+	if not event is InputEventJoypadMotion:
+		return true
+	var held: bool = _pulled.get(action, false)
+	_pulled[action] = true
+	return not held
+
+
 func _input(event: InputEvent) -> void:
 	device.note(event)
+	if event is InputEventJoypadMotion:
+		for action: StringName in [&"restart", &"pause"]:
+			if event.is_action(action):
+				_pulled[action] = event.is_action_pressed(action)
 
 
 ## The first input of each action, on the device in use unless told: "A / D".

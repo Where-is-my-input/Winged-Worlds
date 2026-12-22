@@ -42,6 +42,10 @@ msgstr "設定"
 msgid "Credits"
 msgstr "クレジット"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "ゲーム終了"
+
 msgid "Move: %s"
 msgstr "移動：%s"
 
@@ -88,10 +92,10 @@ msgid "One player"
 msgstr "1人で遊ぶ"
 
 msgid "Joining..."
-msgstr "参加しています..."
+msgstr "接続中..."
 
 msgid "Open a game for Steam friends"
-msgstr "Steamフレンドを募集"
+msgstr "Steamフレンドと遊ぶ"
 
 msgid "Open a game on this network"
 msgstr "このネットワークで募集"
@@ -133,7 +137,7 @@ msgstr "準備はいい？"
 
 # %s is a player's name: the host decides, wait for them.
 msgid "%s starts the game"
-msgstr "開始するのは%sさんです"
+msgstr "%sさんの開始を待っています"
 
 # The name of a player without Steam.
 msgid "Player %d"
@@ -146,7 +150,7 @@ msgid "Write the other PC's address first."
 msgstr "先に相手のPCのアドレスを入力してください。"
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
-msgstr "Steamの画面が開きませんでした。フレンドリストの名前からも参加できます。"
+msgstr "Steamの画面が開きませんでした。フレンド側のフレンドリストからも参加してもらえます。"
 
 # %s is a player's name.
 msgid "Join %s"
@@ -219,7 +223,7 @@ msgstr "サイドビュー"
 
 # The half seen from above, played tile by tile. Its other half is "Side view".
 msgid "Grid"
-msgstr "グリッド"
+msgstr "トップビュー"
 
 # A heading in Controls, over Restart and Pause.
 msgid "Game"
@@ -303,10 +307,10 @@ msgid "No answer from that game."
 msgstr "相手のゲームから応答がありません。"
 
 msgid "That game already has two players."
-msgstr "そのゲームはすでに2人います。"
+msgstr "そのゲームはすでに満員です。"
 
 msgid "That game is another version. Update both and try again."
-msgstr "ゲームのバージョンが違います。両方を更新して、もう一度お試しください。"
+msgstr "ゲームのバージョンが違います。お互いに更新してから、もう一度お試しください。"
 
 msgid "That game isn't open to you."
 msgstr "そのゲームには参加できません。"
@@ -318,10 +322,10 @@ msgid "Your Steam account can't join games yet."
 msgstr "このSteamアカウントはまだゲームに参加できません。"
 
 msgid "Someone in that game has blocked you."
-msgstr "そのゲームにいる人にブロックされています。"
+msgstr "そのゲームの参加者にブロックされています。"
 
 msgid "You've blocked someone in that game."
-msgstr "そのゲームにブロックした人がいます。"
+msgstr "ブロック中のプレイヤーがそのゲームにいます。"
 
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "試行回数が多すぎます。少し待ってから、もう一度お試しください。"
@@ -373,7 +377,7 @@ msgstr "相手がゲームを終了しました。"
 
 # Stands for a player whose name isn't known.
 msgid "Someone"
-msgstr "だれか"
+msgstr "プレイヤー"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
@@ -411,10 +415,10 @@ msgid "Windowed"
 msgstr "ウィンドウ"
 
 msgid "Borderless fullscreen"
-msgstr "ボーダーレス全画面"
+msgstr "ボーダーレス"
 
 msgid "Exclusive fullscreen"
-msgstr "排他的全画面"
+msgstr "フルスクリーン"
 
 msgid "Vertical sync"
 msgstr "垂直同期"

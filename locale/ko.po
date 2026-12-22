@@ -8,7 +8,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8-bit\n"
 
 msgid "Deaths"
-msgstr "죽은 횟수"
+msgstr "사망 횟수"
 
 msgid "Game Time"
 msgstr "플레이 시간"
@@ -41,6 +41,10 @@ msgstr "설정"
 
 msgid "Credits"
 msgstr "만든 사람들"
+
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "게임 종료"
 
 msgid "Move: %s"
 msgstr "이동: %s"
@@ -91,13 +95,13 @@ msgid "Joining..."
 msgstr "참가하는 중..."
 
 msgid "Open a game for Steam friends"
-msgstr "Steam 친구와 할 게임 열기"
+msgstr "Steam 친구와 할 방 만들기"
 
 msgid "Open a game on this network"
-msgstr "이 네트워크에서 게임 열기"
+msgstr "이 네트워크에 방 만들기"
 
 msgid "Looking for open games..."
-msgstr "열린 게임을 찾는 중..."
+msgstr "방을 찾는 중..."
 
 # The other PC's IP address, inside the empty field.
 msgid "Address"
@@ -133,7 +137,7 @@ msgstr "준비됐나요?"
 
 # %s is a player's name: the host decides, wait for them.
 msgid "%s starts the game"
-msgstr "%s 님이 게임을 시작합니다"
+msgstr "%s 님이 시작하기를 기다리는 중"
 
 # The name of a player without Steam.
 msgid "Player %d"
@@ -146,15 +150,15 @@ msgid "Write the other PC's address first."
 msgstr "먼저 상대 PC의 주소를 입력하세요."
 
 msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
-msgstr "Steam 창이 열리지 않았습니다. 친구 목록의 이름에서도 참가할 수 있습니다."
+msgstr "Steam 창이 열리지 않았습니다. 친구가 친구 목록에서 내 이름으로 참가할 수도 있습니다."
 
 # %s is a player's name.
 msgid "Join %s"
-msgstr "%s 님의 게임에 참가"
+msgstr "%s 님의 방에 참가"
 
 # %s is an IP address.
 msgid "Join the game at %s"
-msgstr "%s 게임에 참가"
+msgstr "%s의 방에 참가"
 
 # %s is a controller: "Controller 1".
 msgid "%s is unplugged"
@@ -219,7 +223,7 @@ msgstr "사이드뷰"
 
 # The half seen from above, played tile by tile. Its other half is "Side view".
 msgid "Grid"
-msgstr "그리드"
+msgstr "탑뷰"
 
 # A heading in Controls, over Restart and Pause.
 msgid "Game"
@@ -300,31 +304,31 @@ msgid "D-pad"
 msgstr "방향 패드"
 
 msgid "No answer from that game."
-msgstr "상대 게임이 응답하지 않습니다."
+msgstr "상대방이 응답하지 않습니다."
 
 msgid "That game already has two players."
-msgstr "그 게임에는 이미 두 명이 있습니다."
+msgstr "방이 이미 가득 찼습니다."
 
 msgid "That game is another version. Update both and try again."
 msgstr "게임 버전이 다릅니다. 둘 다 업데이트한 뒤 다시 시도하세요."
 
 msgid "That game isn't open to you."
-msgstr "그 게임에는 참가할 수 없습니다."
+msgstr "이 방에는 참가할 수 없습니다."
 
 msgid "That game is over."
-msgstr "그 게임은 이미 끝났습니다."
+msgstr "이미 닫힌 방입니다."
 
 msgid "Your Steam account can't join games yet."
 msgstr "이 Steam 계정으로는 아직 게임에 참가할 수 없습니다."
 
 msgid "Someone in that game has blocked you."
-msgstr "그 게임에 나를 차단한 사람이 있습니다."
+msgstr "방에 나를 차단한 사람이 있습니다."
 
 msgid "You've blocked someone in that game."
-msgstr "그 게임에 내가 차단한 사람이 있습니다."
+msgstr "방에 내가 차단한 사람이 있습니다."
 
 msgid "Too many tries. Wait a moment, then try again."
-msgstr "시도가 너무 많습니다. 잠시 후 다시 시도하세요."
+msgstr "시도 횟수가 너무 많습니다. 잠시 후 다시 시도하세요."
 
 msgid "Steam isn't available."
 msgstr "Steam을 사용할 수 없습니다."
@@ -339,16 +343,16 @@ msgid "Not logged in to Steam."
 msgstr "Steam에 로그인되어 있지 않습니다."
 
 msgid "Steam could not open the game (error %d)."
-msgstr "Steam에서 게임을 열지 못했습니다 (오류 %d)."
+msgstr "Steam에서 방을 만들지 못했습니다 (오류 %d)."
 
 msgid "Steam could not join that game (error %d)."
-msgstr "Steam에서 게임에 참가하지 못했습니다 (오류 %d)."
+msgstr "Steam에서 방에 참가하지 못했습니다 (오류 %d)."
 
 msgid "Steam didn't answer. Try again."
 msgstr "Steam이 응답하지 않습니다. 다시 시도하세요."
 
 msgid "Opening the game..."
-msgstr "게임을 여는 중..."
+msgstr "방을 만드는 중..."
 
 msgid "Connected."
 msgstr "연결되었습니다."
@@ -357,10 +361,10 @@ msgid "Invite friends with the button, or from Steam's friends list."
 msgstr "버튼이나 Steam 친구 목록으로 친구를 초대하세요."
 
 msgid "Leave this game first."
-msgstr "먼저 지금 게임에서 나가세요."
+msgstr "먼저 지금 방에서 나가세요."
 
 msgid "Could not open a game on this network."
-msgstr "이 네트워크에서 게임을 열지 못했습니다."
+msgstr "이 네트워크에 방을 만들지 못했습니다."
 
 msgid "Could not connect."
 msgstr "연결하지 못했습니다."
@@ -373,7 +377,7 @@ msgstr "다른 플레이어가 게임을 끝냈습니다."
 
 # Stands for a player whose name isn't known.
 msgid "Someone"
-msgstr "누군가"
+msgstr "플레이어"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
@@ -405,10 +409,10 @@ msgid "System language"
 msgstr "시스템 언어"
 
 msgid "Window mode"
-msgstr "창 모드"
+msgstr "화면 모드"
 
 msgid "Windowed"
-msgstr "창"
+msgstr "창 모드"
 
 msgid "Borderless fullscreen"
 msgstr "테두리 없는 전체 화면"

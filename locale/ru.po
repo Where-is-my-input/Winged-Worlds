@@ -42,6 +42,10 @@ msgstr "Настройки"
 msgid "Credits"
 msgstr "Авторы"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Выход"
+
 msgid "Move: %s"
 msgstr "Движение: %s"
 
@@ -91,10 +95,10 @@ msgid "Joining..."
 msgstr "Подключение..."
 
 msgid "Open a game for Steam friends"
-msgstr "Открыть игру для друзей в Steam"
+msgstr "Создать игру для друзей в Steam"
 
 msgid "Open a game on this network"
-msgstr "Открыть игру в этой сети"
+msgstr "Создать игру в этой сети"
 
 msgid "Looking for open games..."
 msgstr "Поиск открытых игр..."
@@ -117,7 +121,7 @@ msgstr "Отмена"
 
 # The two players change places: who had the side view has the grid.
 msgid "Swap worlds"
-msgstr "Поменять миры"
+msgstr "Поменяться мирами"
 
 # Out of the game with the other player.
 msgid "Leave"
@@ -306,7 +310,7 @@ msgid "That game already has two players."
 msgstr "В этой игре уже два игрока."
 
 msgid "That game is another version. Update both and try again."
-msgstr "В этой игре другая версия. Обновите обе и попробуйте снова."
+msgstr "У этой игры другая версия. Обновите обе и попробуйте снова."
 
 msgid "That game isn't open to you."
 msgstr "Эта игра для тебя закрыта."
@@ -315,13 +319,13 @@ msgid "That game is over."
 msgstr "Эта игра уже закончилась."
 
 msgid "Your Steam account can't join games yet."
-msgstr "Твой аккаунт Steam пока не может входить в игры."
+msgstr "Твой аккаунт Steam пока не может присоединяться к играм."
 
 msgid "Someone in that game has blocked you."
 msgstr "Кто-то в этой игре тебя заблокировал."
 
 msgid "You've blocked someone in that game."
-msgstr "Ты блокируешь кого-то в этой игре."
+msgstr "Кто-то в этой игре у тебя заблокирован."
 
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Слишком много попыток. Подожди немного и попробуй снова."
@@ -339,7 +343,7 @@ msgid "Not logged in to Steam."
 msgstr "Вход в Steam не выполнен."
 
 msgid "Steam could not open the game (error %d)."
-msgstr "Steam не смог открыть игру (ошибка %d)."
+msgstr "Steam не смог создать игру (ошибка %d)."
 
 msgid "Steam could not join that game (error %d)."
 msgstr "Steam не смог войти в эту игру (ошибка %d)."
@@ -348,7 +352,7 @@ msgid "Steam didn't answer. Try again."
 msgstr "Steam не ответил. Попробуй снова."
 
 msgid "Opening the game..."
-msgstr "Открываем игру..."
+msgstr "Создаём игру..."
 
 msgid "Connected."
 msgstr "Подключено."
@@ -360,7 +364,7 @@ msgid "Leave this game first."
 msgstr "Сначала выйди из этой игры."
 
 msgid "Could not open a game on this network."
-msgstr "Не удалось открыть игру в этой сети."
+msgstr "Не удалось создать игру в этой сети."
 
 msgid "Could not connect."
 msgstr "Не удалось подключиться."
@@ -377,7 +381,7 @@ msgstr "Кто-то"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
-msgstr "Играет вдвоём"
+msgstr "В игре вдвоём"
 
 # %s is a player's name.
 msgid "%s left"

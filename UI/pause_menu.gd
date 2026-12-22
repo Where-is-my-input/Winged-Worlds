@@ -92,7 +92,7 @@ func resume() -> void:
 func _input(event: InputEvent) -> void:
 	if _settings_menu.is_open():
 		return
-	if visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+	if visible and (Settings.goes_down(event, &"pause") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		resume()
 

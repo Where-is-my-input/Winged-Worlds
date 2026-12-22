@@ -51,6 +51,10 @@ msgstr ""
 msgid "Credits"
 msgstr ""
 
+#: UI/main_menu.tscn
+msgid "Quit"
+msgstr ""
+
 #: UI/controls_hint.gd UI/two_players.gd
 msgid "Move: %s"
 msgstr ""

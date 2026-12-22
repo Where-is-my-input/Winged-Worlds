@@ -494,3 +494,37 @@ func test_a_step_told_turns_gravity_over_here() -> void:
 		friend.link.say(K.STEP, to)
 		check(await wait_until(func() -> bool: return grid().position == to), "a step on")
 	check_eq(platformer().pull, -1, "the light world turns over here")
+
+
+func test_a_guest_does_not_speak_for_the_host() -> void:
+	await _hosting(0)
+	friend.link.say(K.ARRIVED, Global.WORLD.PLATFORMER)
+	friend.link.say(K.ARRIVED, Global.WORLD.TOPDOWN)
+	await physics_frames(30)
+	check_eq(Global.currentStage, 0, "the host's own character has not arrived")
+
+
+func test_the_ending_counts_even_if_the_other_drops() -> void:
+	await _visiting(3)
+	friend.link.say(K.START, {"stage": Stages.ORDER.size(), "deaths": 1, "time": 9.0, "after": 5.0})
+	check(await wait_until(func() -> bool: return Global.progress.cleared), "before the results are on screen")
+
+
+func test_an_address_with_menu_letters_can_be_typed() -> void:
+	var screen := await open(SCREEN)
+	var field: LineEdit = screen._address
+	field.grab_focus()
+	field.edit()
+	for letter: String in ["s", "x", "w", ""]:
+		var event := InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(letter.to_upper()) if letter else KEY_BACKSPACE
+		event.physical_keycode = event.keycode
+		event.unicode = letter.unicode_at(0) if letter else 0
+		event.pressed = true
+		await _send(event, 1)
+		event = event.duplicate()
+		event.pressed = false
+		await _send(event, 1)
+	check_eq(field.text, "sx", "typed, and the last one deleted")
+	check(field.is_editing(), "still writing")
+	check_eq(get_tree().current_scene, screen, "still on the screen")

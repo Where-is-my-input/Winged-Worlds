@@ -42,8 +42,12 @@ msgstr "Ajustes"
 msgid "Credits"
 msgstr "Créditos"
 
+# Closes the game, on the main menu.
+msgid "Quit"
+msgstr "Salir"
+
 msgid "Move: %s"
-msgstr "Mover: %s"
+msgstr "Moverse: %s"
 
 msgid "Jump: %s"
 msgstr "Saltar: %s"
@@ -117,7 +121,7 @@ msgstr "Cancelar"
 
 # The two players change places: who had the side view has the grid.
 msgid "Swap worlds"
-msgstr "Cambiar mundos"
+msgstr "Cambiar de mundo"
 
 # Out of the game with the other player.
 msgid "Leave"
@@ -231,7 +235,7 @@ msgstr "Espacio"
 
 msgctxt "key"
 msgid "Enter"
-msgstr "Intro"
+msgstr "Enter"
 
 msgctxt "key"
 msgid "Escape"
@@ -256,7 +260,7 @@ msgstr "Derecha"
 
 msgctxt "key"
 msgid "Shift"
-msgstr "Mayús"
+msgstr "Shift"
 
 msgctxt "key"
 msgid "Ctrl"
@@ -318,10 +322,10 @@ msgid "Your Steam account can't join games yet."
 msgstr "Tu cuenta de Steam aún no puede unirse a partidas."
 
 msgid "Someone in that game has blocked you."
-msgstr "Alguien de esa partida te ha bloqueado."
+msgstr "Alguien de esa partida te bloqueó."
 
 msgid "You've blocked someone in that game."
-msgstr "Has bloqueado a alguien de esa partida."
+msgstr "Bloqueaste a alguien de esa partida."
 
 msgid "Too many tries. Wait a moment, then try again."
 msgstr "Demasiados intentos. Espera un momento y prueba otra vez."
@@ -369,7 +373,7 @@ msgid "The connection was lost."
 msgstr "Se perdió la conexión."
 
 msgid "The other player ended the game."
-msgstr "El otro jugador terminó la partida."
+msgstr "El otro jugador cerró la partida."
 
 # Stands for a player whose name isn't known.
 msgid "Someone"
@@ -377,14 +381,14 @@ msgstr "Alguien"
 
 # What Steam shows friends under the player's name.
 msgid "Playing for two"
-msgstr "Jugando a dos"
+msgstr "Partida para dos"
 
 # %s is a player's name.
 msgid "%s left"
-msgstr "%s se ha ido"
+msgstr "%s salió de la partida"
 
 msgid "%s paused the game"
-msgstr "%s ha pausado el juego"
+msgstr "%s pausó el juego"
 
 msgid "General"
 msgstr "General"
