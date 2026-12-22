@@ -87,3 +87,16 @@ Improvements to a module go back to the library (the `share-back` skill).
   are in `UI/credits.tscn`: change both.
 - Git: commit and push finished, tested work to `main` without asking; ask first for
   experimental changes.
+
+<!-- wimi-dashboard:rules {"tasks":5} -->
+## Project rules
+
+Set by the owner on this project's Rules tab in the WIMI Dashboard, which
+rewrites this block: change them there. Where they differ from the shared
+rules in `~/.claude/CLAUDE.md` or a skill (the `roadmap` skill's one task at a
+time, for one), these win.
+
+- **Tasks at once:** up to 5, Claude agents and Codex tasks counted together.
+  Run items side by side only when they don't touch the same systems, each in
+  its own worktree or branch, and land them on `main` one at a time.
+<!-- /wimi-dashboard:rules -->
