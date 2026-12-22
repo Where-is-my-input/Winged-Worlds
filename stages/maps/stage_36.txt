@@ -1,0 +1,13 @@
+side:
+#q......#
+##.2y...#
+#...B...#
+#..==...#
+#@B....O#
+#########
+grid:
+@3.X
+S#3.
+.#.H
+X##O
+solution: hop, down, up, down, up, hop, jump 2, right, right, jump 3, jump 4, down, down, jump 3, jump 1, right, down, jump 4, jump 7

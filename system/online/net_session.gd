@@ -6,7 +6,8 @@ extends WimiNetSession
 ## Two games play together only with the same number. Raise it when a message
 ## changes, or a stage or a rule does.
 ## 1: online play (N14).
-const PROTOCOL := 1
+## 2: 50 stages, plates, crates, slow blocks and gravity (N16).
+const PROTOCOL := 2
 const PORT := 47283
 const TEXTS := {
 	"host_no_answer": "No answer from that game.",

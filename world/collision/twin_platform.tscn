@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/collision/twin_platform.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/img/pixel/twin.png" id="art"]
+[ext_resource type="Script" path="res://world/look/link_mark.gd" id="mark"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(64, 16)
+
+[node name="twin_platform" type="Node2D" groups=["twins"]]
+script = ExtResource("script")
+
+[node name="AnimatableBody2D" type="AnimatableBody2D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AnimatableBody2D"]
+shape = SubResource("shape")
+
+[node name="Sprite2D" type="Sprite2D" parent="AnimatableBody2D"]
+scale = Vector2(2, 2)
+texture = ExtResource("art")
+
+[node name="LinkMark" type="Node2D" parent="AnimatableBody2D"]
+script = ExtResource("mark")
+small = true
+pair = 2

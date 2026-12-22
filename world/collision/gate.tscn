@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/collision/gate.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/img/pixel/gate.png" id="art"]
+[ext_resource type="AudioStream" path="res://assets/sound/Key Jiggle.wav" id="sound"]
+[ext_resource type="Script" path="res://world/look/link_mark.gd" id="mark"]
+
+[sub_resource type="RectangleShape2D" id="whole"]
+size = Vector2(64, 64)
+
+[sub_resource type="RectangleShape2D" id="middle"]
+size = Vector2(56, 40)
+
+[node name="gate" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("art")
+hframes = 2
+
+[node name="LinkMark" type="Node2D" parent="."]
+script = ExtResource("mark")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+shape = SubResource("whole")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("middle")
+
+[node name="audioGate" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("sound")
+bus = &"SFX"
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="Area2D" to="." method="_on_area_2d_body_exited"]

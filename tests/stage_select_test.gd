@@ -29,9 +29,9 @@ func test_a_pad_picks_a_stage() -> void:
 	check_eq(str(get_tree().root.gui_get_focus_owner().name), "Stage1", "the first stage has the focus")
 	await pad(JOY_BUTTON_DPAD_RIGHT)
 	await pad(JOY_BUTTON_DPAD_DOWN)
-	check_eq(str(get_tree().root.gui_get_focus_owner().name), "Stage7")
+	check_eq(str(get_tree().root.gui_get_focus_owner().name), "Stage12")
 	await pad(JOY_BUTTON_A)
-	check(await scene_is("res://stages/stage_8.tscn"), "A opens it")
+	check(await scene_is(Stages.path(11)), "A opens it")
 	await wait_playable()
 	check_eq(Global.deaths, 0, "the run starts from zero")
 

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/crate.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/img/pixel/crate.png" id="art"]
+[ext_resource type="Script" path="res://world/look/link_mark.gd" id="mark"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(60, 60)
+
+[node name="crate" type="Node2D"]
+z_index = 1
+script = ExtResource("script")
+
+[node name="Body" type="StaticBody2D" parent="." groups=["crates"]]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+shape = SubResource("shape")
+
+[node name="Picture" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="Picture"]
+scale = Vector2(2, 2)
+texture = ExtResource("art")
+
+[node name="LinkMark" type="Node2D" parent="Picture"]
+script = ExtResource("mark")
+pair = 2

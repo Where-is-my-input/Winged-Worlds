@@ -154,7 +154,7 @@ func test_a_death_there_restarts_here() -> void:
 
 
 func test_a_key_taken_there_opens_the_door_here() -> void:
-	var stage := await _hosting(8)
+	var stage := await _hosting(Stages.ORDER.find("stage_10"))
 	var keys := stage.find_children("*", "Node2D", true, false).filter(func(node: Node) -> bool: return node.has_method("take"))
 	check(not keys.is_empty(), "the stage has a key")
 	var opened := [0]
@@ -189,7 +189,7 @@ func test_a_guest_keeps_its_own_run() -> void:
 	Global.keepRun()
 	check_eq(Global.progress.run()["stage"], 5, "its own run is as it was")
 	friend.link.say(K.START, {"stage": 4, "deaths": 1, "time": 9.0, "after": 0.1})
-	check(await scene_is("res://stages/stage_6.tscn"), "on to the next")
+	check(await scene_is(Stages.path(4)), "on to the next")
 	check(Global.progress.is_open(4), "which it has now reached")
 	friend.link.say(K.START, {"stage": Stages.ORDER.size(), "deaths": 1, "time": 9.0, "after": 0.1})
 	check(await scene_is("res://UI/game_over.tscn"), "the end")
@@ -470,3 +470,27 @@ func test_the_guest_leaving_while_a_stage_loads() -> void:
 	check(await scene_is(SCREEN), "back to the online screen, without an error")
 	await physics_frames(60)
 	check(not get_tree().paused, "not paused")
+
+
+func test_a_step_told_pushes_the_crate_here() -> void:
+	var stage := await _hosting(Stages.ORDER.find("stage_37"))
+	var hero := grid()
+	var crate: Node2D = stage.find_child("crate", true, false)
+	var platform: Node2D = stage.find_child("twin_platform", true, false).get_node("AnimatableBody2D")
+	var from := [crate.position.x, platform.position.x]
+	for i in 2:
+		friend.link.say(K.STEP, hero.position + Vector2(64, 0))
+		var to := hero.position.x + 64.0
+		check(await wait_until(func() -> bool: return is_equal_approx(hero.position.x, to)), "the step is shown")
+	await physics_frames(25)
+	check_near(crate.position.x - from[0], 64.0, 0.5, "the crate it pushed goes here too")
+	check_near(platform.position.x - from[1], 64.0, 0.5, "and its platform")
+
+
+func test_a_step_told_turns_gravity_over_here() -> void:
+	await _hosting(Stages.ORDER.find("stage_43"))
+	for i in 2:
+		var to := grid().position + Vector2(64, 0)
+		friend.link.say(K.STEP, to)
+		check(await wait_until(func() -> bool: return grid().position == to), "a step on")
+	check_eq(platformer().pull, -1, "the light world turns over here")

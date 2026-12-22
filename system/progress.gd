@@ -21,10 +21,11 @@ var cleared: bool:
 	set(value): _keep("cleared", value)
 
 
-## Whether the stage at `index` can be picked: the first always, the others once
-## reached, and all of them after the game was finished.
+## Whether the stage at `index` can be picked: the first always, the others once they
+## or a later one was reached (stages may come in between in an update), and all of
+## them after the game was finished.
 func is_open(index: int) -> bool:
-	return index == 0 or cleared or _reached().has(Stages.ORDER[index])
+	return index == 0 or cleared or Stages.ORDER.slice(index).any(func(stage: String) -> bool: return stage in _reached())
 
 
 func reach(index: int) -> void:

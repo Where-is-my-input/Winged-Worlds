@@ -2,7 +2,7 @@ extends "res://tests/game_case.gd"
 ## Every stage opens with both characters, the two worlds flip each other, a
 ## death restarts both, and the first stage can be finished.
 
-const STAGES := 20
+const STAGES := 51
 
 
 func test_every_stage_opens() -> void:

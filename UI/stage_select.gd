@@ -2,7 +2,7 @@ extends Control
 ## Every stage as a button, numbered from 1 in the order they are played.
 ## Those not reached yet are greyed out.
 
-const COLUMNS := 5
+const COLUMNS := 10
 
 
 func _ready() -> void:
@@ -27,7 +27,7 @@ func _ready() -> void:
 	for index in Stages.ORDER.size():
 		var button := WimiUiFactory.button(str(index + 1), Global.playStage.bind(index))
 		button.name = "Stage%d" % (index + 1)
-		button.custom_minimum_size = Vector2(88, 56)
+		button.custom_minimum_size = Vector2(84, 56)
 		button.disabled = not Global.progress.is_open(index)
 		if button.disabled:
 			button.focus_mode = Control.FOCUS_NONE

@@ -28,6 +28,10 @@ func _physics_process(_delta: float) -> void:
 	var step := Vector2i(int(signf(pushed.x)), 0)
 	if absf(pushed.y) > absf(pushed.x):
 		step = Vector2i(0, int(signf(pushed.y)))
+	if not mover.is_moving():
+		var crate := PushedCrate.at(self, global_position + Vector2(step) * mover.tile_size)
+		if crate and crate.can_go(step):
+			crate.go(step)
 	mover.try_move(step)
 
 
@@ -36,6 +40,12 @@ func _axis(less: StringName, more: StringName) -> float:
 
 
 func _moved(from: Vector2, to: Vector2) -> void:
+	var there := (get_parent() as Node2D).to_global(to)
+	# One pushed by another player's step is still in the way here.
+	var crate := PushedCrate.at(self, there)
+	if crate:
+		crate.go(Vector2i((to - from).sign()))
+	Global.grid_stepped.emit(there)
 	if to.x != from.x:
 		sprite.flip_h = to.x > from.x
 	Global.topdownColorSwap.emit()

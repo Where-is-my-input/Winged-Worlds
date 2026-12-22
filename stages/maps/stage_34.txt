@@ -1,0 +1,11 @@
+side:
+#.....O#
+#.=3.###
+#...=3.#
+#@yy...#
+##....##
+grid:
+@yx
+.#.
+Oy.
+solution: down, up, down, down, jump 3, jump 4, jump 6

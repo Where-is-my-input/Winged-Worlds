@@ -48,7 +48,6 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier C**
 
 **Tier D**
-- N16 (L) - more stages
 
 **Tier E**
 
@@ -96,11 +95,7 @@ restarting counts as a death, as it is.
 #### D. New features (last)
 - N14. Online multiplayer. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n14-online-multiplayer)).
 
-- <a id="n16"></a>N16. **More stages (L).** Added 21 December 2026, from your answer: "grow and sell".
-  - 19 stages is a jam-sized game. **Your answers (21 December 2026):** "50" stages, and "Add new mechanics".
-    The mechanics are proposed and tried in a stage each before the rest is built on them. The tests of N2
-    grow to show that each new stage can be finished.
-  - **Done when:** 50 stages are in, in an order that teaches one idea at a time.
+- N16. More stages. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n16-more-stages)).
 
 #### E. Lower priority for now
 

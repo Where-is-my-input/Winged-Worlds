@@ -29,6 +29,9 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 - **The pictures** in `assets/img/pixel/` are drawn by `tools/pixel_art.gd`: change them there and run it. `world/look/world_look.gd`
   adds the scenery, the blocks' look (`BlockLook`) and the effects as a stage loads. Originals: `tools/reference/`, never shipped.
 - Keys (`world/interactables/button.tscn`) open the doors with the same `triggerValue`.
+- **Stages 21 to 51 are text maps** in `stages/maps/` (its README): `tools/build_stages.gd` writes their scenes and finds their shortest
+  solution, and `new_stages_test` plays it. Change the map, never those scenes. Plates hold gates open, crates move twin platforms
+  (`triggerValue` ties them), `every` makes a block flip on each second or third move, and a tile on the grid turns gravity over.
 - The grid character is on the next tile at once and only its `Picture` slides (`wimi_grid`), so rules and
   physics see whole tiles. Sounds go on the `SFX` bus, music on `BGM`.
 - Default controls: platformer on A/D and W or Space (pad: D-pad or left stick); grid on the arrows (pad: face

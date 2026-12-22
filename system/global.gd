@@ -16,6 +16,14 @@ signal restart
 signal colorSwap
 signal platformColorSwap
 signal topdownColorSwap
+## The dark character stepped onto the tile at `to` (global, on the grid).
+signal grid_stepped(to: Vector2)
+## Something stands on a plate, or nothing does any more.
+signal plate_pressed(value: int, down: bool)
+## A crate was pushed one tile.
+signal crate_moved(value: int, step: Vector2i)
+## The light world's down is up now, or down again.
+signal gravity_turned
 
 signal platformFinished
 signal topdownFinished

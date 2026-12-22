@@ -8,6 +8,9 @@ const MARGIN := 16.0
 
 @export var player: Node2D
 
+## The room of a stage made from a map; else what its tiles take.
+@export var frame := Rect2()
+
 @onready var camera_2d: Camera2D = $Camera2D
 @onready var tile_map: TileMapLayer = $TileMap
 
@@ -54,6 +57,8 @@ func _frame() -> void:
 
 func _bounds() -> Rect2:
 	var rect := WimiCameraLimits.layer_rect(tile_map)
+	if frame.has_area():
+		rect = Rect2(to_global(frame.position), frame.size).merge(rect)
 	for node in find_children("*", "Node2D", false, false):
 		var file := node.scene_file_path.get_file()
 		if file in ["turret.tscn", "goal.tscn", "button.tscn"]:

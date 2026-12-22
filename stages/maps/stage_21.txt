@@ -1,0 +1,8 @@
+side:
+#.....O#
+#..==###
+#@--...#
+########
+grid:
+@X.xO
+solution: hop, right, jump 3, jump 5, right, jump 6, right, right

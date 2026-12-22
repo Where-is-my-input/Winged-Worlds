@@ -1,0 +1,10 @@
+side:
+#.....O#
+#..2.###
+#@zz...#
+########
+grid:
+@..
+...
+..O
+solution: down, down, right, jump 3, jump 5, right, walk 6

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/plate.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/img/pixel/plate_side.png" id="art"]
+[ext_resource type="Script" path="res://world/look/link_mark.gd" id="mark"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(40, 12)
+
+[node name="platformer_plate" type="Node2D"]
+z_index = -1
+script = ExtResource("script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 24)
+scale = Vector2(2, 2)
+texture = ExtResource("art")
+hframes = 2
+
+[node name="LinkMark" type="Node2D" parent="."]
+position = Vector2(0, 4)
+script = ExtResource("mark")
+
+[node name="Area2D" type="Area2D" parent="."]
+position = Vector2(0, 26)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("shape")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="Area2D" to="." method="_on_area_2d_body_exited"]

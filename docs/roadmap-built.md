@@ -313,3 +313,29 @@ order, with what was built.
       in the same state. An Opus review at high effort found seven problems, all fixed. Built by Opus 5.6.
     - **Not tested:** two PCs, and Steam itself between two accounts (lobby, invites, overlay).
     - **Try by hand:** two PCs, two Steam accounts: open, invite, play a stage, pause, leave, come back.
+
+### N16. More stages
+
+- <a id="n16"></a>N16. **More stages (L).** Added 21 December 2026, from your answer: "grow and sell".
+  - 19 stages is a jam-sized game. **Your answers (21 December 2026):** "50" stages, and "Add new mechanics".
+    The mechanics are proposed and tried in a stage each before the rest is built on them. The tests of N2
+    grow to show that each new stage can be finished.
+  - **Done when:** 50 stages are in, in an order that teaches one idea at a time.
+  - ✅ **Built (22 December 2026).** 31 new stages among the 19 old ones, which are unchanged. Four new ideas, each first
+    in an easy stage of its own:
+    - **Plates and gates** (from stage 11): a gate is open only while somebody, or a crate, stands on its plate, often in the other world.
+    - **Slow blocks** (from stage 21): they flip on every second or third jump or step; lights on them count down.
+    - **Crates** (from stage 30): pushed on the grid, they move a platform in the light world, with whoever rides it.
+    - **Gravity** (from stage 39): a tile on the grid turns the light world upside down each time it is stepped on.
+    - Gems of the same colour and shape show what belongs together. Stage select shows ten to a row.
+    - **How:** stages 21 to 51 (by file) are text maps in `stages/maps/` (see its README). `tools/build_stages.gd` writes their
+      scenes and finds their shortest solution; with `--check` it also names any key, plate, crate or turning tile that
+      could be ignored. None can. `NetSession.PROTOCOL` is 2: both players need this version.
+    - **The numbers:** 7 to 33 moves to finish a new stage. The old stages: 2,326 replayed states, none different.
+    - **Tests:** `new_stages_test.gd` plays every new stage to its end with a player's inputs; `mechanics_test.gd` covers each new
+      rule, `online_test.gd` crates and gravity over the network. An Opus review at high effort found eight problems, all
+      fixed: among them a platform that could crush its rider and two shortcuts. Built by Opus 5.6.
+    - **Not covered:** nobody has played them yet, so how hard each feels, and the order, are a guess. The old 19 are opened by
+      the tests, and only the first is played to its end. In about a dozen new stages some blocks never have to flip.
+    - **Try by hand:** stages 11, 21, 30 and 39 without reading this first: is each new idea clear?
+    - **For you to decide:** the order, and whether any stage is too hard or too easy.

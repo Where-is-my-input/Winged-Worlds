@@ -1,0 +1,7 @@
+side:
+#########
+#@..G..O#
+#########
+grid:
+@Xp..O
+solution: walk 2, walk 3, hop, right, right, walk 4, walk 5, right, right, right, walk 6, walk 7

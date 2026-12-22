@@ -4,7 +4,7 @@ extends SceneTree
 ## what it saw as lines the two reports must agree on.
 
 ## A stage whose floors stay, so moving blindly leaves both standing.
-const FIRST := 2
+const FIRST := 3
 
 var G: Node
 var report: Array[String] = []

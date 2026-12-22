@@ -1,0 +1,15 @@
+side:
+#########
+#.....#.#
+#k....#.#
+##..-.#.#
+#...T.H.#
+#@=...#O#
+#########
+grid:
+@..s.
+..C..
+.x..D
+..q .
+ x. O
+solution: right, right, right, walk 2, walk 3, down, jump 2, jump 4, left, up, left, left, down, jump 1, right, up, right, down, left, walk 2, jump 4, down, right, down, walk 6, walk 7, up, up, right, right, down, down, down

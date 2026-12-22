@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/interactables/turn_tile.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/img/pixel/turn_tile.png" id="art"]
+
+[node name="turn_tile" type="Node2D"]
+z_index = -2
+script = ExtResource("script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("art")
+hframes = 2

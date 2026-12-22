@@ -1,0 +1,10 @@
+side:
+#.......#
+#......O#
+#@.....##
+##.T...##
+##.....##
+grid:
+@.C..
+.. .O
+solution: right, right, jump 4, right, down, right, jump 7

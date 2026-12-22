@@ -1,0 +1,13 @@
+side:
+#########
+#...#..O#
+#.......#
+#..-=...#
+#...#...#
+#@..#...#
+#########
+grid:
+@XFx
+Fx.X
+.xFO
+solution: down, up, jump 3, down, walk 4, walk 5, down, jump 7, right, right, right

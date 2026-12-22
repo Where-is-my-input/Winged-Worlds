@@ -101,3 +101,10 @@ func test_the_stages_reached_are_kept() -> void:
 	next_session()
 	check(Global.progress.is_open(2) and not Global.progress.is_open(3))
 	check(Global.progress.has_choice())
+
+
+func test_a_stage_put_in_before_one_already_reached_is_open() -> void:
+	var progress := Progress.new("")
+	progress.reach(5)
+	check(range(6).all(progress.is_open), "everything up to it")
+	check(not progress.is_open(6), "and nothing after it")

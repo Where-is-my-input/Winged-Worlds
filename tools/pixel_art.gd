@@ -210,6 +210,13 @@ func _initialize() -> void:
 	_save("bullet", _bullet())
 	_save("moon", _moon())
 	_save("duck", _duck())
+	_save("gate", _gate())
+	_save("plate", _plate())
+	_save("plate_side", _plate_side())
+	_save("crate", _crate())
+	_save("twin", _slab(Color("a8683c"), Color("5a3018"), Color("dba066")))
+	_save("ledge", _slab(Color("cfc6b8"), Color("8d8296"), Color("fff8ea")))
+	_save("turn_tile", _turn_tile())
 	quit()
 
 
@@ -685,3 +692,117 @@ static func _duck() -> Image:
 		".....YYYYYYYYY......",
 	]
 	return _outlined(_map(rows, {"y": "ffe04a", "w": "fff8c0", "Y": "d9a321", "o": "ff9a3c", "O": "c9641e", "k": "1c0f14"}), Color("2a1a10"))
+
+
+## Iron bars in a stone frame: down, and drawn up into the frame.
+static func _gate() -> Image:
+	var image := _new(64, 32)
+	for frame in 2:
+		var from := frame * 32
+		for y in 32:
+			for x in 32:
+				var edge := mini(mini(x, 31 - x), mini(y, 31 - y))
+				if edge < 4 and (frame == 0 or x < 4 or x > 27 or y < 4):
+					image.set_pixel(from + x, y, Color("0c0a14") if edge == 0 else (Color("8f86b4") if edge == 1 else Color("5a5080")))
+				elif frame == 0:
+					image.set_pixel(from + x, y, Color("191329"))
+		for bar in 4:
+			var x := from + 6 + bar * 6
+			for y in range(4, 28 if frame == 0 else 7):
+				for i in 3:
+					image.set_pixel(x + i, y, [Color("e4e0f0"), Color("a9a0cc"), Color("4a4268")][i])
+			if frame == 1:
+				image.set_pixel(x + 1, 7, Color("e4e0f0"))
+		if frame == 0:
+			for y: int in [9, 22]:
+				for x in range(4, 28):
+					image.set_pixel(from + x, y, Color("a9a0cc"))
+					image.set_pixel(from + x, y + 1, Color("4a4268"))
+	return image
+
+
+## A plate seen from above: standing out of the floor, and pressed.
+static func _plate() -> Image:
+	var image := _new(64, 32)
+	for frame in 2:
+		for y in range(3, 29):
+			for x in range(3, 29):
+				var edge := mini(mini(x, y), mini(31 - x, 31 - y)) - 3
+				var tone := Color("9d93bd") if frame == 0 else Color("6d6488")
+				if edge == 0:
+					tone = Color("0c0a14")
+				elif edge < 3:
+					var lit := x + y < 31
+					tone = Color("d8d2ea") if lit == (frame == 0) else Color("4a4268")
+				image.set_pixel(frame * 32 + x, y, tone)
+	return image
+
+
+## The same from the side.
+static func _plate_side() -> Image:
+	var image := _new(64, 8)
+	for frame in 2:
+		var top := 2 if frame == 0 else 5
+		for y in range(top, 8):
+			var from := 4 if y < 6 else 2
+			for x in range(from, 32 - from):
+				var tone := Color("d8d2ea") if y == top + 1 else (Color("9d93bd") if y < 6 else Color("6d6488"))
+				if y == top or x == from or x == 31 - from:
+					tone = Color("0c0a14")
+				image.set_pixel(frame * 32 + x, y, tone)
+	return image
+
+
+static func _crate() -> Image:
+	var image := _new(32, 32)
+	for y in range(1, 31):
+		for x in range(1, 31):
+			var edge := mini(mini(x, y), mini(31 - x, 31 - y)) - 1
+			var tone := Color("a8683c") if (y - 1) % 6 > 0 else Color("6e3d20")
+			if edge == 0:
+				tone = Color("1c0f14")
+			elif edge < 5:
+				tone = Color("dba066") if edge == 1 and x + y < 31 else (Color("5a3018") if edge == 4 else Color("c07f49"))
+			elif absi(x - y) < 3 or absi(x + y - 31) < 3:
+				tone = Color("c07f49") if absi(x - y) < 2 or absi(x + y - 31) < 2 else Color("5a3018")
+			image.set_pixel(x, y, tone)
+	for corner: Vector2i in [Vector2i(3, 3), Vector2i(28, 3), Vector2i(3, 28), Vector2i(28, 28)]:
+		image.set_pixelv(corner, Color("fff0c8"))
+	return image
+
+
+## A thin platform in one material, with a nail at each end.
+static func _slab(base: Color, shade: Color, light: Color) -> Image:
+	var image := _new(32, 8)
+	for y in 8:
+		for x in 32:
+			var tone := base
+			if x == 0 or x == 31 or y == 0 or y == 7:
+				tone = Color("1c0f14")
+			elif y == 1:
+				tone = light
+			elif y == 6 or x == 30:
+				tone = shade
+			image.set_pixel(x, y, tone)
+	for x: int in [4, 27]:
+		image.set_pixel(x, 3, light)
+		image.set_pixel(x, 4, shade)
+	return image
+
+
+## A slab with the way down on it: an arrow down, or up when it is turned over.
+static func _turn_tile() -> Image:
+	var image := _new(64, 32)
+	for frame in 2:
+		for y in range(1, 31):
+			for x in range(1, 31):
+				var edge := mini(mini(x, y), mini(31 - x, 31 - y))
+				var tone := Color("23345e") if (x + y) % 8 < 6 else Color("2c4275")
+				if edge < 3:
+					tone = Color("0c0a14") if edge == 1 else Color("5fa8e8")
+				var up := y if frame == 1 else 31 - y
+				var wide := up - 6
+				if (up >= 7 and up < 16 and absi(x * 2 - 31) < wide * 2) or (up >= 16 and up < 25 and absi(x * 2 - 31) < 7):
+					tone = Color("d9f2ff") if x < 16 else Color("8fcaf5")
+				image.set_pixel(frame * 32 + x, y, tone)
+	return image

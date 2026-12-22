@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	# A stretched platform is drawn longer, not with stretched pixels.
 	var stretch := _block.global_scale.abs()
 	scale = Vector2.ONE / stretch
-	var now := [is_solid(), _cell.color, stretch]
+	var now := [is_solid(), _cell.color, stretch, int(_block.get("left"))]
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta / FLASH_TIME)
 		queue_redraw()
@@ -62,6 +62,7 @@ func _draw() -> void:
 		paint_solid(self, area, color, _mark())
 	else:
 		_draw_ghost(area, color)
+	_draw_pips(area)
 	if _flash > 0.0:
 		draw_rect(area.grow(snappedf(_flash * 6.0, PIXEL)), Color(Color.WHITE, _flash * _flash * 0.55))
 
@@ -101,6 +102,21 @@ func _draw_ghost(area: Rect2, color: Color) -> void:
 		_paint_mark(self, _mark(), Color(under, 0.55), pixel)
 		draw_set_transform(Vector2.ZERO)
 	_paint_mark(self, _mark(), Color(color, 0.85), pixel)
+
+
+## One that flips on every second or third move has a light for each: those still
+## lit are the moves left.
+func _draw_pips(area: Rect2) -> void:
+	var every := int(_block.get("every"))
+	if every < 2:
+		return
+	var thin := area.size.y <= 32.0
+	for i in every:
+		var at := Vector2(-14.0 - i * 8.0, 0.0) if thin else Vector2((i - (every - 1) / 2.0) * 16.0, 18.0)
+		var half := Vector2.ONE * (2.0 if thin else 5.0)
+		var pip := Rect2(at - half, half * 2.0)
+		draw_rect(pip.grow(PIXEL), Color("0c0a14"))
+		draw_rect(pip, Color("ffd75e") if i < int(_shown[3]) else Color("4a4268"))
 
 
 func _dashes(line: Rect2, tone: Color, thin: bool, first := 0) -> void:

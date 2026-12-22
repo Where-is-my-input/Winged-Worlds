@@ -108,12 +108,17 @@ func _watch_the_ground(delta: float) -> void:
 	if grounded != _was_grounded:
 		if grounded:
 			_landed = 0.0
-		PixelBurst.at(_world, _world.to_local(_body.global_position) + Vector2(0, 40), DUST_LIGHT, 8, 90.0, 0.35, 60.0)
+		PixelBurst.at(_world, _world.to_local(_body.global_position) + Vector2(0, 40 * _pull()), DUST_LIGHT, 8, 90.0, 0.35, 60.0)
 	_was_grounded = grounded
 
 
 func _grounded() -> bool:
 	return _body.get("on_ground")
+
+
+## -1 while the light world is turned over.
+func _pull() -> int:
+	return _body.get("pull")
 
 
 func _on_grid() -> bool:
@@ -133,7 +138,7 @@ func frame_now() -> int:
 		if absf(_body.velocity.y) < TOP_SPEED:
 			return TOP
 		var down := int(_aloft / BEAT_TIME) % 2 == 1
-		if _body.velocity.y < 0.0:
+		if _body.velocity.y * _pull() < 0.0:
 			return RISE_DOWN if down else RISE
 		return FALL_DOWN if down else FALL
 	if _is_walking():

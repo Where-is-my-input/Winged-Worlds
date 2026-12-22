@@ -28,3 +28,5 @@ taken in. So save, then say so.
 - [N14](docs/roadmap-built.md#n14-online-multiplayer) (online play). Two choices:
   - A real test needs two PCs with two Steam accounts. Can you try it with a friend?
   - Until the game has a Steam AppID of its own, friends see "Spacewar" while it is open. Do you want one (Steam charges a fee per game) before showing online play to others?
+- [N16](docs/roadmap-built.md#n16-more-stages) (50 stages). One choice:
+  - Is any of the new stages too hard, too easy or in the wrong place? Nobody has played them yet. Say the number stage select shows.

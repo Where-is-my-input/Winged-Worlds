@@ -1,0 +1,11 @@
+side:
+########
+#...G..#
+#@..G.O#
+########
+grid:
+@....
+..C.X
+.px.G
+    O
+solution: right, right, right, down, left, up, left, down, right, down, right, right, down, walk 2, walk 3, walk 4, walk 5, walk 6
