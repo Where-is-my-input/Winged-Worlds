@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://world/collision/door.gd" id="1_kgtkb"]
 [ext_resource type="Texture2D" uid="uid://13n2v7brscyj" path="res://assets/img/pixel/door_tall.png" id="2_cfk6g"]
-[ext_resource type="AudioStream" uid="uid://burdfrir0c7f2" path="res://assets/sound/Key Jiggle.wav" id="3_utknv"]
+[ext_resource type="AudioStream" uid="uid://bbf4dos0elowa" path="res://assets/sound/door.wav" id="3_utknv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_p3i2e"]
 size = Vector2(64, 128)

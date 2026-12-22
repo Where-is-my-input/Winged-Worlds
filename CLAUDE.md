@@ -26,6 +26,8 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
   one it stands in. A platform in the platformer with `world = 1` (TOPDOWN) flips on grid steps.
 - `stages/stage_0.gd` loads, restarts and ends a stage. While `busy`, deaths, goals and pausing are ignored.
 - A block with a character on it is `locked`: it flips only once they leave.
+- **The sounds and music** in `assets/sound/` are made by `tools/bake_sounds.gd` from `tools/sound_recipes.gd` and `tools/tunes.gd`: change them there and run it, then `--import`.
+  An owner's track takes a tune's place by its path in `system/audio/`: the menu's is imported with Loop on, the stages' without.
 - **The pictures** in `assets/img/pixel/` are drawn by `tools/pixel_art.gd`: change them there and run it. `world/look/world_look.gd`
   adds the scenery, the blocks' look (`BlockLook`) and the effects as a stage loads. Originals: `tools/reference/`, never shipped.
 - Keys (`world/interactables/button.tscn`) open the doors with the same `triggerValue`.
@@ -70,7 +72,7 @@ world has moved, which looks like broken input and isn't.
 ## Shared modules
 
 Installed: `wimi_test`, `wimi_ui` (the pause menu and stage select, themed by `UI/game_theme.gd`) and
-`wimi_debug` (the clock), `wimi_settings`, `wimi_input`, `wimi_storage`, `wimi_grid` and `wimi_camera`. The roadmap items name the others that apply. They come from
+`wimi_debug` (the clock), `wimi_audio` (WimiSynth, for the baked sounds), `wimi_settings`, `wimi_input`, `wimi_storage`, `wimi_grid` and `wimi_camera`. The roadmap items name the others that apply. They come from
 `J:\GitHub Repositories\wimi-components`:
 
 ```

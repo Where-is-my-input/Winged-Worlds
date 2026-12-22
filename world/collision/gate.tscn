@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://world/collision/gate.gd" id="script"]
 [ext_resource type="Texture2D" path="res://assets/img/pixel/gate.png" id="art"]
-[ext_resource type="AudioStream" path="res://assets/sound/Key Jiggle.wav" id="sound"]
+[ext_resource type="AudioStream" uid="uid://b1telq7ox5mk" path="res://assets/sound/gate.wav" id="sound"]
 [ext_resource type="Script" path="res://world/look/link_mark.gd" id="mark"]
 
 [sub_resource type="RectangleShape2D" id="whole"]

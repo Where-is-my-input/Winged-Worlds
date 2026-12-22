@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://btxuwxa4q2egd"]
 
 [ext_resource type="PackedScene" uid="uid://32ssjmjvcqjb" path="res://stages/platformer/platformer_default.tscn" id="1_71fhi"]
-[ext_resource type="Texture2D" uid="uid://cjnek6noy1gsd" path="res://assets/img/tile_sets/dungeon_tiles.png" id="2_000cm"]
+[ext_resource type="Texture2D" uid="uid://cjnek6noy1gsd" path="res://assets/img/pixel/map_tiles.png" id="2_000cm"]
 [ext_resource type="PackedScene" uid="uid://c5ip1j6lc6q87" path="res://world/collision/platformer_door.tscn" id="3_v5xgw"]
 [ext_resource type="PackedScene" uid="uid://bw3f5427jq44u" path="res://world/interactables/goal.tscn" id="4_2cfid"]
 [ext_resource type="PackedScene" uid="uid://i4nfp47faug1" path="res://world/objects/turret.tscn" id="5_5sl8t"]

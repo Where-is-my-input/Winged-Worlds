@@ -217,6 +217,7 @@ func _initialize() -> void:
 	_save("twin", _slab(Color("a8683c"), Color("5a3018"), Color("dba066")))
 	_save("ledge", _slab(Color("cfc6b8"), Color("8d8296"), Color("fff8ea")))
 	_save("turn_tile", _turn_tile())
+	_save("map_tiles", _map_tiles())
 	quit()
 
 
@@ -805,4 +806,28 @@ static func _turn_tile() -> Image:
 				if (up >= 7 and up < 16 and absi(x * 2 - 31) < wide * 2) or (up >= 16 and up < 25 and absi(x * 2 - 31) < 7):
 					tone = Color("d9f2ff") if x < 16 else Color("8fcaf5")
 				image.set_pixel(frame * 32 + x, y, tone)
+	return image
+
+
+## What a stage's TileMap is laid with in the editor: raised stone where a tile stops
+## characters, flat floor where it doesn't. Never seen in play, where WorldLook paints the
+## scenery over it, but the tile sets keep their tiles by their place in this picture.
+static func _map_tiles() -> Image:
+	var image := _new(368, 384)
+	# Read as text: the scene can't be loaded before this picture is there.
+	var rows := FileAccess.get_file_as_string("res://world/tile_sets/tile_map.tscn")
+	for found in RegEx.create_from_string("(?m)^(\\d+):(\\d+)/0 = 0").search_all(rows):
+		var tile := Vector2i(int(found.get_string(1)), int(found.get_string(2)))
+		var wall := rows.contains("\n%d:%d/0/physics_layer_0/polygon_0/" % [tile.x, tile.y])
+		var base := Color("8d82b5") if wall else Color("3d3560")
+		for y in 16:
+			for x in 16:
+				var tone := base
+				if x == 0 or y == 0:
+					tone = base.lightened(0.25 if wall else 0.08)
+				elif x == 15 or y == 15:
+					tone = base.darkened(0.45 if wall else 0.15)
+				elif posmod(x * 11 + y * 17 + x * y * 3, 41) == 0:
+					tone = base.darkened(0.15)
+				image.set_pixelv(tile * 16 + Vector2i(x, y), tone)
 	return image

@@ -80,21 +80,9 @@ layout_mode = 2
 [node name="Label" type="Label" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Music
-Beauty of Chaos - grindhold (CC BY-SA 3.0)
-Puzzle tune 1 - rezoner (CC BY 3.0)
-8bit2 - fr4s
+text = "Music and sounds
+Made for the game
 
-Sounds
-Platformer Jumping Sounds - dklon (CC BY 3.0)
-Key Jiggle - spookymodem (CC BY 3.0)
-Mutant Death - Gobusto (CC BY-SA 3.0)
-bomb_explosion_8bit - Luke.RUSTLTD (CC0)
-
-Pictures
-Dungeon tileset - adythewolf (CC0)
-
-Found on OpenGameArt.org
 Made with Godot Engine (MIT)
 Online play with GodotSteam (MIT)
 godotengine.org/license"

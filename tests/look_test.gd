@@ -231,8 +231,8 @@ func test_the_menu_blocks_swap_colours_when_used() -> void:
 
 
 func test_every_picture_is_ours() -> void:
-	# Drawn by tools/pixel_art.gd, bar the logo, the tile set and the jam's cards (not exported).
-	var known := ["assets/img/pixel", "assets/img/logo", "assets/img/tile_sets", "assets/img/wild_jam"]
+	# Drawn by tools/pixel_art.gd, bar the logo.
+	var known := ["assets/img/pixel", "assets/img/logo"]
 	for folder in DirAccess.get_directories_at("res://assets/img"):
 		check(("assets/img/" + folder) in known, folder + " is accounted for")
 	check_eq(DirAccess.get_files_at("res://assets/img").size(), 0, "none loose")

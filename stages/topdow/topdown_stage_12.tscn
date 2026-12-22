@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://stages/stage.gd" id="1_jmbsm"]
 [ext_resource type="PackedScene" uid="uid://cygfgbrucjl1h" path="res://world/tile_sets/tile_map.tscn" id="1_lq0li"]
-[ext_resource type="Texture2D" uid="uid://cjnek6noy1gsd" path="res://assets/img/tile_sets/dungeon_tiles.png" id="2_caxut"]
+[ext_resource type="Texture2D" uid="uid://cjnek6noy1gsd" path="res://assets/img/pixel/map_tiles.png" id="2_caxut"]
 [ext_resource type="PackedScene" uid="uid://egxej4013f83" path="res://world/collision/door.tscn" id="3_cro00"]
 [ext_resource type="PackedScene" uid="uid://dkie1lxfmvrdq" path="res://characters/player/player.tscn" id="4_qyq5w"]
 [ext_resource type="PackedScene" uid="uid://oi0s2qkvqdlt" path="res://world/collision/blocker.tscn" id="5_xk81c"]

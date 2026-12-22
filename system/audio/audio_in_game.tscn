@@ -1,8 +1,8 @@
 [gd_scene load_steps=6 format=3 uid="uid://cswpbgkabsiul"]
 
-[ext_resource type="AudioStream" uid="uid://cbf60r32lwyhh" path="res://assets/sound/music/in_game/beauty_of_chaos.ogg" id="1_v6kr1"]
-[ext_resource type="AudioStream" uid="uid://cybys0xlohb8d" path="res://assets/sound/music/in_game/puzzle-1-a.mp3" id="2_townr"]
-[ext_resource type="AudioStream" uid="uid://dmrppduairvo8" path="res://assets/sound/music/in_game/puzzle-1-b.mp3" id="3_nl43q"]
+[ext_resource type="AudioStream" uid="uid://dfjc2jdcperk5" path="res://assets/sound/music/stage_1.wav" id="1_v6kr1"]
+[ext_resource type="AudioStream" uid="uid://dwm0d5ibhn48c" path="res://assets/sound/music/stage_2.wav" id="2_townr"]
+[ext_resource type="AudioStream" uid="uid://d1y7alu765i5m" path="res://assets/sound/music/stage_3.wav" id="3_nl43q"]
 [ext_resource type="Script" path="res://system/audio/audio_in_game.gd" id="4_21q6e"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_gf8nh"]

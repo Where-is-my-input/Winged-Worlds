@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://i4nfp47faug1"]
 
 [ext_resource type="Script" path="res://world/objects/turret.gd" id="1_a74ev"]
-[ext_resource type="AudioStream" uid="uid://b8uyhi4fxn5tc" path="res://assets/sound/8bit_bomb_explosion.wav" id="3_wsljd"]
+[ext_resource type="AudioStream" uid="uid://cpo4yedosjgxp" path="res://assets/sound/shot.wav" id="3_wsljd"]
 [ext_resource type="Texture2D" uid="uid://cu11ayciano3k" path="res://assets/img/pixel/turret.png" id="4_wp58y"]
 [ext_resource type="Texture2D" uid="uid://bm6t1kpgvmqs8" path="res://assets/img/pixel/charge.png" id="4_wqqtc"]
 
