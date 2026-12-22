@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://characters/player_sidescroller/player_sidescroller.gd" id="1_arbvs"]
 [ext_resource type="Script" path="res://characters/player_sidescroller/cb2Platformer.gd" id="1_mjk4a"]
-[ext_resource type="Texture2D" uid="uid://di3tayvdk3iwm" path="res://assets/img/sprites/solo_alya.png" id="2_q6h3l"]
+[ext_resource type="Texture2D" uid="uid://codqepm708o62" path="res://assets/img/pixel/alya.png" id="2_q6h3l"]
 [ext_resource type="AudioStream" uid="uid://c4b2u2cqey8q5" path="res://assets/sound/platformer_jumping/jump_01.wav" id="4_o0ghv"]
 [ext_resource type="AudioStream" uid="uid://bgipahg4qnoxn" path="res://assets/sound/platformer_jumping/jump_02.wav" id="5_yliov"]
 [ext_resource type="AudioStream" uid="uid://76e1vyd6nxvg" path="res://assets/sound/platformer_jumping/jump_03.wav" id="6_c0ey3"]
@@ -26,9 +26,10 @@ collision_mask = 3
 script = ExtResource("1_mjk4a")
 
 [node name="Sprite2D" type="Sprite2D" parent="cb2Platformer"]
-position = Vector2(0, 1.85938)
-scale = Vector2(-0.391, 0.425)
+position = Vector2(0, -2)
+scale = Vector2(-2, 2)
 texture = ExtResource("2_q6h3l")
+hframes = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="cb2Platformer"]
 position = Vector2(-0.5, 15.5)

@@ -1,18 +1,24 @@
 [gd_scene load_steps=7 format=3 uid="uid://vu71afwigby7"]
 
 [ext_resource type="Script" path="res://world/interactables/spikes.gd" id="1_e51b1"]
-[ext_resource type="Texture2D" uid="uid://cxi7f0rmsb5xd" path="res://icon.svg" id="1_kkgko"]
-[ext_resource type="Texture2D" uid="uid://d3f45px3vn14y" path="res://assets/img/sprites/trap/trap_1.png" id="3_2qkev"]
-[ext_resource type="Texture2D" uid="uid://7kp2c837t683" path="res://assets/img/sprites/trap/trap_2.png" id="4_q0e30"]
+[ext_resource type="Texture2D" uid="uid://pxd00qd6n1dg" path="res://assets/img/pixel/spikes.png" id="art"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_l4j5k"]
 size = Vector2(64, 8)
+
+[sub_resource type="AtlasTexture" id="frame_0"]
+atlas = ExtResource("art")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="frame_1"]
+atlas = ExtResource("art")
+region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_hu2x4"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_2qkev")
+"texture": SubResource("frame_0")
 }],
 "loop": true,
 "name": &"0",
@@ -20,7 +26,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("4_q0e30")
+"texture": SubResource("frame_1")
 }],
 "loop": true,
 "name": &"1",
@@ -30,11 +36,6 @@ animations = [{
 [node name="platformer_spikes" type="Node2D"]
 script = ExtResource("1_e51b1")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-modulate = Color(0.42086, 0.210198, 0.06945, 1)
-scale = Vector2(0.625, 0.125)
-texture = ExtResource("1_kkgko")
-
 [node name="Area2D" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
@@ -43,6 +44,6 @@ shape = SubResource("RectangleShape2D_l4j5k")
 debug_color = Color(0.995406, 0, 0.205797, 0.42)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-scale = Vector2(0.378698, 0.621359)
+scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_hu2x4")
 animation = &"0"

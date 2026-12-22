@@ -2,7 +2,7 @@ extends SceneTree
 ## Draws the game's pixel art into assets/img/pixel/. Run it after a change:
 ##   godot --headless --path . --log-file build/art.log --script res://tools/pixel_art.gd
 ## One pixel here is two units in the world (a tile of the grid is 32 x 32).
-## The two characters are redrawn from Makaai's (solo_alya, solo_yael).
+## The two characters are redrawn from Makaai's, kept in tools/reference/.
 
 const OUT := "res://assets/img/pixel/"
 

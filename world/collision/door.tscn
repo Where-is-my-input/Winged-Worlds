@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://egxej4013f83"]
 
 [ext_resource type="Script" path="res://world/collision/door.gd" id="1_ikv84"]
-[ext_resource type="Texture2D" uid="uid://cf07f3mx2acp" path="res://assets/img/sprites/door.png" id="2_j560s"]
+[ext_resource type="Texture2D" uid="uid://1jn7s1hkwq1q" path="res://assets/img/pixel/door.png" id="2_j560s"]
 [ext_resource type="AudioStream" uid="uid://burdfrir0c7f2" path="res://assets/sound/Key Jiggle.wav" id="3_qij3g"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4cr8o"]
@@ -13,8 +13,7 @@ script = ExtResource("1_ikv84")
 [node name="CharacterBody2D" type="CharacterBody2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D"]
-modulate = Color(0.946985, 0.596273, 0, 1)
-scale = Vector2(0.260163, 0.186047)
+scale = Vector2(2, 2)
 texture = ExtResource("2_j560s")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]

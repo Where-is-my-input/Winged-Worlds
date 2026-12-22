@@ -148,3 +148,24 @@ func test_the_menu_blocks_swap_colours_when_used() -> void:
 	var was: bool = menu.characters.swapped
 	await key(KEY_DOWN)
 	check(menu.characters.swapped != was, "swapped once, on the press")
+
+
+func test_every_picture_is_ours() -> void:
+	# Drawn by tools/pixel_art.gd, bar the logo, the tile set and the jam's cards (not exported).
+	var known := ["assets/img/pixel", "assets/img/logo", "assets/img/tile_sets", "assets/img/wild_jam"]
+	for folder in DirAccess.get_directories_at("res://assets/img"):
+		check(("assets/img/" + folder) in known, folder + " is accounted for")
+	check_eq(DirAccess.get_files_at("res://assets/img").size(), 0, "none loose")
+	var drawn := FileAccess.get_file_as_string("res://tools/pixel_art.gd")
+	for file in DirAccess.get_files_at("res://assets/img/pixel"):
+		if file.ends_with(".png"):
+			check(drawn.contains("_save(\"%s\"" % file.get_basename()), file + " is drawn by the script")
+
+
+func test_a_piece_has_its_picture_without_the_look() -> void:
+	for file: String in ["world/collision/door", "world/collision/platformer_door", "world/interactables/button", "world/interactables/bullet",
+			"world/interactables/goal", "world/interactables/spikes", "world/interactables/platformer_spikes", "world/objects/turret", "world/duck",
+			"characters/player/player", "characters/player_sidescroller/player_sidescroller"]:
+		for needed in ResourceLoader.get_dependencies("res://%s.tscn" % file):
+			if needed.contains(".png"):
+				check(needed.contains("assets/img/pixel/"), "%s: %s" % [file, needed])

@@ -40,8 +40,6 @@ static func _backdrop(world: Node2D, texture: Texture2D) -> void:
 
 
 static func _piece(world: Node2D, node: Node2D) -> void:
-	if node.scene_file_path.get_file() == "duck.tscn":
-		_picture(node as Sprite2D, "duck")
 	if node.get_script() == null:
 		return
 	match node.scene_file_path.get_file():
@@ -49,55 +47,20 @@ static func _piece(world: Node2D, node: Node2D) -> void:
 			BlockLook.dress(node)
 		"player_sidescroller.tscn":
 			var body: CharacterBody2D = node.get_node("cb2Platformer")
-			CharacterLook.dress(world, body, body.get_node("Sprite2D"), _art("alya"), Vector2(0, -2), Vector2(-2, 2))
+			CharacterLook.dress(world, body, body.get_node("Sprite2D"))
 		"player.tscn":
 			var body: CharacterBody2D = node.get_node("CharacterBody2D")
-			CharacterLook.dress(world, body, body.get_node("Picture/Sprite2D"), _art("yael"), Vector2(0, -20), SCALE)
-		"spikes.tscn", "platformer_spikes.tscn":
-			_spikes(node.get_node("AnimatedSprite2D"))
-		"door.tscn":
-			_picture(node.get_node("CharacterBody2D/Sprite2D"), "door")
-			_splinters(world, node)
-		"platformer_door.tscn":
-			_picture(node.get_node("CharacterBody2D/Sprite2D"), "door_tall")
+			CharacterLook.dress(world, body, body.get_node("Picture/Sprite2D"))
+		"door.tscn", "platformer_door.tscn":
 			_splinters(world, node)
 		"button.tscn":
-			_picture(node.get_node("Area2D/Sprite2D"), "key")
 			(node.get_node("Area2D") as Area2D).body_entered.connect(func(body: Node2D) -> void:
 				if body.is_in_group("player"):
 					PixelBurst.at(world, world.to_local(node.global_position), GOLD, 16, 160.0, 0.5, 120.0))
 		"goal.tscn":
-			_goal(world, node)
-		"turret.tscn":
-			_picture(node.get_node("Sprite2D"), "turret")
-			(node.get_node("colorCell") as CanvasItem).visible = false
-			var charge: TextureProgressBar = node.get_node("charge")
-			charge.texture_progress = _art("charge")
-			charge.modulate = Color.WHITE
-			charge.position = Vector2(-24, -24)
-			node.child_entered_tree.connect(func(child: Node) -> void:
-				if child.has_node("Sprite2D"):
-					_picture(child.get_node("Sprite2D"), "bullet"))
-
-
-static func _picture(sprite: Sprite2D, art: String) -> void:
-	sprite.texture = _art(art)
-	sprite.scale = SCALE
-	sprite.modulate = Color.WHITE
-
-
-static func _spikes(sprite: AnimatedSprite2D) -> void:
-	var frames := SpriteFrames.new()
-	for i in 2:
-		var cut := AtlasTexture.new()
-		cut.atlas = _art("spikes")
-		cut.region = Rect2(i * 32, 0, 32, 32)
-		frames.add_animation(str(i))
-		frames.add_frame(str(i), cut)
-	var now := sprite.animation
-	sprite.sprite_frames = frames
-	sprite.animation = now
-	sprite.scale = SCALE
+			(node.get_node("Area2D") as Area2D).body_entered.connect(func(body: Node2D) -> void:
+				if body.is_in_group("player"):
+					_drawn_in(world, node, body))
 
 
 ## Sparks as a door opens.
@@ -106,21 +69,6 @@ static func _splinters(world: Node2D, door: Node2D) -> void:
 	sprite.visibility_changed.connect(func() -> void:
 		if not sprite.visible and sprite.is_inside_tree():
 			PixelBurst.at(world, world.to_local(door.global_position), GOLD + WOOD, 26, 190.0, 0.55, 260.0))
-
-
-static func _goal(world: Node2D, goal: Node2D) -> void:
-	var sprite: Sprite2D = goal.get_node("Sprite2D")
-	_picture(sprite, "goal")
-	sprite.hframes = 4
-	sprite.rotation = 0.0
-	# Its script spins the old picture; this one has the turn drawn in.
-	goal.set_process(false)
-	var turn := sprite.create_tween().set_loops()
-	turn.tween_property(sprite, "frame", 3, 0.36).from(0)
-	turn.tween_interval(0.12)
-	(goal.get_node("Area2D") as Area2D).body_entered.connect(func(body: Node2D) -> void:
-		if body.is_in_group("player"):
-			_drawn_in(world, goal, body))
 
 
 ## The character, freed at once by the rules, is seen spinning into the exit.

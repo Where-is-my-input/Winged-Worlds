@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://buk2bcdycpne"]
 
 [ext_resource type="Script" path="res://world/interactables/button.gd" id="1_jlxea"]
-[ext_resource type="Texture2D" uid="uid://4gb8j8hk6vx7" path="res://assets/img/sprites/key.png" id="2_ib32s"]
+[ext_resource type="Texture2D" uid="uid://moo5lshfhf2g" path="res://assets/img/pixel/key.png" id="2_ib32s"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_apt87"]
 
@@ -15,7 +15,7 @@ script = ExtResource("1_jlxea")
 shape = SubResource("RectangleShape2D_apt87")
 
 [node name="Sprite2D" type="Sprite2D" parent="Area2D"]
-scale = Vector2(0.3, 0.3)
+scale = Vector2(2, 2)
 texture = ExtResource("2_ib32s")
 
 [connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

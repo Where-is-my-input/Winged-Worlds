@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://characters/player/player.gd" id="1_ii6ns"]
 [ext_resource type="Script" path="res://characters/player/CharacterBody2D.gd" id="1_w41jy"]
-[ext_resource type="Texture2D" uid="uid://dj2ik284b8pl0" path="res://assets/img/sprites/solo_yael.png" id="2_v06e5"]
+[ext_resource type="Texture2D" uid="uid://dofd5ypybe5ln" path="res://assets/img/pixel/yael.png" id="2_v06e5"]
 [ext_resource type="AudioStream" uid="uid://dgkokvgww0brx" path="res://assets/sound/platformer_jumping/jump_04.wav" id="4_5l830"]
 [ext_resource type="AudioStream" uid="uid://dnvuth3ab8iwh" path="res://assets/sound/platformer_jumping/jump_05.wav" id="5_t84yd"]
 [ext_resource type="AudioStream" uid="uid://cvd0yfspehkaa" path="res://assets/sound/platformer_jumping/jump_06.wav" id="6_yqxc1"]
@@ -30,9 +30,10 @@ script = ExtResource("1_w41jy")
 [node name="Picture" type="Node2D" parent="CharacterBody2D"]
 
 [node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D/Picture"]
-position = Vector2(0, -8)
-scale = Vector2(0.402516, 0.406091)
+position = Vector2(0, -20)
+scale = Vector2(2, 2)
 texture = ExtResource("2_v06e5")
+hframes = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 shape = SubResource("RectangleShape2D_ghccc")

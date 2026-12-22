@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://bw3f5427jq44u"]
 
 [ext_resource type="Script" path="res://world/interactables/goal.gd" id="1_jcu3c"]
-[ext_resource type="Texture2D" uid="uid://fhmu2bkl6yln" path="res://assets/img/sprites/goal/void.png" id="2_pjl0w"]
+[ext_resource type="Texture2D" uid="uid://gynp7wgpx464" path="res://assets/img/pixel/goal.png" id="2_pjl0w"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7cx1k"]
 size = Vector2(32, 32)
@@ -10,9 +10,9 @@ size = Vector2(32, 32)
 script = ExtResource("1_jcu3c")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-modulate = Color(0.601608, 0.611612, 0, 1)
-scale = Vector2(0.0888889, 0.0888889)
+scale = Vector2(2, 2)
 texture = ExtResource("2_pjl0w")
+hframes = 4
 
 [node name="Area2D" type="Area2D" parent="."]
 

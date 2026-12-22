@@ -1,7 +1,7 @@
 [gd_scene load_steps=2 format=3 uid="uid://vtn1sdmqbbtg"]
 
-[ext_resource type="Texture2D" uid="uid://cokbv5mx5bxpu" path="res://assets/img/sprites/duck.png" id="1_m0itq"]
+[ext_resource type="Texture2D" uid="uid://bm38ypbdytxyb" path="res://assets/img/pixel/duck.png" id="1_m0itq"]
 
 [node name="duck" type="Sprite2D"]
-scale = Vector2(0.025, 0.025)
+scale = Vector2(2, 2)
 texture = ExtResource("1_m0itq")

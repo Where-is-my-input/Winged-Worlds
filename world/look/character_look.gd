@@ -18,16 +18,12 @@ const DUST_LIGHT: Array[Color] = [Color("ffffff"), Color("dfe9f8"), Color("b9cbe
 const DUST_DARK: Array[Color] = [Color("7d77a0"), Color("565170"), Color("b7b2cc")]
 
 
-## `body` is the character, `sprite` its picture, `texture` its frames in a row.
-static func dress(world: Node2D, body: CharacterBody2D, sprite: Sprite2D, texture: Texture2D, at: Vector2, size: Vector2) -> void:
+## `body` is the character, `sprite` its picture: five frames in a row.
+static func dress(world: Node2D, body: CharacterBody2D, sprite: Sprite2D) -> void:
 	var look := CharacterLook.new()
 	look._sprite = sprite
 	look._body = body
 	look._world = world
-	sprite.texture = texture
-	sprite.hframes = 5
-	sprite.position = at
-	sprite.scale = size
 	body.add_child(look)
 	var mover := body.get_node_or_null("WimiGridMover") as WimiGridMover
 	if mover:

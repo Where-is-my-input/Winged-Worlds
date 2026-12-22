@@ -46,7 +46,6 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier B**
 
 **Tier C**
-- N19 (S) - the old pictures leave the game
 
 **Tier D**
 - N14 (L) - online multiplayer
@@ -89,11 +88,7 @@ restarting counts as a death, as it is.
 
 #### C. Bigger improvements
 - <a id="n13"></a>N13. A better-looking game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n13-a-better-looking-game)).
-- <a id="n19"></a>N19. **The old pictures leave the game (S).** Added 21 December 2026, from N13: the new art covers the old
-  pictures as a stage loads, but they still ship with it, some with no known source (N11).
-  - The scenes use the new pictures themselves, and the unused old files and their credits go. The two original
-    characters are kept in the repo as the reference, out of the builds.
-  - **Done when:** no build has a picture that is not drawn by the script, bar the logo and the tile set.
+- N19. The old pictures leave the game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n19-the-old-pictures-leave-the-game)).
 
 #### D. New features (last)
 - <a id="n14"></a>N14. **Online multiplayer (L).** Added 21 December 2026, from the dashboard:
@@ -125,7 +120,7 @@ restarting counts as a death, as it is.
 Bugs and gaps found while building something else, not fixed on the way.
 
 - `system/debug.tscn` and the `debug_*` scenes can't be reached from the game any more.
-- Files nothing uses: `WINGED_WORLDS.png`, `sprite_boss_3.png`, `jump_07.wav` to `jump_11.wav`.
+- Files nothing uses: `WINGED_WORLDS.png`, `jump_07.wav` to `jump_11.wav`.
 - Most of the scripts in `world/` are untyped; type them as items touch them.
 
 ## Later

@@ -3,8 +3,10 @@ extends Node2D
 
 @export var world:Global.WORLD = Global.WORLD.PLATFORMER
 
-func _process(delta):
-	sprite_2d.rotate(1)
+func _ready() -> void:
+	var turn := create_tween().set_loops()
+	turn.tween_property(sprite_2d, "frame", 3, 0.36).from(0)
+	turn.tween_interval(0.12)
 
 func _on_area_2d_body_entered(body):
 	if !body.is_in_group("player"): return

@@ -233,3 +233,17 @@ order, with what was built.
       Opus agent at high effort: seven findings, all fixed.
     - **Try by hand:** play a few stages, die once, finish one, and use the main menu.
     - **For you to decide:** the menus' font.
+
+### N19. The old pictures leave the game
+- N19. **The old pictures leave the game (S).** Added 21 December 2026, from N13: the new art covers the old
+  pictures as a stage loads, but they still ship with it, some with no known source (N11).
+  - The scenes use the new pictures themselves, and the unused old files and their credits go. The two original
+    characters are kept in the repo as the reference, out of the builds.
+  - **Done when:** no build has a picture that is not drawn by the script, bar the logo and the tile set.
+  - ✅ **Built (21 December 2026).** Nothing looks or plays differently; the editor now shows the new pictures too.
+    - **Gone:** the old door, duck, key, skull, exit, traps and bullet, Godot's `icon.svg`, and the bullet's credit.
+    - **Kept in `tools/reference/`, never shipped:** Makaai's `solo_alya`, `solo_yael` and `sprite_boss_3` (the two
+      characters together).
+    - **The numbers:** 2,326 replayed states the same as before.
+    - **Tests:** two new in `look_test.gd` (every picture is drawn by the script, every piece uses it). Built by
+      Opus 5.6 in the owner's session.
