@@ -44,6 +44,7 @@ var facing := Vector2i.DOWN
 var _busy := false
 ## Where `visual` rests, relative to the parent.
 var _visual_rest := Vector2.ZERO
+var _followed: Tween = null
 
 
 func _ready() -> void:
@@ -105,6 +106,27 @@ func try_move(direction: Vector2i) -> bool:
 	moved.emit(from, from + offset)
 	_run_step(tween)
 	return true
+
+
+## Shows a step taken elsewhere, such as another player's over a network: the body
+## goes to `to` (a position in its parent) whatever is in the way, `visual` slides
+## after it, and `moved` is emitted as for a step taken here. A step that comes
+## while the last one still slides starts at once.
+func follow_step(to: Vector2) -> void:
+	var target := body()
+	if target == null:
+		return
+	if _followed and _followed.is_valid():
+		_followed.kill()
+	var from := target.position
+	_followed = create_tween()
+	if visual:
+		target.position = to
+		visual.position = _visual_rest - target.transform.affine_inverse().basis_xform(to - from)
+		_followed.tween_property(visual, "position", _visual_rest, step_time).set_trans(transition)
+	else:
+		_followed.tween_property(target, "position", to, step_time).set_trans(transition)
+	moved.emit(from, to)
 
 
 ## The first collider between the parent and `offset` from it, or null.

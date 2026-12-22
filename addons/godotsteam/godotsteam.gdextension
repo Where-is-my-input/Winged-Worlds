@@ -1,0 +1,24 @@
+; GodotSteam GDExtension 4.23.2 (MIT: license.md, readme.md) and Valve's
+; Steamworks libraries, Windows and Linux, 64-bit. Copied from Babelteca
+; by wimi-components' tools/wimi.sh steam, which also replaces it.
+;
+; The game names none of its classes (wimi_net looks them up), so it still runs
+; if this doesn't load: the Steam build of Godot can have an older
+; steam_api64.dll beside it, which Windows takes instead of the one here.
+;
+; On Windows, the files under [dependencies] are copied beside an exported
+; game. steam_appid.txt is Valve's fallback for a game Steam didn't start.
+
+[configuration]
+entry_symbol = "godotsteam_init"
+compatibility_minimum = "4.4"
+
+[libraries]
+linux.debug.x86_64 = "res://addons/godotsteam/linux64/libgodotsteam.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://addons/godotsteam/linux64/libgodotsteam.linux.template_release.x86_64.so"
+windows.debug.x86_64 = "res://addons/godotsteam/win64/libgodotsteam.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://addons/godotsteam/win64/libgodotsteam.windows.template_release.x86_64.dll"
+
+[dependencies]
+linux.x86_64 = { "res://addons/godotsteam/linux64/libsteam_api.so": "" }
+windows.x86_64 = { "res://addons/godotsteam/win64/steam_api64.dll": "", "res://addons/godotsteam/steam_appid.txt": "" }

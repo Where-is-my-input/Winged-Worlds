@@ -17,6 +17,7 @@ Code: Ikkisoad. Art: Makaai.
 | `assets/sound/mutantdie.wav` | Mutant Death | Gobusto | CC BY-SA 3.0 | https://opengameart.org/content/mutant-death |
 | `assets/sound/8bit_bomb_explosion.wav` | bomb_explosion_8bit | Luke.RUSTLTD | CC0 | https://opengameart.org/content/bombexplosion8bit |
 | Engine and its default font | Godot Engine | its contributors | MIT, font under its own licence | https://godotengine.org/license |
+| Steam online play | `addons/godotsteam/`: GodotSteam GDExtension 4.23.2, with the Steamworks SDK's redistributable libraries | GP Garcia, Chris Ridenour and contributors; Valve | MIT (`addons/godotsteam/license.md`); the Steamworks files under Valve's SDK terms | https://godotsteam.com |
 
 Licence texts: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/),
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/),

@@ -20,6 +20,8 @@ How steps work:
   pushable boxes, doors and levers, and `bumped` is emitted.
 - **Vetoing:** `can_move` (`func(dir) -> bool`) can refuse a step, e.g. for a
   move budget.
+- **A step taken elsewhere** (1.2): `follow_step(to)` shows one another player took
+  over a network, whatever is in the way here; `moved` is emitted as usual.
 - **Mirroring:** `mirror_x` mirrors horizontal input, for twin characters.
 
 - **Trigger areas:** set `collide_with_areas` to false when spikes, keys and goals

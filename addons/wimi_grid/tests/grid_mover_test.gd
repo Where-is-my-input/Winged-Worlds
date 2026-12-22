@@ -160,3 +160,19 @@ func test_a_wall_blocks_before_its_first_physics_step() -> void:
 	add_node(other)
 	mover.check_with_shapes = true
 	check_eq(mover.blocker(Vector2(-64, 0)), other, "with the body's shapes")
+
+
+func test_a_step_taken_elsewhere_is_shown_whatever_is_in_the_way() -> void:
+	var mover := _player(Vector2(48, 48))
+	var picture := Node2D.new()
+	mover.body().add_child(picture)
+	mover.visual = picture
+	mover.can_move = func(_step: Vector2i) -> bool: return false
+	var seen: Array = []
+	mover.moved.connect(func(from: Vector2, to: Vector2) -> void: seen.append([from, to]))
+	mover.follow_step(Vector2(80, 48))
+	check_eq(mover.body().position, Vector2(80, 48), "the body is there at once")
+	check_eq(picture.position, Vector2(-32, 0), "its picture slides after it")
+	mover.follow_step(Vector2(80, 80))
+	check_eq(seen, [[Vector2(48, 48), Vector2(80, 48)], [Vector2(80, 48), Vector2(80, 80)]], "each step is told")
+	check(await wait_until(func() -> bool: return picture.position == Vector2.ZERO), "and arrives")
