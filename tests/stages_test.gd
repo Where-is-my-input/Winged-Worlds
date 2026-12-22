@@ -67,3 +67,20 @@ func test_the_first_stage_can_be_finished() -> void:
 		var now := get_tree().current_scene
 		return now != null and now.scene_file_path == "res://stages/stage_3.tscn"), "the next stage opens")
 	await wait_playable()
+
+
+func test_the_stages_leave_a_clean_log() -> void:
+	var errors := WimiErrorLog.new()
+	errors.include_engine_errors = true
+	OS.add_logger(errors)
+	for number in range(1, STAGES + 1):
+		await open_stage(number)
+		var found := errors.take()
+		check_eq(found.size(), 0, "stage %d logs nothing (%s)" % [number, found[0] if found else ""])
+	OS.remove_logger(errors)
+
+
+func test_nothing_from_the_debugger_is_left_in_a_stage() -> void:
+	for number in range(1, STAGES + 1):
+		var stage := await open_stage(number)
+		check(stage.get_node_or_null("debugger") == null, "stage %d" % number)

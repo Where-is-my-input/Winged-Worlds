@@ -1,37 +1,47 @@
 extends BoxContainer
 
-var topdownFinished = false
-var platformerFinished = false
-@onready var platformer_subviewport = $platformerContainer/platformerSubviewport
-@onready var topdown_subviewport = $topdownContainer/topdownSubviewport
+@onready var platformer_subviewport: SubViewport = $platformerContainer/platformerSubviewport
+@onready var topdown_subviewport: SubViewport = $topdownContainer/topdownSubviewport
 @onready var label: Label = $Label
 @onready var loading: Node2D = $loading
 
-@export var platformer:PackedScene
-@export var topdown:PackedScene
+@export var platformer: PackedScene
+@export var topdown: PackedScene
 
-# Called when the node enters the scene tree for the first time.
-func _ready():
+var topdownFinished := false
+var platformerFinished := false
+## True while the stage loads, restarts or ends: no death, goal, restart or
+## pause counts then.
+var busy := true
+
+var pause_menu := PauseMenu.new()
+
+
+func _ready() -> void:
 	label.text = str(Global.currentStage)
-	Global.connect("topdownFinished", finished)
-	Global.connect("platformFinished", finished)
-	Global.connect("restart", restart)
+	Global.topdownFinished.connect(finished)
+	Global.platformFinished.connect(finished)
+	Global.restart.connect(restart)
+	pause_menu.restart_chosen.connect(restart)
+	add_child(pause_menu)
 	loadStage()
 
-func loadStage():
+
+func loadStage() -> void:
+	busy = true
 	loading.visible = true
 	get_tree().paused = true
-	if !platformer_subviewport.get_child_count() > 0:
-		var newPlatformer = platformer.instantiate()
-		#newPlatformer.paused = true
-		platformer_subviewport.add_child(newPlatformer)
-	if !topdown_subviewport.get_child_count() > 0:
-		topdown_subviewport.add_child(topdown.instantiate())
+	platformer_subviewport.add_child(platformer.instantiate())
+	topdown_subviewport.add_child(topdown.instantiate())
 	await get_tree().create_timer(0.5).timeout
 	get_tree().paused = false
 	loading.visible = false
+	busy = false
 
-func finished(value):
+
+func finished(value: Global.WORLD) -> void:
+	if busy:
+		return
 	match value:
 		Global.WORLD.PLATFORMER:
 			platformerFinished = true
@@ -40,10 +50,14 @@ func finished(value):
 		_:
 			platformerFinished = true
 			topdownFinished = true
-	if platformerFinished && topdownFinished:
+	if platformerFinished and topdownFinished:
 		finishStage()
 
-func restart():
+
+func restart() -> void:
+	if busy:
+		return
+	busy = true
 	Global.deaths += 1
 	platformerFinished = false
 	topdownFinished = false
@@ -52,16 +66,24 @@ func restart():
 	await get_tree().create_timer(0.1).timeout
 	loadStage()
 
-func deloadStage():
-	for c in platformer_subviewport.get_children():
-		c.queue_free()
-	for c in topdown_subviewport.get_children():
-		c.queue_free()
 
-func _input(event):
+func deloadStage() -> void:
+	for world: Node in [platformer_subviewport, topdown_subviewport]:
+		for child in world.get_children():
+			child.queue_free()
+
+
+func _input(event: InputEvent) -> void:
+	if busy or pause_menu.is_open:
+		return
 	if event.is_action_pressed("restart"):
 		restart()
+	elif event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		pause_menu.open()
 
-func finishStage():
+
+func finishStage() -> void:
+	busy = true
 	Global.currentStage += 1
 	get_tree().change_scene_to_file("res://system/load_screen.tscn")

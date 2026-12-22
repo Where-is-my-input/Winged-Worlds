@@ -7,12 +7,8 @@ func _ready() -> void:
 	Global.setBGM(true)
 	lbl_deaths.text = str(Global.deaths)
 	Global.gameCleared = true
-	
-	var time = "%02d:" % Global.hours
-	time += "%02d:" % Global.minutes
-	time += "%02d." % Global.seconds
-	time += "%03d" % Global.msec
-	lbl_igt.text = str(time)
+	Global.timer.stop()
+	lbl_igt.text = WimiGameTimer.format_time(Global.timer.time, true)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

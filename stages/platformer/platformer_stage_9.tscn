@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://32ssjmjvcqjb" path="res://stages/platformer/platformer_default.tscn" id="1_b8vfb"]
 [ext_resource type="PackedScene" uid="uid://bw3f5427jq44u" path="res://world/interactables/goal.tscn" id="2_p2ggj"]
-[ext_resource type="PackedScene" uid="uid://cm4adddukjadh" path="res://world/collision/moving_platform.tscn" id="3_5wq64"]
+[ext_resource type="PackedScene" uid="uid://bpq2la0gp2b16" path="res://world/collision/platform.tscn" id="3_5wq64"]
 [ext_resource type="PackedScene" uid="uid://ds3dvds1lilgx" path="res://system/kill_plane.tscn" id="4_p6sye"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_k4463"]

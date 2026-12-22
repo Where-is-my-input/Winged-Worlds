@@ -3,7 +3,6 @@ extends Node
 #const STAGE_1 = preload("res://stages/stage_1.tscn")
 # Called when the node enters the scene tree for the first time.
 func _ready():
-	print("loading - ", Global.currentStage)
 	await get_tree().create_timer(0.2).timeout
 	match Global.currentStage:
 		0:

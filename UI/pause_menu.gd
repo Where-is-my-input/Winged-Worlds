@@ -1,0 +1,102 @@
+class_name PauseMenu
+extends CanvasLayer
+## The menu over a paused stage: resume, restart, stage select, main menu.
+## The stage opens it; it only pauses the tree and says what was chosen.
+
+signal restart_chosen
+
+const MAIN_MENU := "res://UI/main_menu.tscn"
+const STAGE_SELECT := "res://UI/stage_select.tscn"
+## What moves the characters. The keys and buttons that choose in a menu move
+## them too (pad A steps down, Space jumps), so the game goes on only once
+## these are let go.
+const MOVES: Array[StringName] = [
+	&"topdown_up", &"topdown_down", &"topdown_left", &"topdown_right",
+	&"platformer_up", &"platformer_down", &"platformer_left", &"platformer_right",
+]
+
+## True from opening until the game goes on.
+var is_open := false
+
+var _panel: Control
+var _resume: Button
+var _stage_select: Button
+
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_build()
+
+
+func open() -> void:
+	if is_open:
+		return
+	is_open = true
+	get_tree().paused = true
+	_stage_select.visible = Global.gameCleared
+	visible = true
+	_resume.grab_focus()
+
+
+func resume() -> void:
+	if not visible:
+		return
+	visible = false
+	while MOVES.any(func(action: StringName) -> bool: return Input.is_action_pressed(action)):
+		await get_tree().process_frame
+	is_open = false
+	get_tree().paused = false
+
+
+func _input(event: InputEvent) -> void:
+	if visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		resume()
+
+
+func _on_restart() -> void:
+	visible = false
+	is_open = false
+	restart_chosen.emit()
+
+
+func _leave_to(scene: String) -> void:
+	Global.setBGM(true)
+	get_tree().paused = false
+	get_tree().change_scene_to_file(scene)
+
+
+func _build() -> void:
+	_panel = Control.new()
+	_panel.theme = GameTheme.build()
+	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_panel)
+	WimiUiFactory.background(_panel, Color(0, 0, 0, 0.6))
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel.add_child(center)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"CardPanel"
+	card.custom_minimum_size.x = 320
+	center.add_child(card)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 12)
+	card.add_child(column)
+	column.add_child(WimiUiFactory.label("Paused", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER))
+	_resume = _add(column, "Resume", resume)
+	_add(column, "Restart", _on_restart)
+	_stage_select = _add(column, "Stage select", _leave_to.bind(STAGE_SELECT))
+	_add(column, "Main menu", _leave_to.bind(MAIN_MENU))
+	var focus := WimiFocus.new()
+	focus.grab_focus = false
+	focus.root = _panel
+	add_child(focus)
+
+
+func _add(column: Control, text: String, chosen: Callable) -> Button:
+	var button := WimiUiFactory.button(text, chosen)
+	button.name = text.to_pascal_case()
+	column.add_child(button)
+	return button

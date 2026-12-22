@@ -26,19 +26,21 @@ signal topdownFinished
 
 const AUDIO_MAIN_MENU = preload("res://system/audio/audioMainMenu.tscn")
 const AUDIO_IN_GAME = preload("res://system/audio/audio_in_game.tscn")
-#var bgm
+
+const STAGE_COUNT := 19
+
+## The run's clock. It stops while the tree is paused.
+var timer := WimiGameTimer.new()
+var _music: AudioStreamPlayer = null
+
 
 func _ready():
 	RenderingServer.set_default_clear_color(Color.BLACK)
-	#bgm = AUDIO_MAIN_MENU.instantiate()
-	add_child(AUDIO_MAIN_MENU.instantiate())
 	process_mode = ProcessMode.PROCESS_MODE_ALWAYS
-	#setBGM()
+	add_child(timer)
+	setBGM(true)
 
 func _input(event):
-	#if event.is_action_pressed("reset"):
-		#get_tree().change_scene_to_file("res://system/debug.tscn")
-	#el
 	if event.is_action_pressed("windowMode"):
 		if DisplayServer.window_get_mode() == 0:
 			DisplayServer.window_set_mode(3)
@@ -48,40 +50,23 @@ func _input(event):
 func colorSwapped():
 	colorSwap.emit()
 
-func setBGM(v = false):
-	for c in get_children():
-		c.queue_free()
-	#bgm = AUDIO_MAIN_MENU.instantiate() if v else AUDIO_IN_GAME.instantiate()
-	add_child(AUDIO_MAIN_MENU.instantiate() if v else AUDIO_IN_GAME.instantiate())
+func setBGM(menu := false):
+	if _music:
+		_music.queue_free()
+	_music = (AUDIO_MAIN_MENU if menu else AUDIO_IN_GAME).instantiate()
+	add_child(_music)
 
-
-var showTimer = false
-var timed = false
-var time: float = 0.0
-var hours: int = 0
-var minutes: int = 0
-var seconds: int = 0
-var msec: int = 0
 
 func newGame():
 	deaths = 0
 	currentStage = 0
-	time = 0
-	hours = 0
-	minutes = 0
-	seconds = 0
-	msec = 0
+	timer.reset()
+	timer.start()
 
-func _process(delta):
-	time += delta
-	msec = fmod(time, 1) * 100
-	seconds = fmod(time, 60)
-	minutes = fmod(time, 3600) / 60
-	hours = floor(time / 60 / 60 / 60)
 
-func resetIGT():
-	time = 0.0
-	hours = 0
-	minutes = 0
-	seconds = 0
-	msec = 0
+## A run from the stage at `index` (0 is the first), with its own clock and deaths.
+func playStage(index: int) -> void:
+	newGame()
+	currentStage = index
+	setBGM()
+	get_tree().change_scene_to_file("res://system/load_screen.tscn")
