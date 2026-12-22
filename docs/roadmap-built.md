@@ -369,10 +369,26 @@ order, with what was built.
   - ✅ **Built (22 December 2026).** Twelve languages: 172 texts, in English and eleven translations (`locale/*.po`). The game starts in
     the system's language; **Settings > General > Language** changes everything at once.
     - Settings has a General tab and a larger panel, the hints and online buttons are wider, and some online messages were reworded.
-    - A browser has no Chinese, Japanese or Korean letters of its own, so the web build leaves those four out until N23 brings a font.
+    - A browser has no Chinese, Japanese or Korean letters of its own, so the web build left those four out until N23 brought a font.
     - **How:** the English text is the key; `CLAUDE.md` says how to add or change one. Uses `wimi_l10n` 1.2.0 and `wimi_settings`' language row.
     - **Tests:** `language_test.gd` (12): no text is missed, every language has them all, choosing one is kept, no button's text is cut.
       Every screen was looked at in all twelve. Built by Opus 5.6, medium effort.
     - **Not checked:** no native speaker has read them. Letters on Linux, Steam Deck and macOS; Steam's own messages live.
     - **Try by hand:** change the language with a controller, and read the Portuguese.
     - **For you to decide:** wording. In Portuguese: "Visão lateral" and "Grade" for the two halves, "fase", "Trocar de mundo".
+
+### N23. A pixel font for the menus
+
+- <a id="n23"></a>N23. **A pixel font for the menus (S).** Added 22 December 2026, from your answer on N13: "Yes".
+  - It has to be downloaded, so you pick it first (in QUESTIONS.md). It must cover the twelve languages of N22.
+  - **Done when:** every menu and hint uses it, sharp at every window size, in every language.
+  - **Your answer (22 December 2026):** "Fusion Pixel".
+  - ✅ **Built (22 December 2026).** Every menu, hint and message is in Fusion Pixel, in all twelve languages, also in a browser: Chinese,
+    Japanese and Korean are offered there now. Each of those has the font's own version, with the letter shapes its readers expect.
+    - Texts are drawn at 12, 24, 36 or 48 so the pixels stay even; buttons grow with their words instead of shrinking them. The settings
+      panel, the hints and the two-player cards are wider. Some Spanish control names are shorter.
+    - **The numbers:** five font files, 36 MB in the repo, about 12 MB in a build.
+    - **Licence:** SIL Open Font License 1.1. The game may be sold with it; its licence files go with every build, and the credits name it.
+    - **Tests:** `language_test.gd` checks that the font has every letter of every language, that no size is uneven and that nothing is cut.
+      Every screen was looked at in all twelve, and one at full HD. Built by Opus 5.6 in the owner's session.
+    - **Try by hand:** the game at your own screen's size: at sizes that aren't a whole multiple, some strokes are one screen pixel thicker.

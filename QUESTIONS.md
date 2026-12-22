@@ -36,12 +36,6 @@ taken in. So save, then say so.
   - Is the Portuguese as you would write it? The two halves are "Visão lateral" and "Grade", a stage is "fase", and swapping is "Trocar de mundo".
   - Do you know native speakers who could read the others before the game is sold? Nobody has yet.
 
-**Tier C**
-- [N23](ROADMAP.md#n23) (the menus' pixel font). Which one may I download? All three are free to sell with under the SIL Open Font License 1.1:
-  - **Fusion Pixel 12px, proportional** (TakWolf, github.com/TakWolf/fusion-pixel-font, the 51 MB `ttf` zip). My pick: one look for all twelve languages, Chinese, Japanese and Korean included. Only the languages' own files would go in the game.
-  - **Pixelify Sans** (Google Fonts): rounder and more playful, but it has no Chinese, Japanese or Korean, so those would need Fusion Pixel beside it.
-  - **Galmuri** (quiple, github.com/quiple/galmuri, a 20 MB zip): made for Korean first; the other languages would need checking.
-
 **Tier D**
 - [N14](docs/roadmap-built.md#n14-online-multiplayer) (online play). Two choices:
   - A real test needs two PCs with two Steam accounts. Can you try it with a friend?

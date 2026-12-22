@@ -46,7 +46,6 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier B**
 
 **Tier C**
-- N23 (S) - a pixel font for the menus (waiting on which font)
 
 **Tier D**
 
@@ -99,9 +98,7 @@ restarting counts as a death, as it is.
 
 - N20. The characters have full animations. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n20-the-characters-have-full-animations)).
 
-- <a id="n23"></a>N23. **A pixel font for the menus (S).** Added 22 December 2026, from your answer on N13: "Yes".
-  - It has to be downloaded, so you pick it first (in QUESTIONS.md). It must cover the twelve languages of N22.
-  - **Done when:** every menu and hint uses it, sharp at every window size, in every language.
+- <a id="n23"></a>N23. A pixel font for the menus. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n23-a-pixel-font-for-the-menus)).
 
 #### D. New features (last)
 - N14. Online multiplayer. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n14-online-multiplayer)).
@@ -116,6 +113,7 @@ Bugs and gaps found while building something else, not fixed on the way.
 - `system/debug.tscn` and the `debug_*` scenes can't be reached from the game any more.
 - A tap on the grid shorter than one physics frame (1/60 s) is lost: `CharacterBody2D.gd` only reads what is held.
 - Most of the scripts in `world/` are untyped; type them as items touch them.
+- In a browser, a setting is written when Settings closes: closing the tab with the menu still open loses the change (`wimi_settings` has `save_on_change`).
 
 ## Later
 Ideas outside the queue, not to be started until you say so.
