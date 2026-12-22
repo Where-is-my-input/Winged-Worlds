@@ -1,0 +1,574 @@
+# Winged Worlds in zh_CN. Machine first pass: a native speaker has not read it yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: Winged Worlds\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+msgid "Deaths"
+msgstr "死亡次数"
+
+msgid "Game Time"
+msgstr "游戏时间"
+
+msgid "Thank you for playing!"
+msgstr "感谢游玩！"
+
+msgid "Main menu"
+msgstr "主菜单"
+
+# Goes on with the saved run (Japanese: つづきから).
+msgid "Continue"
+msgstr "继续游戏"
+
+# The button that starts the first run; with a run saved it reads "New game", under "Continue".
+msgid "Play"
+msgstr "开始游戏"
+
+msgid "Two players"
+msgstr "双人游戏"
+
+msgid "Play online"
+msgstr "在线游戏"
+
+msgid "Stage select"
+msgstr "选择关卡"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Credits"
+msgstr "制作人员"
+
+msgid "Move: %s"
+msgstr "移动：%s"
+
+msgid "Jump: %s"
+msgstr "跳跃：%s"
+
+# The keys that take one step of a whole tile on the grid, unlike "Move", which is held.
+msgid "Step: %s"
+msgstr "走一格：%s"
+
+msgid "Restart: %s   Pause: %s"
+msgstr "重来：%s   暂停：%s"
+
+msgid "Code"
+msgstr "程序"
+
+# In the credits: who drew the game.
+msgid "Art"
+msgstr "美术"
+
+# B is the controller's button.
+msgid "Esc or B: back"
+msgstr "Esc 或 B：返回"
+
+msgid "Music"
+msgstr "音乐"
+
+msgid "Sounds"
+msgstr "音效"
+
+msgid "Pictures"
+msgstr "图片"
+
+msgid "Found on OpenGameArt.org"
+msgstr "素材来自 OpenGameArt.org"
+
+msgid "Made with Godot Engine (MIT)"
+msgstr "使用 Godot Engine 制作（MIT）"
+
+msgid "Online play with GodotSteam (MIT)"
+msgstr "联机功能：GodotSteam（MIT）"
+
+msgid "New game"
+msgstr "新游戏"
+
+msgid "One player"
+msgstr "单人游戏"
+
+msgid "Joining..."
+msgstr "正在加入..."
+
+msgid "Open a game for Steam friends"
+msgstr "为 Steam 好友开房间"
+
+msgid "Open a game on this network"
+msgstr "在本地网络开房间"
+
+msgid "Looking for open games..."
+msgstr "正在寻找房间..."
+
+# The other PC's IP address, inside the empty field.
+msgid "Address"
+msgstr "地址"
+
+msgid "Join"
+msgstr "加入"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Invite a friend"
+msgstr "邀请好友"
+
+msgid "Cancel"
+msgstr "取消"
+
+# The two players change places: who had the side view has the grid.
+msgid "Swap worlds"
+msgstr "交换世界"
+
+# Out of the game with the other player.
+msgid "Leave"
+msgstr "离开"
+
+# Under the player's own name: this world is yours.
+msgid "You"
+msgstr "你"
+
+# Asked of both players once they are in.
+msgid "Ready?"
+msgstr "准备好了吗？"
+
+# %s is a player's name: the host decides, wait for them.
+msgid "%s starts the game"
+msgstr "由 %s 开始游戏"
+
+# The name of a player without Steam.
+msgid "Player %d"
+msgstr "玩家 %d"
+
+msgid "Waiting for the other player.\nThis PC's address: %s"
+msgstr "正在等待另一位玩家。\n本机地址：%s"
+
+msgid "Write the other PC's address first."
+msgstr "请先输入对方电脑的地址。"
+
+msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
+msgstr "Steam 窗口没有打开。好友也可以从好友列表中你的名字加入。"
+
+# %s is a player's name.
+msgid "Join %s"
+msgstr "加入 %s 的房间"
+
+# %s is an IP address.
+msgid "Join the game at %s"
+msgstr "加入 %s 上的房间"
+
+# %s is a controller: "Controller 1".
+msgid "%s is unplugged"
+msgstr "%s已断开"
+
+# The title of the pause menu.
+msgid "Paused"
+msgstr "已暂停"
+
+# Closes the pause menu.
+msgid "Resume"
+msgstr "回到游戏"
+
+# The stage from its start, not the whole run.
+msgid "Restart"
+msgstr "重来"
+
+# A button: go on with these two players.
+msgid "Ready"
+msgstr "准备好了"
+
+msgid "Press a key or a button"
+msgstr "按任意键或按钮"
+
+msgid "To share the keyboard, press a key twice. Esc or B takes it back."
+msgstr "想共用键盘，就按两次键。按 Esc 或 B 撤销。"
+
+msgid "Move left"
+msgstr "向左移动"
+
+msgid "Move right"
+msgstr "向右移动"
+
+msgid "Jump"
+msgstr "跳跃"
+
+msgid "Step up"
+msgstr "向上一格"
+
+msgid "Step down"
+msgstr "向下一格"
+
+msgid "Step left"
+msgstr "向左一格"
+
+msgid "Step right"
+msgstr "向右一格"
+
+msgid "Pause"
+msgstr "暂停"
+
+# The volume of all sound together.
+msgid "Everything"
+msgstr "全部"
+
+msgid "Sound effects"
+msgstr "音效"
+
+# The half seen from the side, where the light character jumps. Its other half is "Grid".
+msgid "Side view"
+msgstr "侧视"
+
+# The half seen from above, played tile by tile. Its other half is "Side view".
+msgid "Grid"
+msgstr "网格"
+
+# A heading in Controls, over Restart and Pause.
+msgid "Game"
+msgstr "游戏"
+
+msgctxt "key"
+msgid "Space"
+msgstr "空格"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Escape"
+msgstr "Esc"
+
+# The arrow key, as the ones after it are keys.
+msgctxt "key"
+msgid "Up"
+msgstr "上"
+
+msgctxt "key"
+msgid "Down"
+msgstr "下"
+
+msgctxt "key"
+msgid "Left"
+msgstr "左"
+
+msgctxt "key"
+msgid "Right"
+msgstr "右"
+
+msgctxt "key"
+msgid "Shift"
+msgstr "Shift"
+
+msgctxt "key"
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgctxt "key"
+msgid "Backspace"
+msgstr "Backspace"
+
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "key"
+msgid "Insert"
+msgstr "Insert"
+
+msgctxt "key"
+msgid "Home"
+msgstr "Home"
+
+msgctxt "key"
+msgid "End"
+msgstr "End"
+
+msgctxt "key"
+msgid "PageUp"
+msgstr "Page Up"
+
+msgctxt "key"
+msgid "PageDown"
+msgstr "Page Down"
+
+msgid "Keyboard"
+msgstr "键盘"
+
+msgid "Controller %d"
+msgstr "手柄 %d"
+
+msgid "D-pad"
+msgstr "方向键"
+
+msgid "No answer from that game."
+msgstr "对方没有响应。"
+
+msgid "That game already has two players."
+msgstr "这个房间已经有两位玩家了。"
+
+msgid "That game is another version. Update both and try again."
+msgstr "对方的游戏版本不同。请双方更新后再试。"
+
+msgid "That game isn't open to you."
+msgstr "你无法加入这个房间。"
+
+msgid "That game is over."
+msgstr "这个房间已经关闭。"
+
+msgid "Your Steam account can't join games yet."
+msgstr "你的 Steam 账户暂时无法加入游戏。"
+
+msgid "Someone in that game has blocked you."
+msgstr "房间里有人屏蔽了你。"
+
+msgid "You've blocked someone in that game."
+msgstr "房间里有你屏蔽的人。"
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "尝试次数过多，请稍后再试。"
+
+msgid "Steam isn't available."
+msgstr "Steam 不可用。"
+
+msgid "Steam isn't running."
+msgstr "Steam 没有运行。"
+
+msgid "Steam needs updating."
+msgstr "Steam 需要更新。"
+
+msgid "Not logged in to Steam."
+msgstr "尚未登录 Steam。"
+
+msgid "Steam could not open the game (error %d)."
+msgstr "Steam 无法开房间（错误 %d）。"
+
+msgid "Steam could not join that game (error %d)."
+msgstr "Steam 无法加入房间（错误 %d）。"
+
+msgid "Steam didn't answer. Try again."
+msgstr "Steam 没有响应，请重试。"
+
+msgid "Opening the game..."
+msgstr "正在开房间..."
+
+msgid "Connected."
+msgstr "已连接。"
+
+msgid "Invite friends with the button, or from Steam's friends list."
+msgstr "用按钮或从 Steam 好友列表邀请好友。"
+
+msgid "Leave this game first."
+msgstr "请先离开当前房间。"
+
+msgid "Could not open a game on this network."
+msgstr "无法在本地网络开房间。"
+
+msgid "Could not connect."
+msgstr "无法连接。"
+
+msgid "The connection was lost."
+msgstr "连接已断开。"
+
+msgid "The other player ended the game."
+msgstr "另一位玩家结束了游戏。"
+
+# Stands for a player whose name isn't known.
+msgid "Someone"
+msgstr "某人"
+
+# What Steam shows friends under the player's name.
+msgid "Playing for two"
+msgstr "双人游戏中"
+
+# %s is a player's name.
+msgid "%s left"
+msgstr "%s 离开了"
+
+msgid "%s paused the game"
+msgstr "%s 暂停了游戏"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Audio"
+msgstr "声音"
+
+msgid "Display"
+msgstr "画面"
+
+msgid "Controls"
+msgstr "控制"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "System language"
+msgstr "系统语言"
+
+msgid "Window mode"
+msgstr "窗口模式"
+
+msgid "Windowed"
+msgstr "窗口"
+
+msgid "Borderless fullscreen"
+msgstr "无边框全屏"
+
+msgid "Exclusive fullscreen"
+msgstr "独占全屏"
+
+msgid "Vertical sync"
+msgstr "垂直同步"
+
+msgid "Frame rate limit"
+msgstr "帧率上限"
+
+msgid "Unlimited"
+msgstr "无限制"
+
+# A column's heading: what the keys beside it do.
+msgid "Action"
+msgstr "操作"
+
+msgid "Keyboard / mouse"
+msgstr "键盘 / 鼠标"
+
+msgid "Controller"
+msgstr "手柄"
+
+msgid "Reset controls to defaults"
+msgstr "恢复默认按键"
+
+msgid "No controller detected."
+msgstr "未检测到手柄。"
+
+msgid "Controller: %s"
+msgstr "手柄：%s"
+
+msgid "Controllers: %d connected"
+msgstr "已连接手柄：%d"
+
+msgid "Select to rebind; right-click or Delete to clear"
+msgstr "选择后可修改；右键或 Delete 清除"
+
+msgid "Select a binding, then press the new input."
+msgstr "选择一项操作，然后按下新的按键。"
+
+msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
+msgstr "请按下用于“%s”的按键或鼠标键。按 Esc 或手柄按钮取消。"
+
+msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
+msgstr "请按下手柄按钮、扳机或推动摇杆，用于“%s”。按 Esc 或点击鼠标取消。"
+
+# The action, its new key, and the action that got the old key.
+msgid "%s: %s, swapped with %s."
+msgstr "%s：%s，已与“%s”交换。"
+
+# %s is an action ("Jump"): no key is tied to it any more.
+msgid "%s cleared."
+msgstr "%s：已清除。"
+
+msgid "Controls reset to defaults."
+msgstr "已恢复默认按键。"
+
+msgid "D-pad up"
+msgstr "方向键上"
+
+msgid "D-pad down"
+msgstr "方向键下"
+
+msgid "D-pad left"
+msgstr "方向键左"
+
+msgid "D-pad right"
+msgstr "方向键右"
+
+msgid "Left stick up"
+msgstr "左摇杆上"
+
+msgid "Left stick down"
+msgstr "左摇杆下"
+
+msgid "Left stick left"
+msgstr "左摇杆左"
+
+msgid "Left stick right"
+msgstr "左摇杆右"
+
+msgid "Right stick up"
+msgstr "右摇杆上"
+
+msgid "Right stick down"
+msgstr "右摇杆下"
+
+msgid "Right stick left"
+msgstr "右摇杆左"
+
+msgid "Right stick right"
+msgstr "右摇杆右"
+
+# A PlayStation button, like the three after it.
+msgid "Cross"
+msgstr "叉键"
+
+msgid "Circle"
+msgstr "圆圈键"
+
+msgid "Square"
+msgstr "方块键"
+
+msgid "Triangle"
+msgstr "三角键"
+
+msgid "Touchpad"
+msgstr "触摸板"
+
+msgid "Paddle 1"
+msgstr "背键 1"
+
+msgid "Paddle 2"
+msgstr "背键 2"
+
+msgid "Paddle 3"
+msgstr "背键 3"
+
+msgid "Paddle 4"
+msgstr "背键 4"
+
+msgid "Button %d"
+msgstr "按钮 %d"
+
+msgid "Axis %d %s"
+msgstr "轴 %d %s"
+
+msgid "Left mouse"
+msgstr "鼠标左键"
+
+msgid "Right mouse"
+msgstr "鼠标右键"
+
+msgid "Middle mouse"
+msgstr "鼠标中键"
+
+msgid "Wheel up"
+msgstr "滚轮上"
+
+msgid "Wheel down"
+msgstr "滚轮下"
+
+msgid "Wheel left"
+msgstr "滚轮左"
+
+msgid "Wheel right"
+msgstr "滚轮右"
+
+msgid "Mouse %d"
+msgstr "鼠标 %d"
+
+msgid "Mouse 4"
+msgstr "鼠标 4"
+
+msgid "Mouse 5"
+msgstr "鼠标 5"

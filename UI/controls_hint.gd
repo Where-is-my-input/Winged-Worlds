@@ -98,10 +98,15 @@ static func _backed(label: Label) -> Control:
 
 static func _label() -> Label:
 	var label := Label.new()
-	label.custom_minimum_size = Vector2(300, 0)
+	label.custom_minimum_size = Vector2(360, 0)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 6)
 	return label
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_write()

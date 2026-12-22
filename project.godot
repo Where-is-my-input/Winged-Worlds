@@ -161,6 +161,10 @@ windowMode={
 ]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/de.po", "res://locale/es.po", "res://locale/fr.po", "res://locale/ja.po", "res://locale/ko.po", "res://locale/pl.po", "res://locale/pt_BR.po", "res://locale/ru.po", "res://locale/tr.po", "res://locale/zh_CN.po", "res://locale/zh_TW.po")
+
 [layer_names]
 
 2d_physics/layer_1="player"

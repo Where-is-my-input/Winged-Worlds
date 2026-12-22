@@ -1,0 +1,574 @@
+# Winged Worlds in ru. Machine first pass: a native speaker has not read it yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: Winged Worlds\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+msgid "Deaths"
+msgstr "Смерти"
+
+msgid "Game Time"
+msgstr "Время игры"
+
+msgid "Thank you for playing!"
+msgstr "Спасибо за игру!"
+
+msgid "Main menu"
+msgstr "Главное меню"
+
+# Goes on with the saved run (Japanese: つづきから).
+msgid "Continue"
+msgstr "Продолжить"
+
+# The button that starts the first run; with a run saved it reads "New game", under "Continue".
+msgid "Play"
+msgstr "Играть"
+
+msgid "Two players"
+msgstr "Два игрока"
+
+msgid "Play online"
+msgstr "Играть по сети"
+
+msgid "Stage select"
+msgstr "Выбор уровня"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Credits"
+msgstr "Авторы"
+
+msgid "Move: %s"
+msgstr "Движение: %s"
+
+msgid "Jump: %s"
+msgstr "Прыжок: %s"
+
+# The keys that take one step of a whole tile on the grid, unlike "Move", which is held.
+msgid "Step: %s"
+msgstr "Шаг: %s"
+
+msgid "Restart: %s   Pause: %s"
+msgstr "Заново: %s   Пауза: %s"
+
+msgid "Code"
+msgstr "Код"
+
+# In the credits: who drew the game.
+msgid "Art"
+msgstr "Графика"
+
+# B is the controller's button.
+msgid "Esc or B: back"
+msgstr "Esc или B: назад"
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Sounds"
+msgstr "Звуки"
+
+msgid "Pictures"
+msgstr "Картинки"
+
+msgid "Found on OpenGameArt.org"
+msgstr "Найдено на OpenGameArt.org"
+
+msgid "Made with Godot Engine (MIT)"
+msgstr "Сделано на Godot Engine (MIT)"
+
+msgid "Online play with GodotSteam (MIT)"
+msgstr "Игра по сети: GodotSteam (MIT)"
+
+msgid "New game"
+msgstr "Новая игра"
+
+msgid "One player"
+msgstr "Один игрок"
+
+msgid "Joining..."
+msgstr "Подключение..."
+
+msgid "Open a game for Steam friends"
+msgstr "Открыть игру для друзей в Steam"
+
+msgid "Open a game on this network"
+msgstr "Открыть игру в этой сети"
+
+msgid "Looking for open games..."
+msgstr "Поиск открытых игр..."
+
+# The other PC's IP address, inside the empty field.
+msgid "Address"
+msgstr "Адрес"
+
+msgid "Join"
+msgstr "Войти"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Invite a friend"
+msgstr "Пригласить друга"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+# The two players change places: who had the side view has the grid.
+msgid "Swap worlds"
+msgstr "Поменять миры"
+
+# Out of the game with the other player.
+msgid "Leave"
+msgstr "Выйти"
+
+# Under the player's own name: this world is yours.
+msgid "You"
+msgstr "Ты"
+
+# Asked of both players once they are in.
+msgid "Ready?"
+msgstr "Готовы?"
+
+# %s is a player's name: the host decides, wait for them.
+msgid "%s starts the game"
+msgstr "Игру начинает %s"
+
+# The name of a player without Steam.
+msgid "Player %d"
+msgstr "Игрок %d"
+
+msgid "Waiting for the other player.\nThis PC's address: %s"
+msgstr "Ждём второго игрока.\nАдрес этого ПК: %s"
+
+msgid "Write the other PC's address first."
+msgstr "Сначала введи адрес другого ПК."
+
+msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
+msgstr "Окно Steam не открылось. Друзья могут войти и через твоё имя в своём списке друзей."
+
+# %s is a player's name.
+msgid "Join %s"
+msgstr "Войти в игру: %s"
+
+# %s is an IP address.
+msgid "Join the game at %s"
+msgstr "Войти в игру по адресу %s"
+
+# %s is a controller: "Controller 1".
+msgid "%s is unplugged"
+msgstr "%s не подключён"
+
+# The title of the pause menu.
+msgid "Paused"
+msgstr "Пауза"
+
+# Closes the pause menu.
+msgid "Resume"
+msgstr "Вернуться в игру"
+
+# The stage from its start, not the whole run.
+msgid "Restart"
+msgstr "Заново"
+
+# A button: go on with these two players.
+msgid "Ready"
+msgstr "Готово"
+
+msgid "Press a key or a button"
+msgstr "Нажми клавишу или кнопку"
+
+msgid "To share the keyboard, press a key twice. Esc or B takes it back."
+msgstr "Чтобы играть на одной клавиатуре, нажми клавишу дважды. Esc или B отменяет."
+
+msgid "Move left"
+msgstr "Влево"
+
+msgid "Move right"
+msgstr "Вправо"
+
+msgid "Jump"
+msgstr "Прыжок"
+
+msgid "Step up"
+msgstr "Шаг вверх"
+
+msgid "Step down"
+msgstr "Шаг вниз"
+
+msgid "Step left"
+msgstr "Шаг влево"
+
+msgid "Step right"
+msgstr "Шаг вправо"
+
+msgid "Pause"
+msgstr "Пауза"
+
+# The volume of all sound together.
+msgid "Everything"
+msgstr "Общая громкость"
+
+msgid "Sound effects"
+msgstr "Звуковые эффекты"
+
+# The half seen from the side, where the light character jumps. Its other half is "Grid".
+msgid "Side view"
+msgstr "Вид сбоку"
+
+# The half seen from above, played tile by tile. Its other half is "Side view".
+msgid "Grid"
+msgstr "Сетка"
+
+# A heading in Controls, over Restart and Pause.
+msgid "Game"
+msgstr "Игра"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Пробел"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Escape"
+msgstr "Esc"
+
+# The arrow key, as the ones after it are keys.
+msgctxt "key"
+msgid "Up"
+msgstr "Вверх"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Вниз"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Влево"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Вправо"
+
+msgctxt "key"
+msgid "Shift"
+msgstr "Shift"
+
+msgctxt "key"
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgctxt "key"
+msgid "Backspace"
+msgstr "Backspace"
+
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "key"
+msgid "Insert"
+msgstr "Insert"
+
+msgctxt "key"
+msgid "Home"
+msgstr "Home"
+
+msgctxt "key"
+msgid "End"
+msgstr "End"
+
+msgctxt "key"
+msgid "PageUp"
+msgstr "Page Up"
+
+msgctxt "key"
+msgid "PageDown"
+msgstr "Page Down"
+
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+msgid "Controller %d"
+msgstr "Геймпад %d"
+
+msgid "D-pad"
+msgstr "Крестовина"
+
+msgid "No answer from that game."
+msgstr "Эта игра не отвечает."
+
+msgid "That game already has two players."
+msgstr "В этой игре уже два игрока."
+
+msgid "That game is another version. Update both and try again."
+msgstr "В этой игре другая версия. Обновите обе и попробуйте снова."
+
+msgid "That game isn't open to you."
+msgstr "Эта игра для тебя закрыта."
+
+msgid "That game is over."
+msgstr "Эта игра уже закончилась."
+
+msgid "Your Steam account can't join games yet."
+msgstr "Твой аккаунт Steam пока не может входить в игры."
+
+msgid "Someone in that game has blocked you."
+msgstr "Кто-то в этой игре тебя заблокировал."
+
+msgid "You've blocked someone in that game."
+msgstr "Ты блокируешь кого-то в этой игре."
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "Слишком много попыток. Подожди немного и попробуй снова."
+
+msgid "Steam isn't available."
+msgstr "Steam недоступен."
+
+msgid "Steam isn't running."
+msgstr "Steam не запущен."
+
+msgid "Steam needs updating."
+msgstr "Steam нужно обновить."
+
+msgid "Not logged in to Steam."
+msgstr "Вход в Steam не выполнен."
+
+msgid "Steam could not open the game (error %d)."
+msgstr "Steam не смог открыть игру (ошибка %d)."
+
+msgid "Steam could not join that game (error %d)."
+msgstr "Steam не смог войти в эту игру (ошибка %d)."
+
+msgid "Steam didn't answer. Try again."
+msgstr "Steam не ответил. Попробуй снова."
+
+msgid "Opening the game..."
+msgstr "Открываем игру..."
+
+msgid "Connected."
+msgstr "Подключено."
+
+msgid "Invite friends with the button, or from Steam's friends list."
+msgstr "Пригласи друзей кнопкой или из списка друзей Steam."
+
+msgid "Leave this game first."
+msgstr "Сначала выйди из этой игры."
+
+msgid "Could not open a game on this network."
+msgstr "Не удалось открыть игру в этой сети."
+
+msgid "Could not connect."
+msgstr "Не удалось подключиться."
+
+msgid "The connection was lost."
+msgstr "Соединение потеряно."
+
+msgid "The other player ended the game."
+msgstr "Другой игрок завершил игру."
+
+# Stands for a player whose name isn't known.
+msgid "Someone"
+msgstr "Кто-то"
+
+# What Steam shows friends under the player's name.
+msgid "Playing for two"
+msgstr "Играет вдвоём"
+
+# %s is a player's name.
+msgid "%s left"
+msgstr "%s выходит из игры"
+
+msgid "%s paused the game"
+msgstr "%s ставит игру на паузу"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Audio"
+msgstr "Звук"
+
+msgid "Display"
+msgstr "Экран"
+
+msgid "Controls"
+msgstr "Управление"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "System language"
+msgstr "Язык системы"
+
+msgid "Window mode"
+msgstr "Режим окна"
+
+msgid "Windowed"
+msgstr "В окне"
+
+msgid "Borderless fullscreen"
+msgstr "Полный экран без рамки"
+
+msgid "Exclusive fullscreen"
+msgstr "Монопольный полный экран"
+
+msgid "Vertical sync"
+msgstr "Вертикальная синхронизация"
+
+msgid "Frame rate limit"
+msgstr "Лимит кадров"
+
+msgid "Unlimited"
+msgstr "Без лимита"
+
+# A column's heading: what the keys beside it do.
+msgid "Action"
+msgstr "Действие"
+
+msgid "Keyboard / mouse"
+msgstr "Клавиши / мышь"
+
+msgid "Controller"
+msgstr "Геймпад"
+
+msgid "Reset controls to defaults"
+msgstr "Сбросить управление"
+
+msgid "No controller detected."
+msgstr "Геймпад не найден."
+
+msgid "Controller: %s"
+msgstr "Геймпад: %s"
+
+msgid "Controllers: %d connected"
+msgstr "Подключено геймпадов: %d"
+
+msgid "Select to rebind; right-click or Delete to clear"
+msgstr "Выбери, чтобы изменить; правый клик или Delete, чтобы очистить"
+
+msgid "Select a binding, then press the new input."
+msgstr "Выбери действие и нажми новую клавишу или кнопку."
+
+msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
+msgstr "Нажми клавишу или кнопку мыши для «%s». Esc или кнопка геймпада отменяет."
+
+msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
+msgstr "Нажми кнопку, курок или стик геймпада для «%s». Esc или клик мыши отменяет."
+
+# The action, its new key, and the action that got the old key.
+msgid "%s: %s, swapped with %s."
+msgstr "%s: %s, обмен с «%s»."
+
+# %s is an action ("Jump"): no key is tied to it any more.
+msgid "%s cleared."
+msgstr "%s: очищено."
+
+msgid "Controls reset to defaults."
+msgstr "Управление сброшено."
+
+msgid "D-pad up"
+msgstr "Крестовина вверх"
+
+msgid "D-pad down"
+msgstr "Крестовина вниз"
+
+msgid "D-pad left"
+msgstr "Крестовина влево"
+
+msgid "D-pad right"
+msgstr "Крестовина вправо"
+
+msgid "Left stick up"
+msgstr "Левый стик вверх"
+
+msgid "Left stick down"
+msgstr "Левый стик вниз"
+
+msgid "Left stick left"
+msgstr "Левый стик влево"
+
+msgid "Left stick right"
+msgstr "Левый стик вправо"
+
+msgid "Right stick up"
+msgstr "Правый стик вверх"
+
+msgid "Right stick down"
+msgstr "Правый стик вниз"
+
+msgid "Right stick left"
+msgstr "Правый стик влево"
+
+msgid "Right stick right"
+msgstr "Правый стик вправо"
+
+# A PlayStation button, like the three after it.
+msgid "Cross"
+msgstr "Крестик"
+
+msgid "Circle"
+msgstr "Круг"
+
+msgid "Square"
+msgstr "Квадрат"
+
+msgid "Triangle"
+msgstr "Треугольник"
+
+msgid "Touchpad"
+msgstr "Сенсорная панель"
+
+msgid "Paddle 1"
+msgstr "Лепесток 1"
+
+msgid "Paddle 2"
+msgstr "Лепесток 2"
+
+msgid "Paddle 3"
+msgstr "Лепесток 3"
+
+msgid "Paddle 4"
+msgstr "Лепесток 4"
+
+msgid "Button %d"
+msgstr "Кнопка %d"
+
+msgid "Axis %d %s"
+msgstr "Ось %d %s"
+
+msgid "Left mouse"
+msgstr "Левая кнопка мыши"
+
+msgid "Right mouse"
+msgstr "Правая кнопка мыши"
+
+msgid "Middle mouse"
+msgstr "Средняя кнопка мыши"
+
+msgid "Wheel up"
+msgstr "Колесо вверх"
+
+msgid "Wheel down"
+msgstr "Колесо вниз"
+
+msgid "Wheel left"
+msgstr "Колесо влево"
+
+msgid "Wheel right"
+msgstr "Колесо вправо"
+
+msgid "Mouse %d"
+msgstr "Мышь %d"
+
+msgid "Mouse 4"
+msgstr "Мышь 4"
+
+msgid "Mouse 5"
+msgstr "Мышь 5"

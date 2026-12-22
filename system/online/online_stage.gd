@@ -237,7 +237,7 @@ class Held:
 			visible = is_on()
 			if pause_menu:
 				pause_menu.held = is_on()
-			_words.text = tr("%s paused the game") % by
+			_write()
 
 	var _words := WimiUiFactory.label("", &"TitleLabel", false, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -255,9 +255,17 @@ class Held:
 		var card := PanelContainer.new()
 		card.theme_type_variation = &"CardPanel"
 		center.add_child(card)
+		_words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		card.add_child(_words)
 
 	func _input(event: InputEvent) -> void:
 		if visible and not pause_menu.is_open and event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
 			pause_menu.open()
+
+	func _write() -> void:
+		_words.text = tr("%s paused the game") % by
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_TRANSLATION_CHANGED:
+			_write()

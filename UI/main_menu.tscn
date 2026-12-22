@@ -53,7 +53,7 @@ text = "Play online"
 
 [node name="StageSelect" type="Button" parent="Container/BoxContainer"]
 layout_mode = 2
-text = "Stage Select"
+text = "Stage select"
 
 [node name="Settings" type="Button" parent="Container/BoxContainer"]
 layout_mode = 2

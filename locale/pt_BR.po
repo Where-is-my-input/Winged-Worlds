@@ -1,0 +1,574 @@
+# Winged Worlds in pt_BR. Machine first pass: a native speaker has not read it yet.
+msgid ""
+msgstr ""
+"Project-Id-Version: Winged Worlds\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+msgid "Deaths"
+msgstr "Mortes"
+
+msgid "Game Time"
+msgstr "Tempo de jogo"
+
+msgid "Thank you for playing!"
+msgstr "Obrigado por jogar!"
+
+msgid "Main menu"
+msgstr "Menu principal"
+
+# Goes on with the saved run (Japanese: つづきから).
+msgid "Continue"
+msgstr "Continuar"
+
+# The button that starts the first run; with a run saved it reads "New game", under "Continue".
+msgid "Play"
+msgstr "Jogar"
+
+msgid "Two players"
+msgstr "Dois jogadores"
+
+msgid "Play online"
+msgstr "Jogar online"
+
+msgid "Stage select"
+msgstr "Escolher fase"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "Credits"
+msgstr "Créditos"
+
+msgid "Move: %s"
+msgstr "Mover: %s"
+
+msgid "Jump: %s"
+msgstr "Pular: %s"
+
+# The keys that take one step of a whole tile on the grid, unlike "Move", which is held.
+msgid "Step: %s"
+msgstr "Andar: %s"
+
+msgid "Restart: %s   Pause: %s"
+msgstr "Reiniciar: %s   Pausar: %s"
+
+msgid "Code"
+msgstr "Código"
+
+# In the credits: who drew the game.
+msgid "Art"
+msgstr "Arte"
+
+# B is the controller's button.
+msgid "Esc or B: back"
+msgstr "Esc ou B: voltar"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Sounds"
+msgstr "Sons"
+
+msgid "Pictures"
+msgstr "Imagens"
+
+msgid "Found on OpenGameArt.org"
+msgstr "Encontrados em OpenGameArt.org"
+
+msgid "Made with Godot Engine (MIT)"
+msgstr "Feito com a Godot Engine (MIT)"
+
+msgid "Online play with GodotSteam (MIT)"
+msgstr "Jogo online com o GodotSteam (MIT)"
+
+msgid "New game"
+msgstr "Novo jogo"
+
+msgid "One player"
+msgstr "Um jogador"
+
+msgid "Joining..."
+msgstr "Entrando..."
+
+msgid "Open a game for Steam friends"
+msgstr "Abrir um jogo para amigos da Steam"
+
+msgid "Open a game on this network"
+msgstr "Abrir um jogo nesta rede"
+
+msgid "Looking for open games..."
+msgstr "Procurando jogos abertos..."
+
+# The other PC's IP address, inside the empty field.
+msgid "Address"
+msgstr "Endereço"
+
+msgid "Join"
+msgstr "Entrar"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Invite a friend"
+msgstr "Convidar um amigo"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+# The two players change places: who had the side view has the grid.
+msgid "Swap worlds"
+msgstr "Trocar de mundo"
+
+# Out of the game with the other player.
+msgid "Leave"
+msgstr "Sair"
+
+# Under the player's own name: this world is yours.
+msgid "You"
+msgstr "Você"
+
+# Asked of both players once they are in.
+msgid "Ready?"
+msgstr "Tudo pronto?"
+
+# %s is a player's name: the host decides, wait for them.
+msgid "%s starts the game"
+msgstr "%s começa o jogo"
+
+# The name of a player without Steam.
+msgid "Player %d"
+msgstr "Jogador %d"
+
+msgid "Waiting for the other player.\nThis PC's address: %s"
+msgstr "Esperando o outro jogador.\nEndereço deste PC: %s"
+
+msgid "Write the other PC's address first."
+msgstr "Primeiro escreva o endereço do outro PC."
+
+msgid "Steam's window didn't open. Friends can also join from your name in their friends list."
+msgstr "A janela da Steam não abriu. Seus amigos também podem entrar pelo seu nome na lista de amigos deles."
+
+# %s is a player's name.
+msgid "Join %s"
+msgstr "Entrar no jogo de %s"
+
+# %s is an IP address.
+msgid "Join the game at %s"
+msgstr "Entrar no jogo em %s"
+
+# %s is a controller: "Controller 1".
+msgid "%s is unplugged"
+msgstr "%s desconectado"
+
+# The title of the pause menu.
+msgid "Paused"
+msgstr "Pausado"
+
+# Closes the pause menu.
+msgid "Resume"
+msgstr "Voltar ao jogo"
+
+# The stage from its start, not the whole run.
+msgid "Restart"
+msgstr "Reiniciar"
+
+# A button: go on with these two players.
+msgid "Ready"
+msgstr "Pronto"
+
+msgid "Press a key or a button"
+msgstr "Aperte uma tecla ou um botão"
+
+msgid "To share the keyboard, press a key twice. Esc or B takes it back."
+msgstr "Para dividir o teclado, aperte uma tecla duas vezes. Esc ou B desfaz."
+
+msgid "Move left"
+msgstr "Mover à esquerda"
+
+msgid "Move right"
+msgstr "Mover à direita"
+
+msgid "Jump"
+msgstr "Pular"
+
+msgid "Step up"
+msgstr "Andar para cima"
+
+msgid "Step down"
+msgstr "Andar para baixo"
+
+msgid "Step left"
+msgstr "Andar à esquerda"
+
+msgid "Step right"
+msgstr "Andar à direita"
+
+msgid "Pause"
+msgstr "Pausar"
+
+# The volume of all sound together.
+msgid "Everything"
+msgstr "Tudo"
+
+msgid "Sound effects"
+msgstr "Efeitos sonoros"
+
+# The half seen from the side, where the light character jumps. Its other half is "Grid".
+msgid "Side view"
+msgstr "Visão lateral"
+
+# The half seen from above, played tile by tile. Its other half is "Side view".
+msgid "Grid"
+msgstr "Grade"
+
+# A heading in Controls, over Restart and Pause.
+msgid "Game"
+msgstr "Jogo"
+
+msgctxt "key"
+msgid "Space"
+msgstr "Espaço"
+
+msgctxt "key"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "key"
+msgid "Escape"
+msgstr "Esc"
+
+# The arrow key, as the ones after it are keys.
+msgctxt "key"
+msgid "Up"
+msgstr "Cima"
+
+msgctxt "key"
+msgid "Down"
+msgstr "Baixo"
+
+msgctxt "key"
+msgid "Left"
+msgstr "Esquerda"
+
+msgctxt "key"
+msgid "Right"
+msgstr "Direita"
+
+msgctxt "key"
+msgid "Shift"
+msgstr "Shift"
+
+msgctxt "key"
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgctxt "key"
+msgid "Backspace"
+msgstr "Backspace"
+
+msgctxt "key"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "key"
+msgid "Insert"
+msgstr "Insert"
+
+msgctxt "key"
+msgid "Home"
+msgstr "Home"
+
+msgctxt "key"
+msgid "End"
+msgstr "End"
+
+msgctxt "key"
+msgid "PageUp"
+msgstr "Page Up"
+
+msgctxt "key"
+msgid "PageDown"
+msgstr "Page Down"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "Controller %d"
+msgstr "Controle %d"
+
+msgid "D-pad"
+msgstr "Direcional"
+
+msgid "No answer from that game."
+msgstr "Esse jogo não respondeu."
+
+msgid "That game already has two players."
+msgstr "Esse jogo já tem dois jogadores."
+
+msgid "That game is another version. Update both and try again."
+msgstr "Esse jogo é de outra versão. Atualize os dois e tente de novo."
+
+msgid "That game isn't open to you."
+msgstr "Esse jogo não está aberto para você."
+
+msgid "That game is over."
+msgstr "Esse jogo já acabou."
+
+msgid "Your Steam account can't join games yet."
+msgstr "Sua conta da Steam ainda não pode entrar em jogos."
+
+msgid "Someone in that game has blocked you."
+msgstr "Alguém nesse jogo bloqueou você."
+
+msgid "You've blocked someone in that game."
+msgstr "Você bloqueou alguém nesse jogo."
+
+msgid "Too many tries. Wait a moment, then try again."
+msgstr "Tentativas demais. Espere um pouco e tente de novo."
+
+msgid "Steam isn't available."
+msgstr "A Steam não está disponível."
+
+msgid "Steam isn't running."
+msgstr "A Steam não está aberta."
+
+msgid "Steam needs updating."
+msgstr "A Steam precisa ser atualizada."
+
+msgid "Not logged in to Steam."
+msgstr "Você não entrou na sua conta da Steam."
+
+msgid "Steam could not open the game (error %d)."
+msgstr "A Steam não conseguiu abrir o jogo (erro %d)."
+
+msgid "Steam could not join that game (error %d)."
+msgstr "A Steam não conseguiu entrar nesse jogo (erro %d)."
+
+msgid "Steam didn't answer. Try again."
+msgstr "A Steam não respondeu. Tente de novo."
+
+msgid "Opening the game..."
+msgstr "Abrindo o jogo..."
+
+msgid "Connected."
+msgstr "Conectado."
+
+msgid "Invite friends with the button, or from Steam's friends list."
+msgstr "Convide amigos pelo botão ou pela lista de amigos da Steam."
+
+msgid "Leave this game first."
+msgstr "Saia deste jogo primeiro."
+
+msgid "Could not open a game on this network."
+msgstr "Não foi possível abrir um jogo nesta rede."
+
+msgid "Could not connect."
+msgstr "Não foi possível conectar."
+
+msgid "The connection was lost."
+msgstr "A conexão caiu."
+
+msgid "The other player ended the game."
+msgstr "O outro jogador encerrou o jogo."
+
+# Stands for a player whose name isn't known.
+msgid "Someone"
+msgstr "Alguém"
+
+# What Steam shows friends under the player's name.
+msgid "Playing for two"
+msgstr "Jogando a dois"
+
+# %s is a player's name.
+msgid "%s left"
+msgstr "%s saiu"
+
+msgid "%s paused the game"
+msgstr "%s pausou o jogo"
+
+msgid "General"
+msgstr "Geral"
+
+msgid "Audio"
+msgstr "Áudio"
+
+msgid "Display"
+msgstr "Vídeo"
+
+msgid "Controls"
+msgstr "Controles"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "System language"
+msgstr "Idioma do sistema"
+
+msgid "Window mode"
+msgstr "Modo de janela"
+
+msgid "Windowed"
+msgstr "Em janela"
+
+msgid "Borderless fullscreen"
+msgstr "Tela cheia sem bordas"
+
+msgid "Exclusive fullscreen"
+msgstr "Tela cheia exclusiva"
+
+msgid "Vertical sync"
+msgstr "Sincronização vertical"
+
+msgid "Frame rate limit"
+msgstr "Limite de quadros"
+
+msgid "Unlimited"
+msgstr "Sem limite"
+
+# A column's heading: what the keys beside it do.
+msgid "Action"
+msgstr "Ação"
+
+msgid "Keyboard / mouse"
+msgstr "Teclado / mouse"
+
+msgid "Controller"
+msgstr "Controle"
+
+msgid "Reset controls to defaults"
+msgstr "Restaurar controles padrão"
+
+msgid "No controller detected."
+msgstr "Nenhum controle detectado."
+
+msgid "Controller: %s"
+msgstr "Controle: %s"
+
+msgid "Controllers: %d connected"
+msgstr "Controles conectados: %d"
+
+msgid "Select to rebind; right-click or Delete to clear"
+msgstr "Selecione para trocar; botão direito ou Delete para limpar"
+
+msgid "Select a binding, then press the new input."
+msgstr "Selecione um comando e aperte a nova tecla ou botão."
+
+msgid "Press a key or mouse button for %s. Esc or a controller button cancels."
+msgstr "Aperte uma tecla ou botão do mouse para “%s”. Esc ou um botão do controle cancela."
+
+msgid "Press a controller button, trigger or stick for %s. Esc or a mouse click cancels."
+msgstr "Aperte um botão, gatilho ou analógico do controle para “%s”. Esc ou um clique do mouse cancela."
+
+# The action, its new key, and the action that got the old key.
+msgid "%s: %s, swapped with %s."
+msgstr "%s: %s, trocado com %s."
+
+# %s is an action ("Jump"): no key is tied to it any more.
+msgid "%s cleared."
+msgstr "%s: comando removido."
+
+msgid "Controls reset to defaults."
+msgstr "Controles padrão restaurados."
+
+msgid "D-pad up"
+msgstr "Direcional: cima"
+
+msgid "D-pad down"
+msgstr "Direcional: baixo"
+
+msgid "D-pad left"
+msgstr "Direcional: esquerda"
+
+msgid "D-pad right"
+msgstr "Direcional: direita"
+
+msgid "Left stick up"
+msgstr "Analógico esq.: cima"
+
+msgid "Left stick down"
+msgstr "Analógico esq.: baixo"
+
+msgid "Left stick left"
+msgstr "Analógico esq.: esquerda"
+
+msgid "Left stick right"
+msgstr "Analógico esq.: direita"
+
+msgid "Right stick up"
+msgstr "Analógico dir.: cima"
+
+msgid "Right stick down"
+msgstr "Analógico dir.: baixo"
+
+msgid "Right stick left"
+msgstr "Analógico dir.: esquerda"
+
+msgid "Right stick right"
+msgstr "Analógico dir.: direita"
+
+# A PlayStation button, like the three after it.
+msgid "Cross"
+msgstr "Xis"
+
+msgid "Circle"
+msgstr "Bolinha"
+
+msgid "Square"
+msgstr "Quadrado"
+
+msgid "Triangle"
+msgstr "Triângulo"
+
+msgid "Touchpad"
+msgstr "Touchpad"
+
+msgid "Paddle 1"
+msgstr "Paleta 1"
+
+msgid "Paddle 2"
+msgstr "Paleta 2"
+
+msgid "Paddle 3"
+msgstr "Paleta 3"
+
+msgid "Paddle 4"
+msgstr "Paleta 4"
+
+msgid "Button %d"
+msgstr "Botão %d"
+
+msgid "Axis %d %s"
+msgstr "Eixo %d %s"
+
+msgid "Left mouse"
+msgstr "Botão esquerdo do mouse"
+
+msgid "Right mouse"
+msgstr "Botão direito do mouse"
+
+msgid "Middle mouse"
+msgstr "Botão do meio do mouse"
+
+msgid "Wheel up"
+msgstr "Roda para cima"
+
+msgid "Wheel down"
+msgstr "Roda para baixo"
+
+msgid "Wheel left"
+msgstr "Roda para a esquerda"
+
+msgid "Wheel right"
+msgstr "Roda para a direita"
+
+msgid "Mouse %d"
+msgstr "Mouse %d"
+
+msgid "Mouse 4"
+msgstr "Mouse 4"
+
+msgid "Mouse 5"
+msgstr "Mouse 5"

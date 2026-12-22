@@ -37,6 +37,7 @@ func name_players(names: Array) -> void:
 		var label := WimiUiFactory.label(text, &"", false, HORIZONTAL_ALIGNMENT_CENTER)
 		label.add_theme_constant_override("outline_size", 8)
 		label.add_theme_color_override("font_outline_color", Color("0c0a14"))
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		label.size.x = 240.0
 		add_child(label)
 		_names.append(label)
