@@ -77,44 +77,33 @@ layout_mode = 2
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
 layout_mode = 2
 
-[node name="Label5" type="Label" parent="HBoxContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "OpenGameArt Assets:"
-horizontal_alignment = 1
-
 [node name="Label" type="Label" parent="HBoxContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Tileset
-Dungeon tileset - adythewolf"
+theme_override_font_sizes/font_size = 20
+text = "Music
+Beauty of Chaos - grindhold (CC BY-SA 3.0)
+Puzzle tune 1 - rezoner (CC BY 3.0)
+8bit2 - fr4s
+
+Sounds
+Platformer Jumping Sounds - dklon (CC BY 3.0)
+Key Jiggle - spookymodem (CC BY 3.0)
+Mutant Death - Gobusto (CC BY-SA 3.0)
+bomb_explosion_8bit - Luke.RUSTLTD (CC0)
+
+Pictures
+TX Bullet - Gumichan01 (CC BY-SA 3.0)
+Dungeon tileset - adythewolf (CC0)
+
+Found on OpenGameArt.org
+Made with Godot Engine (MIT)
+godotengine.org/license"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="HBoxContainer/VBoxContainer"]
+[node name="back" type="Label" parent="HBoxContainer/VBoxContainer3"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Music:
-Dark Ambient - ahratmihmet
-Beauty of Chaos - grindhold
-Concentration - JSKNYC
-Puzzle tune 1 - rezoner"
-horizontal_alignment = 1
-
-[node name="Label3" type="Label" parent="HBoxContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "SFX:
-Platformer Jumping Sounds - dklon
-bomb_explosion_8bit - Luke.RUSTLTD
-Key Jiggle - spookymodem"
-horizontal_alignment = 1
-
-[node name="Label4" type="Label" parent="HBoxContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Sprite:
-TX Bullet - Gumichan01
-Mutant Death - Gobusto"
+theme_override_font_sizes/font_size = 20
+text = "Esc or B: back"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="."]
