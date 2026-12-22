@@ -10,14 +10,20 @@ taken in. So save, then say so.
 
 **The game**
 - [The whole roadmap](ROADMAP.md#work-queue-ranked-21-december-2026) (the order). One choice:
-  - The order in the roadmap is a first draft. Is it right, or what comes first?
+  - Tier A is built. Is the order from tier B on right, or what comes first?
 
 **Tier A**
-- [N4](ROADMAP.md#n4) (stage select). Two choices:
+- [N4](docs/roadmap-built.md#n4-stage-select-works-on-a-controller-and-lists-only-real-stages) (stage select). Two choices:
   - `stage_1` was made but the game starts on `stage_2`. Was it left out on purpose, or should it come back?
   - Should stage select open stages as they are reached, rather than all of them after finishing the game?
-- [N5](ROADMAP.md#n5) (deaths). One choice:
-  - Restarting with R counts as a death today. Should it?
+- [N5](docs/roadmap-built.md#n5-one-death-counts-once) (deaths). One choice:
+  - Restarting, with R or from the pause menu, counts as a death. Should it?
+- [N6](docs/roadmap-built.md#n6-the-clock-shows-the-right-time) (the clock). One choice:
+  - It stops in the pause menu and while a stage loads: fine?
+- [N11](docs/roadmap-built.md#n11-credits-complete-with-licences) (what the game can be sold with). Three things only you can settle:
+  - Where did the menu music, `fr4s - 8bit2.mp3`, come from? With no source it has to be replaced before the game is sold.
+  - Are the door, key, trap, turret, goal and duck pictures Makaai's, or from elsewhere?
+  - Does Makaai agree to the game being sold with their characters and logo?
 
 **Tier C**
 - [N13](ROADMAP.md#n13) (a better-looking game). Three choices:

@@ -11,14 +11,14 @@ What is planned for Winged Worlds, roughly in order. This file is updated as ite
 
 What's waiting on you, then the work queue, ranked in tiers A to E.
 
-Built items' notes will be kept in `docs/roadmap-built.md`, in this file's order: each leaves a
-one-line stub here that links to them.
+Built items' notes are kept in [docs/roadmap-built.md](docs/roadmap-built.md), in this file's order: each
+leaves a one-line stub here that links to them.
 
 Size: **S** is up to a day, **M** a few days, **L** a week or more.
 
 ### Waiting on you
-The questions for you are in [QUESTIONS.md](QUESTIONS.md). Answer there. **Nothing is built until
-you have ranked this list:** it is a first draft from a survey of the game.
+The questions for you are in [QUESTIONS.md](QUESTIONS.md). Answer there. You had tier A started as
+listed on 21 December 2026; the order from tier B on is still a first draft for you to change.
 
 **Where the game is going (your answer, 21 December 2026):** "grow and sell". It is no longer only a
 jam entry: it grows into a game to be sold.
@@ -31,7 +31,7 @@ Fixes and improvements come first; new features come last.
 **Claiming.** Before starting an item, add `(being built: <name>)` to its line under **Open
 items**, commit and push. Skip items already marked.
 
-**The version** (project.godot's `application/config/version`, which N1 adds) goes up with every
+**The version** (project.godot's `application/config/version`) goes up with every
 landing on main: a new feature raises the middle number and sets the last to 0; a fix or a small
 change raises the last. Docs-only and test-only changes don't bump.
 
@@ -42,15 +42,6 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 #### Open items
 
 **Tier A**
-- N1 (S) - move the project to Godot 4.8
-- N2 (S) - first tests: every stage opens and stage 2 can be finished (after N1)
-- N3 (M) - a pause menu, and a way out of a stage (after N1)
-- N4 (S) - stage select works on a controller and lists only real stages (after N1)
-- N5 (S) - one death counts once
-- N6 (S) - the clock shows the right time
-- N7 (S) - clear out debug leftovers and error spam (after N3)
-- N11 (S) - credits complete, with licences that allow selling, and a game over that says how to leave
-- N15 (S) - a Windows build (after N1)
 
 **Tier B**
 - N8 (S) - progress and colours are kept between sessions (after N4)
@@ -78,56 +69,15 @@ N14 a new feature (D).
 new, and N11 moved from B to A: what can't be sold has to be known before new art is made.
 
 #### A. Top priority: performance, bugs and broken controls
-- <a id="n1"></a>N1. **Move the project to Godot 4.8 (S).** Added 21 December 2026, from the survey.
-  - It is marked 4.3. A scratch copy imported on 4.8 without errors, all 20 stage scenes opened, and
-    stage 2 was finished on a controller into the next one. So this is an update, not a repair.
-  - Commit the rewritten import files and the new `.uid` files, ignore `build/`, add the version
-    number, and check that the Web export still builds and runs (not tried in the survey).
-  - **Done when:** opening the project on 4.8 changes no files, and the web build plays.
-- <a id="n2"></a>N2. **First tests (S).** Added 21 December 2026, from the survey. There are none.
-  - With `wimi_test`: every stage opens with both characters and no errors; stage 2 is finished by
-    simulated input, moving both worlds in turn; a jump flips the grid's blocks and a step flips
-    the platforms; a death restarts both worlds.
-  - **Done when:** one command runs them, and a broken stage fails it.
-- <a id="n3"></a>N3. **A pause menu, and a way out of a stage (M).** Added 21 December 2026, from the survey.
-  - Once a stage starts there is no pause and no way back to the menu: Esc and Start do nothing.
-  - Resume, restart, stage select and main menu, on keyboard and controller. Modules: `wimi_ui`,
-    `wimi_input`.
-  - **Done when:** Esc or Start pauses any stage, and every choice works on a controller.
-- <a id="n4"></a>N4. **Stage select works on a controller and lists only real stages (S).** Added 21 December 2026, from the survey.
-  - Nothing has focus when it opens, so a controller can't use it at all, and there is no way back.
-  - The slider goes from 0 to 20, but only 0 to 18 are stages: 19 opens the game over screen, and
-    20 does by the same rule.
-  - It doesn't reset the clock or the deaths, so a run from here shows the wrong totals.
-  - **Done when:** a controller can pick any stage, start it and go back, and stages count from 1.
-- <a id="n5"></a>N5. **One death counts once (S).** Added 21 December 2026, from the survey.
-  - Three restarts close together (R pressed fast, or two hits at once) count three deaths and
-    restart the stage three times over.
-  - **Done when:** a restart already under way ignores new ones, with a test.
-- <a id="n6"></a>N6. **The clock shows the right time (S).** Added 21 December 2026, from the survey.
-  - Hours are divided by 60 once too often: at 1h01m01s it reads 0 hours.
-  - Hundredths are printed as thousandths: 2.46 seconds shows as 02.046.
-  - `wimi_debug` has an in-game timer with its label. Decide there whether loading time counts.
-  - **Done when:** a test checks both cases.
-- <a id="n7"></a>N7. **Clear out debug leftovers and error spam (S).** Added 21 December 2026, from the survey.
-  - P pauses and N steps one frame in the last stage (and in `stage_1`): the debugger was left in.
-  - The main menu writes every key press and mouse move to the log.
-  - Stages 9 and 19 use moving platforms that don't move, and log hundreds of errors a second.
-    They need a still platform there.
-  - **Done when:** a full run leaves a clean log.
-
-- <a id="n11"></a>N11. **Credits complete, with licences (S).** Added 21 December 2026, from the survey.
-  - The menu music, `fr4s - 8bit2.mp3`, isn't in the credits. "Dark Ambient" and "Concentration"
-    are, but no file has those names. No licence is written down for anything.
-  - Write `CREDITS.md`, match every file to its source, and list what can't be traced for you.
-  - The game over screen leaves only with Esc, X, Backspace or B, and doesn't say so.
-  - **Raised to tier A (21 December 2026):** the game is to be sold, so every file needs a licence that
-    allows it. The jam's card images on the menu go too, and anything that can't be sold is replaced.
-  - **Done when:** every asset has a source and a licence, or is on a list for you.
-- <a id="n15"></a>N15. **A Windows build (S).** Added 21 December 2026, from your answer: "grow and sell".
-  - The only export preset is Web. Add a Windows one, with its icon and version, and check the pack with
-    `wimi_release`. Nothing is uploaded: the store page, the price and the dates are yours.
-  - **Done when:** the exported game plays from menu to game over outside the editor.
+- <a id="n1"></a>N1. Move the project to Godot 4.8. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n1-move-the-project-to-godot-48)).
+- <a id="n2"></a>N2. First tests. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n2-first-tests)).
+- <a id="n3"></a>N3. A pause menu, and a way out of a stage. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n3-a-pause-menu-and-a-way-out-of-a-stage)).
+- <a id="n4"></a>N4. Stage select works on a controller and lists only real stages. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n4-stage-select-works-on-a-controller-and-lists-only-real-stages)).
+- <a id="n5"></a>N5. One death counts once. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n5-one-death-counts-once)).
+- <a id="n6"></a>N6. The clock shows the right time. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n6-the-clock-shows-the-right-time)).
+- <a id="n7"></a>N7. Clear out debug leftovers and error spam. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n7-clear-out-debug-leftovers-and-error-spam)).
+- <a id="n11"></a>N11. Credits complete, with licences. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n11-credits-complete-with-licences)).
+- <a id="n15"></a>N15. A Windows build. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n15-a-windows-build)).
 
 #### B. Small improvements
 - <a id="n8"></a>N8. **Progress and colours are kept between sessions (S).** Added 21 December 2026, from the survey.
