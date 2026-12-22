@@ -9,27 +9,32 @@ committed: the questions of items landed meanwhile wait, and are added once your
 taken in. So save, then say so.
 
 **Tier A**
-- [N11](docs/roadmap-built.md#n11-credits-complete-with-licences) (what the game can be sold with). Three things only you can settle:
-  - Where did the menu music, `fr4s - 8bit2.mp3`, come from? With no source it has to be replaced before the game is sold.
-  - Are the door, key, trap, turret, goal and duck pictures Makaai's, or from elsewhere?
-    - **Your answer (22 December 2026):** They were mine, Makaai made the characters
-  - Does Makaai agree to the game being sold with their characters and logo?
-  - **Your answer (22 December 2026):** Remove all third party assets, beside's Makaai's
-
-**Tier B**
-- [N9](docs/roadmap-built.md#n9-the-settings-menu) (the settings menu). One choice:
-  - Which languages should the game be sold in? It has English only today, and little text.
-    - **Your answer (22 December 2026):** All most popular steam languages
+- [N11](docs/roadmap-built.md#n11-credits-complete-with-licences) (what the game can be sold with). One thing only you can settle:
+  - Makaai's characters and logo stay, as you said. Has Makaai agreed to them being in a game that is sold?
+- [N21](ROADMAP.md#n21) (the menu music). Do you want to make this track in Suno? It plays on the main menu, stage select and settings, and
+  loops, about 1:30. It should feel calm and a little mysterious: two worlds waiting. It replaces a simple tune made by a script. Save it as
+  `assets/sound/music/menu.mp3`.
+  - Prompt: `instrumental chiptune, calm and mysterious, 80 bpm, minor key with a hopeful lift, music box lead over soft square-wave pads, gentle triangle bass, light bells answering a dark low melody, seamless loop, no vocals, no drums`
+- [N21](ROADMAP.md#n21) (stage music, first track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two,
+  and loops, about 2 minutes. It should help thinking: light, curious, never tiring. It replaces a simple tune made by a script. Save it as
+  `assets/sound/music/stage_1.mp3`.
+  - Prompt: `instrumental chiptune puzzle game music, light and curious, 100 bpm, plucky square-wave arpeggios, soft triangle bass, airy sky feeling, minimal percussion, simple memorable melody, seamless loop, no vocals`
+- [N21](ROADMAP.md#n21) (stage music, second track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two,
+  and loops, about 2 minutes. It is the dark world's side: deep and starry, tense but not scary. It replaces a simple tune made by a script.
+  Save it as `assets/sound/music/stage_2.mp3`.
+  - Prompt: `instrumental chiptune puzzle game music, dark and starry, 90 bpm, minor key, low pulsing square bass, sparse echoing bells, slow mysterious melody, dungeon at night, subtle percussion, seamless loop, no vocals`
+- [N21](ROADMAP.md#n21) (stage music, third track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two,
+  and loops, about 2 minutes. It is both worlds together: a bright tune and a dark one answering each other. It replaces a simple tune made by
+  a script. Save it as `assets/sound/music/stage_3.mp3`.
+  - Prompt: `instrumental chiptune puzzle game music, two melodies in dialogue, one bright and high, one dark and low, 110 bpm, call and response, square and triangle waves, playful but focused, light drums, seamless loop, no vocals`
 
 **Tier C**
-- [N13](docs/roadmap-built.md#n13-a-better-looking-game) (the new look). One choice:
-  - Should the menus get a pixel font too? They use the engine's smooth one. A free font would have to be downloaded: say yes and I will bring you names, sizes and licences to pick from.
-    - **Your answer (22 December 2026):** Yes
+- [N23](ROADMAP.md#n23) (the menus' pixel font). Which one may I download? All three are free to sell with under the SIL Open Font License 1.1:
+  - **Fusion Pixel 12px, proportional** (TakWolf, github.com/TakWolf/fusion-pixel-font, the 51 MB `ttf` zip). My pick: one look for all twelve languages, Chinese, Japanese and Korean included. Only the languages' own files would go in the game.
+  - **Pixelify Sans** (Google Fonts): rounder and more playful, but it has no Chinese, Japanese or Korean, so those would need Fusion Pixel beside it.
+  - **Galmuri** (quiple, github.com/quiple/galmuri, a 20 MB zip): made for Korean first; the other languages would need checking.
 
 **Tier D**
-- [N14](docs/roadmap-built.md#n14-online-multiplayer) (two players on one PC). One choice:
-  - Should two players have a saved run of their own? Now Continue goes on with the same run, alone or together, and the stages reached are shared.
-    - **Your answer (22 December 2026):** Shared
 - [N14](docs/roadmap-built.md#n14-online-multiplayer) (online play). Two choices:
   - A real test needs two PCs with two Steam accounts. Can you try it with a friend?
   - Until the game has a Steam AppID of its own, friends see "Spacewar" while it is open. Do you want one (Steam charges a fee per game) before showing online play to others?

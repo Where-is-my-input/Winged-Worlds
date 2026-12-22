@@ -292,7 +292,7 @@ order, with what was built.
     - **Tests:** `two_players_test.gd`, 17 tests, one finishing a stage on two controllers. Built by Opus 5.6 in the
       owner's session; an Opus review at high effort found ten problems, all fixed.
     - **Try by hand:** real controllers, one pulled out in the middle of a stage.
-    - **For you to decide:** whether two players share the solo game's saved run (they do now).
+    - **Your answer (22 December 2026):** "Shared". Two players go on sharing the solo game's saved run.
   - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
   - **Done when:** two PCs finish the game together.
   - ✅ **Phases b, c and d built (22 December 2026): online play.** **Play online** on the main menu opens a game for

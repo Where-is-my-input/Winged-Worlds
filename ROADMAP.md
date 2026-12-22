@@ -42,10 +42,13 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 #### Open items
 
 **Tier A**
+- N21 (M) - no third-party sounds, music or tiles
 
 **Tier B**
+- N22 (M) - the game in the most used Steam languages
 
 **Tier C**
+- N23 (S) - a pixel font for the menus (after N22, waiting on which font)
 
 **Tier D**
 
@@ -67,6 +70,8 @@ restarting counts as a death, as it is.
 
 **Added 21 December 2026, from the dashboard:** N20, full animations for the two characters (C). You picked N14 to go first.
 
+**Added 22 December 2026, from your answers:** N21, N22 and N23. Two players keep sharing the solo game's run, as it is.
+
 #### A. Top priority: performance, bugs and broken controls
 - <a id="n1"></a>N1. Move the project to Godot 4.8. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n1-move-the-project-to-godot-48)).
 - <a id="n2"></a>N2. First tests. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n2-first-tests)).
@@ -78,6 +83,14 @@ restarting counts as a death, as it is.
 - <a id="n11"></a>N11. Credits complete, with licences. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n11-credits-complete-with-licences)).
 - <a id="n15"></a>N15. A Windows build. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n15-a-windows-build)).
 
+- <a id="n21"></a>N21. **No third-party sounds, music or tiles (M).** Added 22 December 2026, from your answer on N11: "Remove all third
+  party assets, beside's Makaai's".
+  - Out: every sound effect, the four music tracks, the dungeon tileset and the jam's cards, with their credits.
+  - In their place, sounds and simple music made by the game's own scripts. The music is a stand-in until you bring tracks.
+  - Makaai's logo and characters stay. The other old pictures were yours ("They were mine") and left the game in N19.
+  - The engine and GodotSteam (online play) stay: they are software the game runs on, and their credits stay with them.
+  - **Done when:** nothing in the repo or a build was made by anyone but you, Makaai or the game's scripts, bar that software.
+
 #### B. Small improvements
 - <a id="n8"></a>N8. Progress and colours are kept between sessions. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n8-progress-and-colours-are-kept-between-sessions)).
 - <a id="n9"></a>N9. The settings menu. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n9-the-settings-menu)).
@@ -86,11 +99,21 @@ restarting counts as a death, as it is.
 - <a id="n17"></a>N17. Stages open as they are reached. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n17-stages-open-as-they-are-reached)).
 - <a id="n18"></a>N18. The clock stops only while loading. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n18-the-clock-stops-only-while-loading)).
 
+- <a id="n22"></a>N22. **The game in the most used Steam languages (M).** Added 22 December 2026, from your answer on N9: "All most popular
+  steam languages".
+  - English, Simplified and Traditional Chinese, Russian, Spanish, Brazilian Portuguese, German, Japanese, French, Polish, Turkish
+    and Korean. The game starts in the system's language, and Settings changes it.
+  - **Done when:** every text shows, and fits, in all twelve.
+
 #### C. Bigger improvements
 - <a id="n13"></a>N13. A better-looking game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n13-a-better-looking-game)).
 - N19. The old pictures leave the game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n19-the-old-pictures-leave-the-game)).
 
 - N20. The characters have full animations. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n20-the-characters-have-full-animations)).
+
+- <a id="n23"></a>N23. **A pixel font for the menus (S).** Added 22 December 2026, from your answer on N13: "Yes".
+  - It has to be downloaded, so you pick it first (in QUESTIONS.md). It must cover the twelve languages of N22.
+  - **Done when:** every menu and hint uses it, sharp at every window size, in every language.
 
 #### D. New features (last)
 - N14. Online multiplayer. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n14-online-multiplayer)).
