@@ -129,6 +129,7 @@ order, with what was built.
     - Stages are kept by name in `user://progress.json` (`system/progress.gd`, on `wimi_storage` 1.8.0), so a
       new order does not move the player. A broken file falls back to its backup, or starts afresh.
     - **Tests:** `progress_test.gd`.
+    - Checked in a browser too: the first stage finished, the page reloaded, and Continue was there.
     - **Try by hand:** close the window in the middle of a stage, open the game again and continue.
 
 ### N9. The settings menu
