@@ -49,7 +49,7 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 - N20 (M) - the characters have full animations
 
 **Tier D**
-- N14 (L) - online multiplayer (being built: Claude, phase a, two players on one PC)
+- N14 (L) - online multiplayer (phase a, two players on one PC, built; b, over a network, is next)
 - N16 (L) - more stages
 
 **Tier E**
@@ -112,6 +112,21 @@ restarting counts as a death, as it is.
     single-player: "Fine". Two players on the same PC first: "yes".
   - Phases, to be split when it starts: **a.** two players on one PC; **b.** the same over a network;
     **c.** Steam lobbies and invites; **d.** disconnects, restarts and stage changes.
+  - ✅ **Phase a built (22 December 2026): two players on one PC.** **Two players** on the main menu opens a join
+    screen: whoever presses first takes the light world, the next one the dark world; they can swap. It works with
+    two controllers, a controller and the keyboard, or both on the keyboard, on Windows and on the web.
+    - With a controller each, A jumps and the grid takes the D-pad or either stick. Each device moves only its own
+      world; either player can pause and restart. **One player** on the menu goes back.
+    - An unplugged controller pauses the game and says whose it is; it plays on when plugged in again.
+    - Any controller's stick now walks the menus, not only the first controller's.
+    - **How:** `system/players.gd` (`Global.players`) gives each world `seat_*` actions tied to its player's device.
+      Characters read `Global.players.action()`, which phase b can feed from the network. Module: `wimi_input`
+      (the pad registry).
+    - **The numbers:** one player is as before: 2,326 replayed states, none different.
+    - **Tests:** `two_players_test.gd`, 17 tests, one finishing a stage on two controllers. Built by Opus 5.6 in the
+      owner's session; an Opus review at high effort found ten problems, all fixed.
+    - **Try by hand:** real controllers, one pulled out in the middle of a stage.
+    - **For you to decide:** whether two players share the solo game's saved run (they do now).
   - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
   - **Done when:** two PCs finish the game together.
 

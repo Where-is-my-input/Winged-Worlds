@@ -55,8 +55,14 @@ func resume() -> void:
 	if not visible:
 		return
 	visible = false
+	var losses := Global.players.losses
 	while MOVES.any(func(action: StringName) -> bool: return Input.is_action_pressed(Global.players.action(action))):
 		await get_tree().process_frame
+	if Global.players.losses != losses:
+		# A controller went while waiting.
+		visible = true
+		_resume.grab_focus()
+		return
 	is_open = false
 	get_tree().paused = false
 

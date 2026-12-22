@@ -8,6 +8,9 @@ const MODIFIERS: Array[Key] = [KEY_ALT, KEY_SHIFT, KEY_CTRL, KEY_META]
 ## The devices that joined, the first in the side view.
 var joined: Array[String] = []
 
+## Whether the first to join sits on the grid.
+var _swapped := false
+var _focus := WimiFocus.new()
 var _who: Array[Label] = []
 var _how: Array[Label] = []
 var _ready_button: Button
@@ -54,21 +57,21 @@ func _ready() -> void:
 	_ready_button = _button(row, "Ready", _go_on)
 	_swap = _button(row, "Swap worlds", _swap_worlds)
 	_back = _button(row, "Back", _leave)
-	var focus := WimiFocus.new()
-	focus.grab_focus = false
-	focus.root = self
-	add_child(focus)
-	Global.players.changed.connect(_show)
+	_focus.grab_focus = false
+	_focus.root = self
+	add_child(_focus)
+	Global.players.changed.connect(_drop_unplugged)
 	_show()
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if _undoes(event):
 		get_viewport().set_input_as_handled()
 		if joined.is_empty():
 			_leave()
 		else:
-			joined.pop_back()
+			joined.remove_at(0 if _swapped else joined.size() - 1)
+			_swapped = false
 			_show()
 		return
 	if joined.size() == 2 or not _joins(event):
@@ -82,6 +85,15 @@ func _input(event: InputEvent) -> void:
 	_show()
 
 
+## Only Esc and B: any other key or button joins, those that go back elsewhere too.
+static func _undoes(event: InputEvent) -> bool:
+	if not event.is_pressed() or event.is_echo():
+		return false
+	var key := event as InputEventKey
+	var button := event as InputEventJoypadButton
+	return (key and key.keycode == KEY_ESCAPE) or (button and button.button_index == JOY_BUTTON_B)
+
+
 static func _joins(event: InputEvent) -> bool:
 	if not event.is_pressed() or event.is_echo():
 		return false
@@ -89,6 +101,12 @@ static func _joins(event: InputEvent) -> bool:
 	if key:
 		return not key.alt_pressed and not key.keycode in MODIFIERS
 	return event is InputEventJoypadButton
+
+
+func _drop_unplugged() -> void:
+	joined = joined.filter(Global.players.is_here)
+	_swapped = _swapped and joined.size() == 2
+	_show()
 
 
 func _show() -> void:
@@ -102,7 +120,9 @@ func _show() -> void:
 		else:
 			_who[i].text = tr("Press a key or a button") if i == joined.size() else "..."
 			_how[i].text = ""
-	_hint.text = tr("Ready?") if all else tr("To share the keyboard, press a key twice.")
+	_hint.text = tr("Ready?") if all else tr("To share the keyboard, press a key twice. Esc or B takes it back.")
+	# Until both are in, its buttons (LB, RB, A) join like any other.
+	_focus.handles_input = all
 	for button: Button in [_ready_button, _swap, _back]:
 		button.focus_mode = Control.FOCUS_ALL if all else Control.FOCUS_NONE
 	for button: Button in [_ready_button, _swap]:
@@ -121,6 +141,7 @@ func _controls(which: Players.Seat, key: String, other: String) -> String:
 
 func _swap_worlds() -> void:
 	joined.reverse()
+	_swapped = not _swapped
 	_show()
 
 

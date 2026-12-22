@@ -34,6 +34,8 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 - Default controls: platformer on A/D and W or Space (pad: D-pad or left stick); grid on the arrows (pad: face
   buttons or right stick); restart on R (pad: left trigger); pause on Esc or P (pad: Start); Alt+Enter for full
   screen. Players can change them: show `Settings.shown_input()`, not a fixed key.
+- Two players (`UI/two_players.gd`): `system/players.gd` ties each world to one device. Read a character's input through
+  `Global.players.action()`, never the action itself.
 
 ## Running Godot
 

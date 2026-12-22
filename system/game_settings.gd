@@ -43,9 +43,9 @@ func _input(event: InputEvent) -> void:
 	device.note(event)
 
 
-## The first input of each action, on the device in use: "A / D".
-func shown_input(actions: Array[String]) -> String:
-	var slot := WimiInputEvents.Slot.PAD if device.pad else WimiInputEvents.Slot.KEYBOARD
+## The first input of each action, on the device in use unless told: "A / D".
+func shown_input(actions: Array[String], on_pad := device.pad) -> String:
+	var slot := WimiInputEvents.Slot.PAD if on_pad else WimiInputEvents.Slot.KEYBOARD
 	var style := WimiInputEvents.connected_pad_style()
 	if style == WimiInputEvents.PadStyle.BOTH:
 		style = WimiInputEvents.PadStyle.XBOX

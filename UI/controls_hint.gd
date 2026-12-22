@@ -56,7 +56,7 @@ func _write_two() -> void:
 	])
 	_grid.text = "\n".join([
 		tr("Step: %s") % players.shown(Players.Seat.GRID, grid, side, [&"topdown_up", &"topdown_left", &"topdown_down", &"topdown_right"]),
-		tr("Restart: %s   Pause: %s") % [_settings.shown_input(["restart"]), _settings.shown_input(["pause"])],
+		tr("Restart: %s   Pause: %s") % [_settings.shown_input(["restart"], grid != Players.KEYBOARD), _settings.shown_input(["pause"], grid != Players.KEYBOARD)],
 	])
 
 

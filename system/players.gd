@@ -18,12 +18,16 @@ const GRID_ACTIONS: Array[StringName] = [&"topdown_up", &"topdown_down", &"topdo
 ## What a seat's own actions are called in the Input Map.
 const PREFIX := "seat_"
 const D_PAD: Array[JoyButton] = [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
+## The left stick, in the order of D_PAD.
+const STICK: Array[Array] = [[JOY_AXIS_LEFT_Y, -1.0], [JOY_AXIS_LEFT_Y, 1.0], [JOY_AXIS_LEFT_X, -1.0], [JOY_AXIS_LEFT_X, 1.0]]
 
 ## The controllers plugged in; a test puts its own list here.
 var list_pads: Callable = WimiInputEvents.connected_pads
 
 ## The device of each seat by its key ([] with one player).
 var _seats: Array[String] = []
+## How often a player's controller went missing: whoever waits can tell a new loss.
+var losses := 0
 var _pads := WimiPadRegistry.new()
 
 
@@ -78,10 +82,14 @@ func device_name(key: String) -> String:
 	return tr("Controller %d") % (_pads.known().map(func(pad: Dictionary) -> String: return pad["key"]).find(key) + 1)
 
 
+func is_here(key: String) -> bool:
+	return key == KEYBOARD or _pads.device_of(key) >= 0
+
+
 ## The name of the first unplugged controller someone plays on, "" when all are here.
 func missing() -> String:
 	for key in _seats:
-		if key != KEYBOARD and _pads.device_of(key) < 0:
+		if not is_here(key):
 			return device_name(key)
 	return ""
 
@@ -112,13 +120,14 @@ func find_pads() -> void:
 
 
 func _pad_changed(device: int, connected: bool) -> void:
-	var had := missing()
+	var here := _seats.filter(is_here)
 	if not connected:
 		_pads.release(device)
 	find_pads()
 	_write_actions()
 	changed.emit()
-	if had.is_empty() and not missing().is_empty():
+	if here.any(func(key: String) -> bool: return not is_here(key)):
+		losses += 1
 		lost.emit()
 
 
@@ -142,9 +151,11 @@ func _events(which: Seat, name_: StringName, key: String, shared: bool) -> Array
 	var mine := SIDE_ACTIONS if which == Seat.SIDE else GRID_ACTIONS
 	var others := GRID_ACTIONS if which == Seat.SIDE else SIDE_ACTIONS
 	var found := _bound(name_, slot)
-	if not shared:
+	if which == Seat.GRID and slot == WimiInputEvents.Slot.PAD:
+		found = _with_left_hand(mine.find(name_), found)
+	elif not shared:
 		var more: Array[InputEvent] = []
-		if key == KEYBOARD or which == Seat.GRID:
+		if key == KEYBOARD:
 			more = _bound(others[mine.find(name_)], slot)
 		elif name_ == &"platformer_up":
 			more = [WimiInputEvents.pad_button(JOY_BUTTON_A)]
@@ -161,6 +172,19 @@ func _events(which: Seat, name_: StringName, key: String, shared: bool) -> Array
 		var copy: InputEvent = event.duplicate()
 		copy.device = device
 		made.append(copy)
+	return made
+
+
+## A controller of its own steps with the D-pad and the left stick, whatever is
+## bound; a binding on one of those for another way gives in.
+static func _with_left_hand(way: int, bound: Array[InputEvent]) -> Array[InputEvent]:
+	var left_hand: Array[InputEvent] = []
+	for i in D_PAD.size():
+		left_hand.append(WimiInputEvents.pad_button(D_PAD[i]))
+		left_hand.append(WimiInputEvents.pad_axis(STICK[i][0] as JoyAxis, STICK[i][1] as float))
+	var made: Array[InputEvent] = [left_hand[way * 2], left_hand[way * 2 + 1]]
+	made.append_array(bound.filter(func(event: InputEvent) -> bool:
+		return not left_hand.any(func(taken: InputEvent) -> bool: return WimiInputEvents.same(taken, event))))
 	return made
 
 
