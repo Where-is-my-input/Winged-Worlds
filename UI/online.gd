@@ -4,7 +4,8 @@ extends Control
 
 const FRIENDS_EVERY := 5.0
 
-var finder := LanFinder.new()
+## Finds the games open on this network, and calls out the one opened here.
+var finder := WimiLanFinder.new()
 
 var _session: NetSession = Global.online.session
 var _status: Label
@@ -51,6 +52,7 @@ func _ready() -> void:
 	var focus := WimiFocus.new()
 	focus.root = self
 	add_child(focus)
+	finder.session = _session
 	add_child(finder)
 	finder.changed.connect(_list_games)
 	Global.online.changed.connect(_show)
@@ -124,7 +126,6 @@ func _show() -> void:
 	_lobby.visible = together
 	_halves.visible = together
 	finder.look(_find.visible)
-	finder.call_out(online.is_host() and not together and not _session.is_steam_session())
 	_invite.visible = _session.is_steam_session() and online.is_host()
 	_steam.disabled = not _session.steam.available()
 	_steam.text = tr("Open a game for Steam friends") if not _steam.disabled else _session.steam.reason()
@@ -224,8 +225,8 @@ func _list_games() -> void:
 	var found: Array = []
 	for entry: Dictionary in _friends:
 		found.append([tr("Join %s") % str(entry["host"]), entry["id"]])
-	for address in finder.addresses():
-		found.append([tr("Join the game at %s") % address, address])
+	for game in finder.games():
+		found.append([tr("Join the game at %s") % str(game["address"]), game])
 	_nothing.visible = found.is_empty()
 	if found == _listed:
 		return
@@ -235,7 +236,8 @@ func _list_games() -> void:
 		_games.remove_child(button)
 		button.queue_free()
 	for game: Array in found:
-		var join := _join_friend.bind(game[1]) if game[1] is int else _join.bind(game[1])
+		var there: Variant = game[1]
+		var join := _join_friend.bind(there) if there is int else _join.bind(there["address"], there["port"])
 		_button(_games, game[0] as String, join).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	if had_focus and _find.visible:
 		_focus_first()

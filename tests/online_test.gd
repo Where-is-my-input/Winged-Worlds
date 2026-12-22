@@ -308,21 +308,19 @@ func test_a_third_and_another_version_are_turned_away() -> void:
 
 
 func test_an_open_game_is_found_on_the_network() -> void:
-	var caller: LanFinder = add_node(LanFinder.new())
-	var looker: LanFinder = add_node(LanFinder.new())
-	looker.look(true)
-	if looker._ears == null:
-		return
-	caller.call_out(true)
-	check(await wait_until(func() -> bool: return looker.addresses().size() == 1), "heard once")
-	var liar := PacketPeerUDP.new()
-	liar.set_dest_address("127.0.0.1", LanFinder.PORT)
-	liar.put_packet("WingedWorlds 999 5".to_utf8_buffer())
-	liar.put_packet("anything".to_utf8_buffer())
-	await settle()
-	check_eq(looker.games.size(), 1, "other versions and other words are not games")
-	looker.look(false)
-	check(looker.addresses().is_empty(), "and forgotten")
+	var screen := await open(SCREEN)
+	if not screen.finder.is_looking():
+		return # Another copy of the game on this PC looks already.
+	var caller := WimiLanFinder.new()
+	caller.session = friend
+	add_node(caller)
+	var port := _free_port()
+	friend.host_lan(port, "127.0.0.1")
+	check(await wait_until(func() -> bool: return screen._games.get_child_count() == 1), "the friend's game is on the list")
+	check(not screen._nothing.visible, "which says so")
+	screen._games.get_child(0).pressed.emit()
+	check(await wait_until(func() -> bool: return Global.online.together() and friend.other() != 0), "one press and both are in, whatever the port")
+	check(not screen.finder.is_looking(), "and nobody looks any more")
 
 
 # --- Helpers

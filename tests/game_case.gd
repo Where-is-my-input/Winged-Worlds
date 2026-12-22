@@ -59,33 +59,25 @@ func _character(node_name: String) -> CharacterBody2D:
 
 func key(code: Key, held_frames: int = 3) -> void:
 	for down: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.physical_keycode = code
-		event.keycode = code
-		event.pressed = down
-		await _send(event, held_frames)
+		WimiTestInput.key(code, down)
+		await physics_frames(held_frames)
 
 
 func pad(button: JoyButton, held_frames: int = 3) -> void:
 	for down: bool in [true, false]:
-		var event := InputEventJoypadButton.new()
-		event.button_index = button
-		event.pressed = down
-		await _send(event, held_frames)
+		WimiTestInput.pad_button(button, down)
+		await physics_frames(held_frames)
 
 
 func _send(event: InputEvent, held_frames: int) -> void:
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
+	WimiTestInput.send(event)
 	await physics_frames(held_frames)
 
 
 func stick(axis: JoyAxis, value: float, held_frames: int = 3) -> void:
 	for pushed: float in [value, 0.0]:
-		var event := InputEventJoypadMotion.new()
-		event.axis = axis
-		event.axis_value = pushed
-		await _send(event, held_frames)
+		WimiTestInput.pad_axis(axis, pushed)
+		await physics_frames(held_frames)
 
 
 func scene_is(path: String) -> bool:
