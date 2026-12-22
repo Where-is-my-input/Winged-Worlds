@@ -13,6 +13,11 @@ class OwnedStepper extends WimiFrameStepper:
 		get_tree().paused = held or other_held
 
 
+class ReleaseOverlay extends WimiDebugOverlay:
+	func _is_active() -> bool:
+		return release_too
+
+
 class Counter extends Node:
 	var processes: int = 0
 	var physics: int = 0
@@ -182,3 +187,26 @@ func test_debug_overlay_as_a_players_fps_counter() -> void:
 	overlay.watch("level", "Low")
 	await frames(2)
 	check_has(overlay.text(), "level: Low", "watched values still follow")
+
+
+func test_debug_overlay_in_a_release_build() -> void:
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_F4
+	press.pressed = true
+	var overlay := ReleaseOverlay.new()
+	overlay.toggle_action = &"wimi_debug_test_overlay"
+	overlay.toggle_key = KEY_F4
+	add_node(overlay)
+	overlay.watch("speed", 12)
+	tree.root.push_input(press)
+	await frames(2)
+	check(not overlay.visible, "hidden, and its key doesn't show it")
+	check_eq(overlay.get_child_count(), 0, "nothing is built")
+	check_eq(overlay.text(), "", "nor written")
+	check(not InputMap.has_action(overlay.toggle_action), "no key is taken")
+
+	var kept := ReleaseOverlay.new()
+	kept.toggle_action = &""
+	kept.release_too = true
+	add_node(kept)
+	check(kept.visible and kept.text().contains("FPS"), "release_too keeps it")

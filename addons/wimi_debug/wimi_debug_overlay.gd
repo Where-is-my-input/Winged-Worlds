@@ -39,7 +39,7 @@ var _frames := 0
 func _ready() -> void:
 	layer = 120
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if not OS.is_debug_build() and not release_too:
+	if not _is_active():
 		visible = false
 		set_process(false)
 		set_process_unhandled_input(false)
@@ -66,6 +66,12 @@ func _ready() -> void:
 	_place()
 	visible = start_visible
 	_refresh()
+
+
+## Whether it runs in this build. Override it to tie it to a game's own switch, or in
+## a test to see what a release build has: nothing drawn, no key taken.
+func _is_active() -> bool:
+	return OS.is_debug_build() or release_too
 
 
 func _unhandled_input(event: InputEvent) -> void:

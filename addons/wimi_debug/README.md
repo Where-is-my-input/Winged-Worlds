@@ -50,6 +50,12 @@ node and orphan counts, and static memory.
 - `watch("speed", v)` adds your own lines; `unwatch("speed")` removes them.
 - **F3** toggles it (action `wimi_debug_overlay`); an empty `toggle_action`
   leaves it to your code (a setting, say).
+- `_is_active()` decides whether it runs (debug builds, or `release_too`):
+  override it for a switch of your own, or in a test to check what a release
+  build shows. Not active, `watch()` is still safe to call.
+- A game that calls `InputMap.load_from_project_settings()` (to restore the
+  default keys) loses actions registered at runtime: define
+  `wimi_debug_overlay` in its Input Map instead.
 - `corner` (`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`) and
   `margin` place it.
 - `compact` shows one line, frames per second and the mean frame time since

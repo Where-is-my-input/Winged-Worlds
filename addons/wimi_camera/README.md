@@ -198,4 +198,11 @@ Add it anywhere in the scene; with no `camera` it uses the viewport's current
   `fov_cooldown` only shake.
 - `strength_scale` (0..1) multiplies everything: wire it to a comfort setting
   (`WimiComfortOptions.shake` in wimi_accessibility).
+- With the clock stopped (`Engine.time_scale` 0) the camera is at rest, at no
+  offset, and the rest of the shake goes on when the clock does. At rest rather
+  than frozen at the last offset: behind a pause menu that would leave the view
+  crooked, in 2D perhaps with a strip past the scene's edge. An FOV kick waits
+  where it is. To drop the shake instead, call `stop()` as the game pauses. With
+  `get_tree().paused` the node isn't processed at all, so there call `stop()`,
+  or the view stays at the last offset.
 - `stop()`, `set_seed(value)`, `trauma`.
