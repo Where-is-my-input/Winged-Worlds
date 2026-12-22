@@ -2,14 +2,9 @@ extends "res://tests/game_case.gd"
 ## The credits and the game over screen on a controller.
 
 
-func scene_is(path: String) -> bool:
-	return await wait_until(func() -> bool:
-		var now := get_tree().current_scene
-		return now != null and now.scene_file_path == path)
-
-
 func test_the_credits_open_and_close_on_a_pad() -> void:
 	var menu := await open("res://UI/main_menu.tscn")
+	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_DPAD_DOWN)
 	await pad(JOY_BUTTON_A)
 	check(menu.credits.visible, "A opens them")
@@ -18,7 +13,7 @@ func test_the_credits_open_and_close_on_a_pad() -> void:
 	check_eq(get_tree().current_scene, menu, "nothing under them is pressed")
 	await pad(JOY_BUTTON_B)
 	check(not menu.credits.visible, "B closes them")
-	check_eq(get_tree().root.gui_get_focus_owner(), menu.button_3, "back on Credits")
+	check_eq(focused(), "Credits", "back on Credits")
 
 
 func test_game_over_leaves_with_its_button() -> void:

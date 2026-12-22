@@ -1,45 +1,86 @@
 extends Control
-@onready var credits: Control = $credits
-@onready var button: Button = $Container/BoxContainer/Button
+## Play or continue, pick a stage already reached, and, once the game was finished,
+## choose the two colours.
+
+@onready var buttons: Container = $Container
+@onready var continue_button: Button = $Container/BoxContainer/Continue
+@onready var play: Button = $Container/BoxContainer/Play
+@onready var stage_select: Button = $Container/BoxContainer/StageSelect
+@onready var settings_button: Button = $Container/BoxContainer/Settings
+@onready var credits_button: Button = $Container/BoxContainer/Credits
 @onready var color_0: ColorPickerButton = $Container/BoxContainer/color0
 @onready var color_1: ColorPickerButton = $Container/BoxContainer/color1
-@onready var button_3: Button = $Container/BoxContainer/Button3
-@onready var button_4: Button = $Container/BoxContainer/Button4
-#@onready var color_background: ColorRect = $colorBackground
-@onready var color_background_2: ColorRect = $HBoxContainer/colorBackground2
+@onready var credits: Control = $credits
 @onready var color_background: ColorRect = $HBoxContainer/colorBackground
+@onready var color_background_2: ColorRect = $HBoxContainer/colorBackground2
 @onready var timer: Timer = $Timer
+
+var settings_menu := GameSettings.menu()
+
 
 func _ready() -> void:
 	credits.visible = false
-	credits.hidden.connect(button_3.grab_focus)
-	button.grab_focus()
+	credits.hidden.connect(credits_button.grab_focus)
+	add_child(settings_menu)
+	settings_menu.closed.connect(_settings_closed)
 	color_0.color = Global.color0
 	color_1.color = Global.color1
-	button_4.visible = Global.gameCleared
-	color_0.visible = Global.gameCleared
-	color_1.visible = Global.gameCleared
+	color_0.popup_closed.connect(_keep_colors)
+	color_1.popup_closed.connect(_keep_colors)
+	stage_select.visible = Global.progress.has_choice()
+	for unlocked: Control in [color_0, color_1]:
+		unlocked.visible = Global.gameCleared
+	continue_button.visible = not Global.progress.run().is_empty()
+	if continue_button.visible:
+		play.text = "New game"
+		continue_button.grab_focus()
+	else:
+		play.grab_focus()
 
-func _on_button_pressed() -> void:
+
+func _on_continue_pressed() -> void:
+	Global.continueRun()
+
+
+func _on_play_pressed() -> void:
 	Global.playStage(0)
 
 
-func _on_button_3_pressed() -> void:
+func _on_stage_select_pressed() -> void:
+	get_tree().change_scene_to_file("res://UI/stage_select.tscn")
+
+
+func _on_settings_pressed() -> void:
+	buttons.visible = false
+	settings_menu.open()
+
+
+func _settings_closed() -> void:
+	buttons.visible = true
+	settings_button.grab_focus()
+
+
+func _on_credits_pressed() -> void:
 	credits.visible = true
-	button_3.release_focus()
+	credits_button.release_focus()
 
 
 func _on_color_0_color_changed(color: Color) -> void:
 	Global.color0 = color
 
+
 func _on_color_1_color_changed(color: Color) -> void:
 	Global.color1 = color
 
-func _on_button_4_pressed() -> void:
-	get_tree().change_scene_to_file("res://UI/stage_select.tscn")
 
-func _input(event: InputEvent) -> void:
-	if color_background == null || color_background_2 == null || !timer.is_stopped(): return
+func _keep_colors() -> void:
+	Global.progress.keep_color("color0", Global.color0)
+	Global.progress.keep_color("color1", Global.color1)
+
+
+func _input(_event: InputEvent) -> void:
+	if not timer.is_stopped() or settings_menu.is_open():
+		return
 	color_background.color = Global.color0 if color_background.color == Global.color1 else Global.color1
 	color_background_2.color = Global.color0 if color_background_2.color == Global.color1 else Global.color1
 	timer.start(0.5)

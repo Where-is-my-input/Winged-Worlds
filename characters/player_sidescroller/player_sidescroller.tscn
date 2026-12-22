@@ -41,6 +41,8 @@ one_shot = true
 
 [node name="audioJump" type="AudioStreamPlayer2D" parent="cb2Platformer"]
 stream = SubResource("AudioStreamRandomizer_w4t77")
+bus = &"SFX"
 
 [node name="audioDeath" type="AudioStreamPlayer2D" parent="cb2Platformer"]
 stream = ExtResource("7_d3ta7")
+bus = &"SFX"

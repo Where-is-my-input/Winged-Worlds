@@ -21,6 +21,8 @@ var is_open := false
 var _panel: Control
 var _resume: Button
 var _stage_select: Button
+var _settings_button: Button
+var _settings_menu: WimiSettingsMenu
 
 
 func _ready() -> void:
@@ -35,7 +37,7 @@ func open() -> void:
 		return
 	is_open = true
 	get_tree().paused = true
-	_stage_select.visible = Global.gameCleared
+	_stage_select.visible = Global.progress.has_choice()
 	visible = true
 	_resume.grab_focus()
 
@@ -51,9 +53,21 @@ func resume() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _settings_menu.is_open():
+		return
 	if visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
 		get_viewport().set_input_as_handled()
 		resume()
+
+
+func _open_settings() -> void:
+	_panel.visible = false
+	_settings_menu.open()
+
+
+func _settings_closed() -> void:
+	_panel.visible = true
+	_settings_button.grab_focus()
 
 
 func _on_restart() -> void:
@@ -63,7 +77,7 @@ func _on_restart() -> void:
 
 
 func _leave_to(scene: String) -> void:
-	Global.setBGM(true)
+	Global.leaveRun()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene)
 
@@ -88,11 +102,15 @@ func _build() -> void:
 	_resume = _add(column, "Resume", resume)
 	_add(column, "Restart", _on_restart)
 	_stage_select = _add(column, "Stage select", _leave_to.bind(STAGE_SELECT))
+	_settings_button = _add(column, "Settings", _open_settings)
 	_add(column, "Main menu", _leave_to.bind(MAIN_MENU))
 	var focus := WimiFocus.new()
 	focus.grab_focus = false
 	focus.root = _panel
 	add_child(focus)
+	_settings_menu = GameSettings.menu()
+	_settings_menu.closed.connect(_settings_closed)
+	add_child(_settings_menu)
 
 
 func _add(column: Control, text: String, chosen: Callable) -> Button:

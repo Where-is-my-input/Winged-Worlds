@@ -24,11 +24,14 @@ func _ready() -> void:
 	Global.restart.connect(restart)
 	pause_menu.restart_chosen.connect(restart)
 	add_child(pause_menu)
+	if Global.currentStage == 0:
+		add_child(ControlsHint.new(platformer.resource_path.contains("/topdow/")))
 	loadStage()
 
 
 func loadStage() -> void:
 	busy = true
+	Global.timer.stop()
 	loading.visible = true
 	get_tree().paused = true
 	platformer_subviewport.add_child(platformer.instantiate())
@@ -37,6 +40,7 @@ func loadStage() -> void:
 	get_tree().paused = false
 	loading.visible = false
 	busy = false
+	Global.timer.start()
 
 
 func finished(value: Global.WORLD) -> void:
@@ -85,5 +89,4 @@ func _input(event: InputEvent) -> void:
 
 func finishStage() -> void:
 	busy = true
-	Global.currentStage += 1
-	get_tree().change_scene_to_file("res://system/load_screen.tscn")
+	Global.nextStage()

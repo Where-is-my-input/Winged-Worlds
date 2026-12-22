@@ -23,6 +23,7 @@ offset_bottom = 8.0
 [node name="audioFire" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_wsljd")
 volume_db = -10.0
+bus = &"SFX"
 
 [node name="charge" type="TextureProgressBar" parent="."]
 modulate = Color(0.759276, 0.0016738, 0.909636, 1)

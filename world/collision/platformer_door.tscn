@@ -22,5 +22,6 @@ shape = SubResource("RectangleShape2D_p3i2e")
 [node name="audioUnlock" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3_utknv")
 volume_db = 10.0
+bus = &"SFX"
 
 [connection signal="finished" from="audioUnlock" to="." method="_on_audio_unlock_finished"]

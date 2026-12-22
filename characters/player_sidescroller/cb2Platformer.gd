@@ -35,7 +35,8 @@ func _physics_process(delta):
 
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.
-	var direction = Input.get_axis("platformer_left", "platformer_right")
+	# A stick half pushed walks at full speed, like the keys.
+	var direction := signf(Input.get_axis("platformer_left", "platformer_right"))
 	if direction:
 		velocity.x = direction * SPEED
 		if facing != direction:

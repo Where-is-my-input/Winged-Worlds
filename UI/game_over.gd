@@ -4,10 +4,8 @@ extends Control
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	Global.setBGM(true)
+	Global.finishGame()
 	lbl_deaths.text = str(Global.deaths)
-	Global.gameCleared = true
-	Global.timer.stop()
 	lbl_igt.text = WimiGameTimer.format_time(Global.timer.time, true)
 	$CenterContainer/Column/MainMenu.grab_focus()
 

@@ -8,7 +8,8 @@ const TOPDOWN := "topdownContainer/topdownSubviewport"
 
 func before_each() -> void:
 	Global.newGame()
-	Global.gameCleared = false
+	Global.progress = Progress.new("")
+	Global.useColors()
 
 
 func after_each() -> void:
@@ -77,3 +78,22 @@ func _send(event: InputEvent, held_frames: int) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	await physics_frames(held_frames)
+
+
+func stick(axis: JoyAxis, value: float, held_frames: int = 3) -> void:
+	for pushed: float in [value, 0.0]:
+		var event := InputEventJoypadMotion.new()
+		event.axis = axis
+		event.axis_value = pushed
+		await _send(event, held_frames)
+
+
+func scene_is(path: String) -> bool:
+	return await wait_until(func() -> bool:
+		var now := get_tree().current_scene
+		return now != null and now.scene_file_path == path)
+
+
+func focused() -> String:
+	var control := get_tree().root.gui_get_focus_owner()
+	return str(control.name) if control else ""

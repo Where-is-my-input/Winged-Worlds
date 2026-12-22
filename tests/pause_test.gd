@@ -6,11 +6,6 @@ func menu() -> PauseMenu:
 	return get_tree().current_scene.pause_menu
 
 
-func focused() -> String:
-	var control := get_tree().root.gui_get_focus_owner()
-	return str(control.name) if control else ""
-
-
 func test_esc_pauses_and_resumes() -> void:
 	await open_stage(2)
 	await key(KEY_ESCAPE)
@@ -56,7 +51,9 @@ func test_leaving_to_the_menu() -> void:
 	if focused() != "MainMenu":
 		await pad(JOY_BUTTON_DPAD_DOWN)
 		await pad(JOY_BUTTON_DPAD_DOWN)
-	check_eq(focused(), "MainMenu", "stage select is hidden until it is unlocked")
+		await pad(JOY_BUTTON_DPAD_DOWN)
+	check(not get_tree().current_scene.pause_menu._stage_select.visible, "stage select is hidden until it is unlocked")
+	check_eq(focused(), "MainMenu")
 	await pad(JOY_BUTTON_A)
 	check(await wait_until(func() -> bool:
 		var now := get_tree().current_scene
