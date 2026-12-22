@@ -120,6 +120,7 @@ restarting counts as a death, as it is.
   - 19 stages is a jam-sized game. **Your answers (21 December 2026):** "50" stages, and "Add new mechanics".
     The mechanics are proposed and tried in a stage each before the rest is built on them. The tests of N2
     grow to show that each new stage can be finished.
+  - **Done when:** 50 stages are in, in an order that teaches one idea at a time.
 
 #### E. Lower priority for now
 
