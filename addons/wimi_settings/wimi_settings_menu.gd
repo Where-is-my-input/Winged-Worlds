@@ -44,6 +44,8 @@ const VALUE_TABS: PackedStringArray = ["General", "Audio", "Display"]
 @export var show_general := true
 @export var show_audio := true
 @export var show_display := true
+## A row that picks one of the settings' `quality_presets` (when there are any).
+@export var show_quality := true
 @export var show_render_scale := true
 @export var show_msaa := true
 @export var show_fxaa := true
@@ -88,6 +90,7 @@ var _window_size: OptionButton
 var _language: OptionButton
 var _vsync: CheckButton
 var _fps: OptionButton
+var _quality: OptionButton
 var _render_scale: HSlider
 var _msaa: OptionButton
 var _fxaa: CheckButton
@@ -227,6 +230,7 @@ func _rebuild() -> void:
 	_language = null
 	_vsync = null
 	_fps = null
+	_quality = null
 	_render_scale = null
 	_msaa = null
 	_fxaa = null
@@ -493,6 +497,17 @@ func _build_display() -> void:
 	_fill_fps()
 	_fps.item_selected.connect(func(index: int) -> void: settings.set_max_fps(_fps.get_item_id(index)))
 	_row(grid, "Frame rate limit", _fps)
+	if show_quality and not settings.quality_presets.is_empty():
+		# Right over the options it sets. "Custom" says none of them fits what the
+		# options are on; it is nothing to pick.
+		_quality = OptionButton.new()
+		_quality.name = "Quality"
+		for text in settings.quality_preset_names():
+			_quality.add_item(tr(text))
+		_quality.add_item(tr("Custom"))
+		_quality.set_item_disabled(_quality.item_count - 1, true)
+		_quality.item_selected.connect(func(index: int) -> void: settings.apply_quality_preset(index))
+		_row(grid, "Quality", _quality)
 	if show_render_scale:
 		_render_scale = _slider("RenderScale", settings.min_render_scale * 100.0, 100.0, 5.0)
 		var value := Label.new()
@@ -669,6 +684,9 @@ func _sync_from_settings() -> void:
 		if _fps.get_item_index(settings.max_fps) < 0:
 			_fill_fps()
 		_fps.select(_fps.get_item_index(settings.max_fps))
+	if _quality != null:
+		var preset := settings.quality_preset()
+		_quality.select(preset if preset >= 0 else _quality.item_count - 1)
 	if _render_scale != null:
 		_set_range(_render_scale, roundf(settings.render_scale * 100.0))
 	if _msaa != null:

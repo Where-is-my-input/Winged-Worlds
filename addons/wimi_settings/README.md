@@ -139,6 +139,7 @@ being one of `DISPLAY_KEYS` (`msaa`, `render_height`, `vsync`...) or a defined
 value. `apply_quality_preset(i)` sets each as the setter would. Nothing is
 stored: `quality_preset()` is the first preset whose values the options all
 have now, -1 for custom, and `quality_preset_name()` is its name or "Custom".
+The menu's Display tab has a Quality row for them (`show_quality`).
 
 ### Display trial: keep it or it goes back
 
@@ -285,8 +286,9 @@ It has four tabs, built from plain controls:
   instead, e.g. a graphics quality next to the render scale and MSAA.
 - **Audio**: one slider per bus.
 - **Display**: the display options above, with a window size drop-down (off
-  outside the windowed mode) when there are presets (`show_render_scale`, `show_msaa`
-  and `show_fxaa` hide their rows).
+  outside the windowed mode) when there are presets, and a Quality drop-down
+  when there are `quality_presets`, on "Custom" while the options are none of
+  them (`show_quality`, `show_render_scale`, `show_msaa` and `show_fxaa` hide their rows).
 - **Controls**: a keyboard/mouse button and a pad button per action, then
   deadzone sliders and a reset button.
 
@@ -425,7 +427,7 @@ triggers), `mouse_buttons = false`, `cancel_buttons = [JOY_BUTTON_START]` and
 `demo/settings_demo.tscn` builds its own settings node, writing
 `user://wimi_settings_demo.cfg`, with demo actions, and opens the menu. It
 needs no autoloads.
-`tests/settings_display_test.gd` covers the render resolution (with the mouse), quality presets and the display trial. The ready-made menu does not offer them yet. `tests/settings_test.gd` and `tests/settings_menu_test.gd` were ported from
+`tests/settings_display_test.gd` covers the render resolution (with the mouse), quality presets and the display trial. The ready-made menu offers the presets (`show_quality`), not yet the other two. `tests/settings_test.gd` and `tests/settings_menu_test.gd` were ported from
 sTRAINded's GUT suites and extended; `tests/binding_capture_test.gd` covers
 the capture, `tests/input_profiles_test.gd` the profiles (and moving older profile names onto pads). They use files
 under `temp_dir()` only. They restore the InputMap and audio buses after each

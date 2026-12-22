@@ -148,7 +148,7 @@ func start() -> void:
 		var installed := FileAccess.file_exists(c.plugin_path)
 		_reason = c.text("steam_plugin_failed") if installed else c.text("steam_plugin_missing")
 		if installed and old_editor_api():
-			push_warning(plugin_diagnosis())
+			push_warning(plugin_diagnosis(c))
 		return
 	var refused := refusal_here(c)
 	if not refused.is_empty():
@@ -249,10 +249,9 @@ static func old_editor_api() -> bool:
 
 ## What to do when the plugin is installed but didn't load in the Steam build
 ## of the editor (see old_editor_api). For the developer, not the player.
-static func plugin_diagnosis() -> String:
-	return ("[steam] the plugin didn't load: this Godot's own steam_api64.dll (beside the editor, %s) is "
-		+ "probably older than the plugin's. Copy addons/godotsteam/win64/steam_api64.dll over it, or use "
-		+ "Godot from godotengine.org.") % OS.get_executable_path().get_base_dir()
+static func plugin_diagnosis(config: WimiNetConfig = null) -> String:
+	return "[steam] " + WimiNetConfig.or_default(config).text("steam_old_editor_dll",
+		[OS.get_executable_path().get_base_dir()])
 
 
 ## Whether Steam is started and its player logged in: sessions can be hosted

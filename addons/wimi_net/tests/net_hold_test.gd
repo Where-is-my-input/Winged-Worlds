@@ -84,6 +84,50 @@ func test_a_guest_nobody_services_is_dropped() -> void:
 	tree.multiplayer_poll = true
 
 
+func test_the_limit_is_raised_for_a_while() -> void:
+	var pair := await _pair()
+	for net in pair:
+		net.allow_silence(LIMIT * 20.0)
+	tree.multiplayer_poll = false
+	await tree.create_timer(LOAD).timeout
+	check_eq(pair[0].players.size(), 2, "nobody services the guest for %.1f s, and the host still has it" % LOAD)
+	tree.multiplayer_poll = true
+	pair[0].tell.rpc_id(pair[1].my_id(), 7)
+	check(await wait_until(func() -> bool: return pair[1].told == ([7] as Array[int])), "back, it is told as ever")
+
+
+func test_the_configs_limit_is_back_after() -> void:
+	var pair := await _pair()
+	pair[0].allow_silence(LIMIT * 20.0)
+	pair[0].allow_silence(0.0, pair[1].my_id())
+	tree.multiplayer_poll = false
+	check(await wait_until(func() -> bool: return pair[0].players.size() == 1, LOAD), "the host lets go of a guest nobody services")
+	tree.multiplayer_poll = true
+
+
+## ENet's own limit is 5 s or more: one that lets go sooner is ours.
+func test_a_limit_without_one_in_the_config() -> void:
+	check_eq(await _left_unserviced(false), 1, "let go of after the limit asked for")
+
+
+func test_enets_own_is_back_after() -> void:
+	check_eq(await _left_unserviced(true), 2, "kept: ENet waits longer than that")
+
+
+## The players a host has once nobody serviced its guest for a while, its limit lowered
+## and, with `back`, put back.
+func _left_unserviced(back: bool) -> int:
+	var pair := await connected_pair()
+	pair[0].allow_silence(LIMIT, pair[1].my_id())
+	if back:
+		pair[0].allow_silence(0.0)
+	_polled.append(pair[0])
+	tree.multiplayer_poll = false
+	await wait_until(func() -> bool: return pair[0].players.size() == 1, LOAD)
+	tree.multiplayer_poll = true
+	return pair[0].players.size()
+
+
 func test_a_host_that_closes_is_heard_meanwhile() -> void:
 	var pair := await _pair()
 	var ended := record(pair[1].session_ended)
@@ -120,6 +164,7 @@ func test_a_loading_host_lets_nobody_in_until_it_is_ready() -> void:
 
 
 func test_off_unless_a_game_asks() -> void:
+	make_side("Nowhere").allow_silence(5.0) # out of a session: nothing to do
 	check_eq(WimiNetConfig.new().enet_silence_limit, 0.0, "ENet's own limits")
 	var net := make_side("Alone")
 	check(not net.is_holding_messages(), "nothing held")

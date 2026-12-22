@@ -719,6 +719,24 @@ func _service_held() -> void:
 		multiplayer.poll()
 
 
+## From now on ENet waits `seconds` for `peer_id` (0: for everyone) when it answers
+## nothing, instead of config.enet_silence_limit: longer while a slow PC may stand
+## still, say, loading a scene in one go. 0 goes back to the config's. A guest has one
+## to wait for, the host. It is this side's own wait, as the config's is, so both sides
+## call it; nothing is sent, and Steam and other peers have no such limit.
+func allow_silence(seconds: float, peer_id: int = 0) -> void:
+	if not in_session():
+		return
+	var limit := seconds if seconds > 0.0 else config.enet_silence_limit
+	if not multiplayer.is_server():
+		if peer_id == 0 or peer_id == MultiplayerPeer.TARGET_PEER_SERVER:
+			_limit_silence(MultiplayerPeer.TARGET_PEER_SERVER, limit)
+		return
+	for id in multiplayer.get_peers():
+		if peer_id == 0 or peer_id == id:
+			_limit_silence(id, limit)
+
+
 # --- Leaving -------------------------------------------------------------------
 
 ## Out of the session (a host's leaving ends it for everyone).
@@ -1240,7 +1258,8 @@ func _publish_lobby() -> void:
 
 func _on_peer_authenticating(peer_id: int) -> void:
 	_keep_unreliable(peer_id)
-	_limit_silence(peer_id)
+	if config.enet_silence_limit > 0.0:
+		_limit_silence(peer_id, config.enet_silence_limit)
 	var sm := multiplayer as SceneMultiplayer
 	if not multiplayer.is_server():
 		if peer_id != 1:
@@ -1284,18 +1303,18 @@ func _keep_unreliable(peer_id: int) -> void:
 		link.throttle_configure(ENET_THROTTLE_INTERVAL_MS, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
 
 
-## How long ENet waits for the peer at `peer_id` to answer, when the config says
-## so: the least and the most the same, so it no longer hangs on the round trip.
-## Each side sets its own, for its own wait.
-func _limit_silence(peer_id: int) -> void:
+## How long ENet waits for the peer at `peer_id` to answer: the least and the most the
+## same, so it no longer hangs on the round trip; 0 is ENet's own 5 to 30 s. Each side
+## sets its own, for its own wait.
+func _limit_silence(peer_id: int, seconds: float) -> void:
 	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if config.enet_silence_limit <= 0.0 or enet == null:
+	if enet == null:
 		return
 	if not multiplayer.is_server() and peer_id != MultiplayerPeer.TARGET_PEER_SERVER:
 		return
 	var link := enet.get_peer(peer_id)
 	if link != null:
-		var limit := int(config.enet_silence_limit * 1000.0)
+		var limit := int(maxf(seconds, 0.0) * 1000.0)
 		link.set_timeout(0, limit, limit)
 
 

@@ -143,6 +143,7 @@ const DEFAULT_TEXTS := {
 	"steam_not_started": "Steam isn't started.",
 	"steam_plugin_missing": "The Steam plugin isn't installed.",
 	"steam_plugin_failed": "The Steam plugin didn't load.",
+	"steam_old_editor_dll": "The plugin didn't load: this Godot's own steam_api64.dll (beside the editor, %s) is probably older than the plugin's. Copy addons/godotsteam/win64/steam_api64.dll over it, or use Godot from godotengine.org.",
 	"steam_not_running": "Steam isn't running.",
 	"steam_needs_update": "Steam needs updating.",
 	"steam_wont_start": "Steam would not start.",

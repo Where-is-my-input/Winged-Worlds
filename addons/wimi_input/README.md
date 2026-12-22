@@ -88,6 +88,16 @@ model. A pad stays what it was while it stays plugged in, however the others
 come and go. A pad that returns takes its old place back, on whatever device
 number it gets; a new pad goes after the ones remembered.
 
+Unplugged, a pad leaves `devices()` and the ones after it move up. Where the
+others must stay put (a lobby, a match), set `hold_unplugged = true`: a pad
+unplugged while it is on keeps its place. `places()` lists the keys of every
+place in slot order, the waiting ones too (`is_waiting(key)`, `waiting()`), so
+seat players by `places()` instead of `devices()` and let a bot play a waiting
+one. The pad takes the place back when it returns; a new pad goes last.
+`free_place(key)` lets the place go and the ones after it move up;
+`give_place(key, to_key)` hands it to a plugged-in pad (the two change places in
+the order that is saved). Waiting is never saved.
+
 Identical pads share a GUID (it names the model, not the unit), so two of them
 can only be told apart by their order among themselves: whichever is plugged
 in first is the first. Swap them and they swap places (and whatever is keyed
@@ -235,5 +245,5 @@ WimiInputBuffer: buffered action presses (see wimi_input_buffer.gd).
 `demo/input_demo.tscn` shows the name, column and plain data of whatever you
 press, the connected pads and their kind, and the shaped look vector.
 Tests in `tests/` cover plain-data round trips and malformed data, labels,
-pad kind detection, `find_pad`, the pad registry (places by first sight, reconnects, restarts, identical pads, a changed GUID, one device one pad), registration precedence, snapshot/restore,
+pad kind detection, `find_pad`, the pad registry (places by first sight, reconnects, restarts, identical pads, places that wait, are freed or given away, a changed GUID, one device one pad), registration precedence, snapshot/restore,
 look shaping and key-only look, the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`, the mouse told from the keys, `prompt`) and the pad stepper (steps, repeats, trigger edges, the focus).

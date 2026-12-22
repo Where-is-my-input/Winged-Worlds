@@ -198,6 +198,10 @@ A test fails if any of these happen:
   never awaits can't be stopped from inside Godot, only by `run_tests.sh`'s
   `WIMI_TEST_TIMEOUT`.
 
+Before it quits, the runner stops every sound and waits 0.15 s: Godot reports a
+sound its audio thread still holds as leaked at exit. So "ObjectDB instances were
+leaked at exit" in a run is worth tracing (run with `--verbose` for what leaked).
+
 ### Rules that come from experience
 
 - Autoloads exist in `_initialize()` but not when a `--script` file is
@@ -325,6 +329,44 @@ The runner's options for this, set by the bash runners: `--engine-args=`,
 (run exactly this file), `--in-process` (ignore `ENGINE_ARGS`) and
 `--results-file=`.
 
+## Inside a running game: WimiSuiteRunner
+
+A suite can also run in a game that is already running, with its autoloads,
+its scene and its window: behind a `--selftest` argument, say. It is the same
+loop `run_tests.gd` uses, on the tree it is given:
+
+```gdscript
+func _self_test() -> void:
+    var runner := WimiSuiteRunner.new(get_tree())
+    var result := await runner.run(load("res://tests/input_test.gd"))
+    print(WimiSuiteRunner.summary(result))           # 11 passed, 0 failed, 78 checks
+    get_tree().quit(0 if result["ok"] else 1)
+```
+
+- `run(script, method_filter = "")` returns `ok`, `passed`, `failed` (the names,
+  `<file>::<test>`), `skipped`, `checks`, `expected_errors` and `tests`: one
+  `{name, checks, failures, ms}` per test in order, plus one for a `before_all`
+  or `after_all` that failed. A script that isn't a suite, or has no test to
+  run, isn't `ok`.
+- It prints each test's line as the runner does; `print_lines = false` leaves
+  the printing to the game, from `tests`.
+- `timeout` is the limit of each test (60 s); a suite's longer `time_limit`
+  wins.
+- Fresh instances, the hooks, the clean-up after each test, `temp_dir()`
+  (deleted when `run` ends, unless `keep_temp_dir`), `expect_script_error` and
+  the failure on a SCRIPT ERROR or a hang are the runner's. In a game the
+  SCRIPT ERROR may come from any script of the process while a test runs.
+- Not there: `ENGINE_ARGS` (the suite runs with the game's flags), the bash
+  runner's kill of a test that never gives control back, its scan of the log
+  for errors outside the tests, and its throwaway `user://`: the game's own
+  saves are in reach, so keep the self-test off them.
+- As in the runner, a test that makes no checks passes; its line says
+  `0 checks`.
+
+The game keeps running while a suite does: stop what would answer the test's
+input, or have the suite's `before_each` set the state it needs. ParrySlop's
+`--selftest` is one.
+
 ## Screenshots: WimiShot
 
 ```gdscript
@@ -346,6 +388,27 @@ godot --path . --resolution 960x540 --script res://tools/_crate_shot.gd -- --out
 A headless run has nothing to draw, so `save()` returns `ERR_UNAVAILABLE`
 there. A capture folder inside the project gets a `.gdignore`. Look at the
 PNG: a clean log does not prove a shader compiled.
+
+An animation is checked with a contact sheet, several moments of it in one
+picture:
+
+```gdscript
+    card.play()                       # start what is to be seen, then:
+    await WimiShot.save_sheet(root, "build/shots/hit.png", 6, 0.08)
+```
+
+| | |
+|---|---|
+| `save_sheet(viewport, path, count = 6, every = 0.08, from = 0, crop = Rect2i(), columns = 3, cell_width = 640)` | `count` frames, `every` seconds of game time apart, the first one `from` seconds from now, saved as one PNG; `crop`: only that part of the view |
+| `capture(viewport, count, every, from, crop)` | those frames, as an `Array[Image]` |
+| `grid(images, columns, cell_width)` | images of one size in one picture, left to right, then down |
+| `save_image(image, path)` | a PNG, its folder made and kept out of the import |
+
+Run it with `--fixed-fps 60`, so that a slow frame doesn't skip part of the
+animation, and with a timeout: game time stands still while `time_scale` is 0,
+and the capture waits for it. Headless, `save_sheet()` returns
+`ERR_UNAVAILABLE` and `capture()` an empty array; `grid()` and `save_image()`
+work there too.
 
 ## One process per suite: run_suites.sh
 

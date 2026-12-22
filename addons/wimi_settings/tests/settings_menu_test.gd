@@ -531,3 +531,42 @@ func test_a_game_can_show_the_menu_its_own_way() -> void:
 	check_has(_hint(menu), "Alt+Enter", "and on Display, what the keys do that switch to fullscreen")
 	menu.close()
 	check_eq(menu.calls, ["show", "hide"] as Array[String], "shown and hidden through it")
+
+
+## A pick of the row sets every option of its preset, and the row follows the options
+## back: "Custom" when they are none of the presets'.
+func test_the_quality_row() -> void:
+	var plain := MenuScene.instantiate() as WimiSettingsMenu
+	plain.settings = _settings()
+	add_node(plain)
+	check(plain.find_child("Quality", true, false) == null, "no presets, no row")
+
+	var settings := _settings()
+	settings.quality_presets = [
+		{"name": "Low", "values": {"shadows": false, "render_scale": 0.7}},
+		{"name": "High", "values": {"shadows": true, "render_scale": 1.0}},
+	]
+	settings.define_many({"shadows": {"default": true, "label": "Shadows", "tab": "Display"}})
+	var menu := MenuScene.instantiate() as WimiSettingsMenu
+	menu.settings = settings
+	add_node(menu)
+	menu.open()
+	var row := menu.find_child("Quality", true, false) as OptionButton
+	if not check(row != null, "a row with presets"):
+		return
+	check_eq([row.item_count, row.get_item_text(row.selected)], [3, "High"], "on what the options are")
+	check(row.is_item_disabled(2), "Custom can't be picked")
+	row.select(0)
+	row.item_selected.emit(0)
+	check_eq([settings.get_bool("shadows"), settings.render_scale], [false, 0.7], "Low sets both")
+	check(not (menu.find_child("Value_shadows", true, false) as CheckButton).button_pressed, "and their rows show it")
+	(menu.find_child("Value_shadows", true, false) as CheckButton).button_pressed = true
+	check_eq(row.get_item_text(row.selected), "Custom", "one of them changed: custom")
+	settings.set_render_scale(1.0)
+	check_eq(row.get_item_text(row.selected), "High", "all of them as High has them: High")
+
+	var hidden := MenuScene.instantiate() as WimiSettingsMenu
+	hidden.show_quality = false
+	hidden.settings = settings
+	add_node(hidden)
+	check(hidden.find_child("Quality", true, false) == null, "a game can leave the row out")

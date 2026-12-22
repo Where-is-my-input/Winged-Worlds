@@ -19,6 +19,7 @@ const PT_BR := {
 	"steam_not_started": "A Steam não foi iniciada.",
 	"steam_plugin_missing": "O plugin da Steam não está instalado.",
 	"steam_plugin_failed": "O plugin da Steam não carregou.",
+	"steam_old_editor_dll": "O plugin não carregou: a steam_api64.dll deste Godot (ao lado do editor, %s) deve ser mais antiga que a do plugin. Copie addons/godotsteam/win64/steam_api64.dll por cima dela, ou use o Godot de godotengine.org.",
 	"steam_not_running": "A Steam não está aberta.",
 	"steam_needs_update": "A Steam precisa ser atualizada.",
 	"steam_wont_start": "A Steam não quis iniciar.",

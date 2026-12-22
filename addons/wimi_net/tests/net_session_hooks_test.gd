@@ -19,7 +19,12 @@ func _bare(label: String) -> SceneMultiplayer:
 	return sm
 
 
+## Ends `sm`, and lets go of what listens to it: a handler that uses `sm` itself keeps it alive for good.
 func _close(sm: SceneMultiplayer) -> void:
+	sm.auth_callback = Callable()
+	for heard: Signal in [sm.peer_authenticating, sm.peer_authentication_failed, sm.connection_failed, sm.server_disconnected]:
+		for connection in heard.get_connections():
+			heard.disconnect(connection["callable"])
 	if sm.multiplayer_peer != null and not (sm.multiplayer_peer is OfflineMultiplayerPeer):
 		sm.multiplayer_peer.close()
 	sm.multiplayer_peer = OfflineMultiplayerPeer.new()

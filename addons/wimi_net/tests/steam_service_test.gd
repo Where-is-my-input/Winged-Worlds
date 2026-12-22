@@ -87,6 +87,15 @@ func test_old_editor_dll_diagnosis_reads() -> void:
 	var old := WimiSteamService.old_editor_api()
 	check(old or not old, "old_editor_api answers")
 	check_has(WimiSteamService.plugin_diagnosis(), "steam_api64.dll", "the diagnosis names the DLL")
+	var config := WimiNetConfig.new()
+	config.texts = WimiNetTexts.PT_BR.duplicate()
+	check_has(WimiSteamService.plugin_diagnosis(config), "O plugin não carregou", "in the game's words")
+	var catalog := Translation.new()
+	catalog.locale = TranslationServer.get_locale()
+	catalog.add_message(String(WimiNetConfig.DEFAULT_TEXTS["steam_old_editor_dll"]), "translated %s")
+	TranslationServer.add_translation(catalog)
+	check_has(WimiSteamService.plugin_diagnosis(), "translated ", "or a translation's")
+	TranslationServer.remove_translation(catalog)
 	# The library ships no GodotSteam; a game that installs it may load it.
 	if not FileAccess.file_exists("res://addons/godotsteam/godotsteam.gdextension"):
 		check(not WimiSteamService.plugin_loaded(), "GodotSteam is not part of this project")

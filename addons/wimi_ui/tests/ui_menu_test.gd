@@ -392,6 +392,35 @@ func test_footer() -> void:
 		"the mouse gets the keyboard's hints, without a launch key")
 
 
+## A screen that is a long text has the room of the footer's empty lines, and what the
+## footer has to say still shows.
+func test_a_compact_footer_gives_its_room_away() -> void:
+	var built := _menu()
+	var stack: WimiMenuStack = built["stack"]
+	var footer: WimiMenuFooter = built["footer"]
+	var home := _screen(stack, "home", "", false)
+	_row(home, Button.new(), "Entry", "PLAY")
+	var rules := _screen(stack, "rules", "Rules", false)
+	rules.compact_footer = true
+	_row(rules, Button.new(), "Back", "BACK")
+	footer.follow(stack, built["menu"] as Node)
+	stack.push(home)
+	await frames(2)
+	var usual := footer.get_combined_minimum_size().y
+	stack.push(rules)
+	await frames(2)
+	var compact := footer.get_combined_minimum_size().y
+	check(compact < usual * 0.5, "no room kept for lines with nothing in them (%d of %d)" % [compact, usual])
+	check(footer.hints_label.is_visible_in_tree(), "the hints stay")
+	footer.set_status("The host left.")
+	await frames(2)
+	check(footer.status_label.is_visible_in_tree() and footer.get_combined_minimum_size().y > compact, "a status makes its room")
+	footer.clear_status()
+	stack.pop()
+	await frames(2)
+	check_eq(footer.get_combined_minimum_size().y, usual, "back on the others, room for all of it")
+	check(footer.status_label.visible and footer.help_label.visible, "whatever they say")
+
 func test_menu_keys() -> void:
 	var page_down := InputEventKey.new()
 	page_down.keycode = KEY_PAGEDOWN
