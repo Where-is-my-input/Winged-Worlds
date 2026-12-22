@@ -36,7 +36,8 @@ writes) is read as far as it can be, but never overwritten: `save()` returns
   optionally only within a group; override `_conflict_pool(action)` to let
   actions that never act together share a key. It also has per-group stick deadzones and
   reset to the shipped layout (device-specific events are kept).
-  Bindings go straight into the InputMap.
+  Inputs a game keeps for itself (its camera, the button that opens the menu)
+  can be reserved. Bindings go straight into the InputMap.
 
 Depends on `wimi_storage` and `wimi_input`.
 
@@ -91,6 +92,13 @@ centred in the screen's usable area when that changes its size. This runs
 whenever the display settings are applied (a start-up, a vsync change...);
 a window the player maximized is left alone, except by picking a preset.
 Nothing happens with no presets, in the other window modes, or headless.
+
+### Alt+Enter
+
+With `alt_enter_fullscreen` on, Alt+Enter switches between a window and the
+fullscreen mode used last (borderless at first), wherever the game is, and saves.
+It is read in `_input`, so a focused button doesn't take the Enter; a binding that
+waits for a key does. The menu says so on its Display tab. `toggle_fullscreen()` is the same for a button of the game's.
 
 ### Render resolution
 
@@ -198,6 +206,18 @@ it runs, for comparing an old column with what ships now. A bindings column
 in the converted config may list every input, not only changed ones: save()
 writes only what differs from the shipped layout.
 
+A file nothing can be read from, with no `.bak` to stand in for it, is copied to
+`<file_path><broken_file_suffix>` (`.broken`) before the shipped settings take over,
+since the next save writes over it.
+
+### Reserved inputs
+
+`reserved_actions` names actions the player can't rebind and whose inputs no
+rebindable action may take: the camera's stick, the key and pad button that open the
+menu, a debug key. They are read from the InputMap at each binding. `set_binding()`
+refuses such an input, `reserved_by(event)` says whose it is, and the menu says so
+and goes on waiting for another. A file that already has one keeps it.
+
 ### Tests and tools
 
 With `isolate_script_runs` on, a run started with `-s` / `--script` (GUT,
@@ -217,10 +237,12 @@ of its own leaves it off.
 | `load_on_ready`, `save_on_change`, `save_on_quit` | When it reads and writes. By default it saves on window close or when leaving the tree if dirty, and when the menu closes. |
 | `load_settings() -> bool`, `save() -> Error`, `is_dirty()` | File IO. A file entry that's missing or malformed keeps its default. |
 | `_convert_old_file(cfg)` (override), `old_file_suffix`, static `is_old_file(cfg)`, signal `old_file_converted` | A game's older file, converted once; see above |
+| `broken_file_suffix` | Where a file that can't be read is kept |
 | `to_config()` / `from_config(cfg)` | The same as a ConfigFile |
 | `apply_all()`, `reset_all()` | Apply everything / reset everything to defaults |
 | `set_volume(bus, linear)`, `get_volume(bus)`, `available_buses()`, `bus_label(bus)` | Audio |
 | `set_window_mode`, `set_vsync`, `set_max_fps`, `set_render_scale`, `set_msaa`, `set_fxaa`, `apply_display()`, `screen_space_aa()` | Display (`manage_window` off for servers). FXAA off keeps the project's own screen-space AA when that is not FXAA. |
+| `alt_enter_fullscreen`, `toggle_fullscreen()`, static `is_fullscreen_key(event)` | Alt+Enter; see above |
 | `window_sizes`, `window_fit_margin`, `window_size`, `set_window_size(i)`, `window_size_label(i)`, static `fit_window_size(size, usable, margin)` | Window size presets, fitted to the screen |
 | `render_heights`, `render_height`, `set_render_height(h)`, `available_render_heights()`, `effective_render_height()`, `render_height_label(h)`, `apply_render_resolution(window, h)`, static `render_size_for(h)`, `design_size()` | What the game is drawn at (see Render resolution) |
 | `quality_presets`, `apply_quality_preset(i)`, `quality_preset()`, `quality_preset_name()`, `quality_preset_names()`, `get_option(key)`, `set_option(key, v)` | Presets of options (see Quality presets) |
@@ -231,6 +253,7 @@ of its own leaves it off.
 | `action_groups()`, `bindable_actions()`, `action_label(action)` | What can be rebound |
 | `get_bindings(action, slot)`, `get_binding`, `binding_label(action, slot, style)` | Read bindings (`WimiInputEvents.Slot.KEYBOARD` / `PAD`) |
 | `set_binding(action, slot, event) -> PackedStringArray`, `clear_binding`, `conflicts_for` | Rebind. Returns the clashing actions, which `conflict_policy` has already handled. |
+| `reserved_actions`, `reserved_by(event) -> String` | Inputs no action can take; see above |
 | `reset_bindings()`, `reset_action(action)`, `is_rebound(action, slot)`, `default_bindings(action, slot)` | Back to the shipped layout, and what it is |
 | `set_deadzone(group, v)`, `get_deadzone(group)` | Stick deadzones (`min_deadzone`..`max_deadzone`) |
 | signals `setting_changed(section, key, value)`, `bindings_changed`, `refreshed`, `loaded`, `saved` | Changes. `refreshed` means many changed at once. |
@@ -273,9 +296,27 @@ Controls:
 - To rebind, activate a binding and press the new input. Esc cancels, and so
   does the other device (a pad button while a keyboard binding waits, a click
   while a pad one does).
+- `cancel_pad_buttons` (none by default; `[JOY_BUTTON_B]`, say) give up a waiting binding in
+  either column, so a player with only a pad can back out; the hint names them.
+- An input of the settings' `reserved_actions` is turned down and the binding waits on.
 - Right-click, Delete/Backspace or `clear_pad_button` (X) clears a binding.
 - Sticks bind past `axis_capture_threshold`.
 - Pad names follow the connected pad (`detect_pad_style`).
+
+`add_game_button(name, text, pressed, shown, closes)` puts a button of the game's own
+beside Back, on every tab. `shown` is asked at each `open()`, so End Round can be there
+only for the host of a match; pressed, it closes the menu first unless `closes` is off:
+
+```gdscript
+menu.add_game_button("EndRound", "End round", _end_round, func() -> bool: return multiplayer.is_server())
+```
+
+In a game whose panels are wired and focused by nodes of its own (`WimiFocus`), extend
+the menu: `_show_menu()` and `_hide_menu()` put it on and off the screen,
+`tab_container()` and `back_button()` are what the wiring needs, `pad_switches_tabs`
+off leaves LB/RB to it, and `capture_changed(waiting)` says when a binding waits, so
+those nodes leave the pad alone meanwhile (give the menu the game's `theme` under a
+CanvasLayer, which the window's theme doesn't reach through).
 
 All text goes through `tr()`. The menu runs while the game is paused. Toggle
 tabs with the `show_*` exports.
