@@ -84,3 +84,15 @@ func test_nothing_from_the_debugger_is_left_in_a_stage() -> void:
 	for number in range(1, STAGES + 1):
 		var stage := await open_stage(number)
 		check(stage.get_node_or_null("debugger") == null, "stage %d" % number)
+
+
+func test_a_direction_held_while_loading_does_not_go_through_a_wall() -> void:
+	# On this stage the grid is the left world, so it moves before anything else does.
+	var stage := await open_stage(13)
+	var start := grid().position
+	Input.action_press("topdown_left")
+	Global.restart.emit()
+	await wait_until(func() -> bool: return not stage.busy)
+	await physics_frames(5)
+	Input.action_release("topdown_left")
+	check_near(grid().position, start, 0.01, "the wall on the left holds")

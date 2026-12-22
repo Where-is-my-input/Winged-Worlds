@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://dkie1lxfmvrdq"]
+[gd_scene load_steps=11 format=3 uid="uid://dkie1lxfmvrdq"]
 
 [ext_resource type="Script" path="res://characters/player/player.gd" id="1_ii6ns"]
 [ext_resource type="Script" path="res://characters/player/CharacterBody2D.gd" id="1_w41jy"]
@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://dnvuth3ab8iwh" path="res://assets/sound/platformer_jumping/jump_05.wav" id="5_t84yd"]
 [ext_resource type="AudioStream" uid="uid://cvd0yfspehkaa" path="res://assets/sound/platformer_jumping/jump_06.wav" id="6_yqxc1"]
 [ext_resource type="AudioStream" uid="uid://cb5sgcl4rwq5c" path="res://assets/sound/mutantdie.wav" id="7_a2s2f"]
+[ext_resource type="Script" path="res://addons/wimi_grid/wimi_grid_mover.gd" id="8_mover"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ghccc"]
 size = Vector2(60, 60)
@@ -26,7 +27,9 @@ collision_mask = 3
 motion_mode = 1
 script = ExtResource("1_w41jy")
 
-[node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D"]
+[node name="Picture" type="Node2D" parent="CharacterBody2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D/Picture"]
 position = Vector2(0, -8)
 scale = Vector2(0.402516, 0.406091)
 texture = ExtResource("2_v06e5")
@@ -34,13 +37,21 @@ texture = ExtResource("2_v06e5")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 shape = SubResource("RectangleShape2D_ghccc")
 
-[node name="tmrMovementCooldown" type="Timer" parent="CharacterBody2D"]
-one_shot = true
+[node name="WimiGridMover" type="Node" parent="CharacterBody2D" node_paths=PackedStringArray("visual")]
+script = ExtResource("8_mover")
+step_time = 0.16
+collide_with_areas = false
+check_with_shapes = true
+collision_mask = 3
+snap_on_ready = false
+visual = NodePath("../Picture")
 
-[node name="camera" type="RemoteTransform2D" parent="CharacterBody2D"]
+[node name="camera" type="RemoteTransform2D" parent="CharacterBody2D/Picture"]
 
 [node name="audioMove" type="AudioStreamPlayer2D" parent="CharacterBody2D"]
 stream = SubResource("AudioStreamRandomizer_xovmj")
+bus = &"SFX"
 
 [node name="audioDeath" type="AudioStreamPlayer2D" parent="CharacterBody2D"]
 stream = ExtResource("7_a2s2f")
+bus = &"SFX"

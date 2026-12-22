@@ -1,6 +1,6 @@
 extends Node2D
 @onready var camera_2d = $Camera2D
-@onready var tile_map: TileMap = $TileMap
+@onready var tile_map: TileMapLayer = $TileMap
 
 @export var player:Node2D
 

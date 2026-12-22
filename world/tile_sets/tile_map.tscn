@@ -394,7 +394,6 @@ physics_layer_0/collision_layer = 1
 terrain_set_0/mode = 0
 sources/1 = SubResource("TileSetAtlasSource_30l7x")
 
-[node name="TileMap" type="TileMap"]
+[node name="TileMap" type="TileMapLayer"]
 z_index = -5
 tile_set = SubResource("TileSet_d4u7k")
-format = 2
