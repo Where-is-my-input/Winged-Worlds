@@ -30,8 +30,11 @@ writes) is read as far as it can be, but never overwritten: `save()` returns
   `[graphics]`.
 - **Input**: rebinding of chosen actions in a keyboard/mouse column and a pad
   column, for one player (local multiplayer has WimiInputProfiles, below).
-  It finds conflicts and handles them with `ALLOW`, `SWAP` or `UNBIND`,
-  optionally only within a group. It also has per-group stick deadzones and
+  It finds conflicts and handles them with `ALLOW`, `SWAP`, `UNBIND` or
+  `SWAP_LAST` (the old input goes only to an action left with none, and only
+  where it is free: for actions with several inputs, Enter and Space),
+  optionally only within a group; override `_conflict_pool(action)` to let
+  actions that never act together share a key. It also has per-group stick deadzones and
   reset to the shipped layout (device-specific events are kept).
   Bindings go straight into the InputMap.
 
@@ -77,7 +80,10 @@ is the place for game-only helpers and for reading its own older file (below).
 
 `window_sizes` lists sizes the player can pick (`set_window_size(index)`,
 `window_size` is the index, `window_size_label(index)` says "1280 × 720");
-a file naming a preset that is not there reads as the first.
+a file naming a preset that is not there reads as the default one,
+`default_window_size` (the first, unless the game says otherwise: give the
+size the project opens with, so nothing changes for who never picked one).
+A game embedded in the editor's window keeps the editor's size and mode.
 In the windowed mode the window gets the chosen size, made smaller when the
 screen it is on cannot hold it with `window_fit_margin` (32 x 64 by default)
 to spare, keeping its shape (`fit_window_size()` is the static maths), and is

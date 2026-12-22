@@ -66,8 +66,11 @@ signal display_trial_ended(result: int)
 enum WindowMode { WINDOWED, BORDERLESS, FULLSCREEN }
 ## What set_binding() does to other actions that already use the new input:
 ## ALLOW keeps both, SWAP hands them the changed action's previous input,
-## UNBIND removes it from them.
-enum ConflictPolicy { ALLOW, SWAP, UNBIND }
+## UNBIND removes it from them. SWAP_LAST takes it from them like UNBIND, and
+## hands over the previous input only to an action left with nothing in that
+## column, and only when no other action it clashes with has that input: for
+## actions with several inputs (Enter and Space) and overlapping contexts.
+enum ConflictPolicy { ALLOW, SWAP, UNBIND, SWAP_LAST }
 ## How a display trial ended: the player kept the change, took it back, or the
 ## countdown ran out and it was taken back.
 enum TrialResult { KEPT, REVERTED, TIMED_OUT }
@@ -137,6 +140,9 @@ const SLOT_KEYS := {WimiInputEvents.Slot.KEYBOARD: "keyboard", WimiInputEvents.S
 ## smaller instead of off the edges. Empty: no presets; the window is left
 ## as the project or the player made it, and nothing about them is saved.
 @export var window_sizes: Array[Vector2i] = []
+## The preset a player who never picked one has (an index into `window_sizes`):
+## the one the project opens its window with, so nothing changes for them.
+@export var default_window_size := 0
 ## Room kept free of the usable screen area by a preset: width, height (a
 ## title bar and the taskbar edge, say).
 @export var window_fit_margin := Vector2i(32, 64)
@@ -621,21 +627,15 @@ func apply_render_resolution(window: Window, height: int) -> void:
 
 
 ## Puts the display settings on the root window, which outlives every scene.
-## Skipped when headless, out of the tree, or with `manage_window` off.
+## Skipped when headless, out of the tree, or with `manage_window` off. A game
+## embedded in the editor's window keeps the editor's size and mode: the
+## editor refuses the change, and the game would be drawn at a size it is not.
 func apply_display() -> void:
 	if not manage_window or DisplayServer.get_name() == "headless" or not is_inside_tree():
 		return
 	var window := get_tree().root
-	match window_mode:
-		WindowMode.BORDERLESS:
-			window.mode = Window.MODE_FULLSCREEN
-		WindowMode.FULLSCREEN:
-			window.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
-		_:
-			if window.mode != Window.MODE_WINDOWED and (_refit_window or window.mode != Window.MODE_MAXIMIZED):
-				window.mode = Window.MODE_WINDOWED
-			if window.mode == Window.MODE_WINDOWED:
-				_fit_window(window)
+	if not Engine.is_embedded_in_editor():
+		_apply_window(window)
 	_refit_window = false
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = max_fps
@@ -647,6 +647,20 @@ func apply_display() -> void:
 	window.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if fsr else Viewport.SCALING_3D_MODE_BILINEAR
 	window.msaa_3d = msaa as Viewport.MSAA
 	window.screen_space_aa = screen_space_aa()
+
+
+## The window's mode, and in the windowed one its size.
+func _apply_window(window: Window) -> void:
+	match window_mode:
+		WindowMode.BORDERLESS:
+			window.mode = Window.MODE_FULLSCREEN
+		WindowMode.FULLSCREEN:
+			window.mode = Window.MODE_EXCLUSIVE_FULLSCREEN
+		_:
+			if window.mode != Window.MODE_WINDOWED and (_refit_window or window.mode != Window.MODE_MAXIMIZED):
+				window.mode = Window.MODE_WINDOWED
+			if window.mode == Window.MODE_WINDOWED:
+				_fit_window(window)
 
 
 ## Gives the windowed window the chosen preset's size, fitted to its screen,
@@ -992,7 +1006,7 @@ func _set_locale(code: String) -> void:
 
 
 func _reset_display_fields() -> void:
-	window_size = 0
+	window_size = _default_size()
 	window_mode = int(_display_defaults.get("window_mode", WindowMode.WINDOWED)) as WindowMode
 	vsync = bool(_display_defaults.get("vsync", true))
 	max_fps = int(_display_defaults.get("max_fps", 0))
@@ -1000,6 +1014,10 @@ func _reset_display_fields() -> void:
 	msaa = int(_display_defaults.get("msaa", Viewport.MSAA_DISABLED))
 	fxaa = bool(_display_defaults.get("fxaa", false))
 	render_height = 0
+
+
+func _default_size() -> int:
+	return clampi(default_window_size, 0, maxi(window_sizes.size() - 1, 0))
 
 
 # --- values ------------------------------------------------------------------
@@ -1263,13 +1281,14 @@ func set_binding(action: String, slot: int, event: InputEvent) -> PackedStringAr
 	clashes = conflicts_for(action, slot, event)
 	if conflict_policy != ConflictPolicy.ALLOW:
 		var handed: Variant = null
-		if conflict_policy == ConflictPolicy.SWAP and not previous.is_empty() and previous[0] != data:
+		if conflict_policy != ConflictPolicy.UNBIND and not previous.is_empty() and previous[0] != data:
 			handed = previous[0]
 		for other in clashes:
 			var theirs := _slot_dicts(other, slot)
 			var at := theirs.find(data)
 			theirs.remove_at(at)
-			if handed != null and not theirs.has(handed):
+			if handed != null and not theirs.has(handed) and (conflict_policy == ConflictPolicy.SWAP
+					or (theirs.is_empty() and _free_for(other, slot, handed, action))):
 				theirs.insert(at, handed)
 			_set_slot(other, slot, theirs)
 	_set_slot(action, slot, [data])
@@ -1351,6 +1370,17 @@ func _deadzone_actions(group: String) -> PackedStringArray:
 	return out
 
 
+## Whether no action `action` clashes with has `data` in `slot`, but for `leaving`.
+func _free_for(action: String, slot: int, data: Dictionary, leaving: String) -> bool:
+	for other in conflicts_for(action, slot, WimiInputEvents.from_dict(data)):
+		if other != leaving:
+			return false
+	return true
+
+
+## The actions `action` can't share an input with. A game whose actions never
+## act together (one round's key to hold, another's to confirm) overrides it
+## to leave those out: they may then share a key.
 func _conflict_pool(action: String) -> PackedStringArray:
 	if conflicts_within_group:
 		for group in action_groups():
@@ -1579,9 +1609,9 @@ func from_config(config: ConfigFile) -> void:
 	_reset_display_fields()
 	window_mode = clampi(coerce(config.get_value(DISPLAY, "window_mode", int(window_mode)), 0), 0, WINDOW_MODE_LABELS.size() - 1) as WindowMode
 	if not window_sizes.is_empty():
-		var stored_size: int = coerce(config.get_value(DISPLAY, "window_size", 0), 0)
-		# A preset that is not there (a hand-edited file) is the first, like any unknown choice.
-		window_size = stored_size if stored_size >= 0 and stored_size < window_sizes.size() else 0
+		var stored_size: int = coerce(config.get_value(DISPLAY, "window_size", _default_size()), _default_size())
+		# A preset that is not there (a hand-edited file) is the default, like any unknown choice.
+		window_size = stored_size if stored_size >= 0 and stored_size < window_sizes.size() else _default_size()
 	var stored_language: Variant = config.get_value(LANGUAGE, "code", "")
 	language = coerce(stored_language, "")
 	if not language_codes.has(language):

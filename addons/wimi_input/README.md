@@ -125,6 +125,10 @@ for their keys alone. Godot's `ui_*` actions also hold the left stick and the
 d-pad, so `Input.get_vector("ui_left", …)` would turn the camera while
 walking. `invert_y` and `sensitivity` apply last.
 
+A pad's look can be rebound: `look.pad_actions = look.key_actions` reads the
+pad inputs of those four actions (either stick, the d-pad, a button) in place
+of `x_axis`/`y_axis`, with the same deadzone and curve.
+
 ## WimiInputDevice
 
 The device the player used last: the keyboard and mouse, or a pad. Feed it
@@ -155,6 +159,19 @@ Hands on both a mouse and WASD go back and forth many times a minute: a prompt
 that follows `mouse` may want to wait for a key only the keyboard's way of
 playing uses.
 
+`prompt(action, fallback)` names the action's button on that device, for a hint:
+
+```gdscript
+hint.text = "[%s] Open" % device.prompt(&"interact")   # [E], [X] or [Square]
+```
+
+It is the first input bound to the action there, named by `WimiInputEvents.label()`
+(translated, keys by the player's layout, the pad's buttons in the style of the pad
+used last). With nothing bound on that device it is the other one's, and with nothing
+bound at all `fallback`. It reads the InputMap at each call, so ask again on
+`device_changed` and after a rebinding; going from one pad to another of a different
+kind emits nothing, so a game played with both asks each time it draws the hint.
+
 Two more rules:
 
 - **The hush.** `set_mouse_mode()` sets the mouse mode and, when it changed,
@@ -169,11 +186,13 @@ Two more rules:
 |---|---|
 | `note(event)` | Takes the event into account; whether the device changed |
 | `kind_of(event)` | `Kind.KEYS`, `Kind.PAD` or `Kind.NONE`, without the focus and the hush |
+| `prompt(action, fallback = "")` | The action's button on the device used last, by name |
+| `pad_id` / `pad_style()` | The pad used last (-1 before any), and how its buttons are named; `style_override` is for tests |
 | `use_pad(on)` | Sets the device (emits `device_changed` when it changed) |
 | `use_mouse(on)` | Sets whether the mouse is the last thing used (emits `mouse_changed` when it changed) |
 | `window_focused()` / `window_has_focus()` | The focus with, and without, `focus_override` |
 | `set_mouse_mode(mode)` / `hush_mouse()` | The cursor, and the hush |
-| `reset()` | Keys, own focus, nothing hushed (a test runner, after each test); emits nothing |
+| `reset()` | Keys, no pad, own focus, the pads' own names, nothing hushed (a test runner, after each test); emits nothing |
 
 ## WimiPadStepper
 
@@ -217,4 +236,4 @@ WimiInputBuffer: buffered action presses (see wimi_input_buffer.gd).
 press, the connected pads and their kind, and the shaped look vector.
 Tests in `tests/` cover plain-data round trips and malformed data, labels,
 pad kind detection, `find_pad`, the pad registry (places by first sight, reconnects, restarts, identical pads, a changed GUID, one device one pad), registration precedence, snapshot/restore,
-look shaping and key-only look, the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`, the mouse told from the keys) and the pad stepper (steps, repeats, trigger edges, the focus).
+look shaping and key-only look, the device in use (events, noise, the nudge in screen pixels, the hush, the focus, `device_changed`, the mouse told from the keys, `prompt`) and the pad stepper (steps, repeats, trigger edges, the focus).

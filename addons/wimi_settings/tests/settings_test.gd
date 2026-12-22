@@ -170,6 +170,20 @@ func test_swap_hands_the_other_action_the_old_input() -> void:
 	check_eq(settings.binding_label("wt_move_forward", PAD), "Left stick up / A / Cross", "the swapped input takes the clash's place")
 
 
+func test_swap_last_hands_the_old_input_only_to_an_action_left_with_none() -> void:
+	var settings := _make(WimiSettings.ConflictPolicy.SWAP_LAST)
+	settings.set_binding("wt_jump", PAD, _pad(JOY_BUTTON_DPAD_UP))
+	check_eq(settings.binding_label("wt_move_forward", PAD), "Left stick up", "an action with another input left just loses this one")
+	settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_E))
+	check(InputMap.event_is_action(_pressed_key(KEY_SPACE), "wt_interact"), "one left with none gets the old input")
+	check(not InputMap.event_is_action(_pressed_key(KEY_E), "wt_interact"), "in place of the one it lost")
+	# W walks and drives: taking E for walking leaves W with driving, so interacting can't have it.
+	settings.set_binding("wt_interact", KB, WimiInputEvents.key(KEY_E))
+	settings.set_binding("wt_move_forward", KB, WimiInputEvents.key(KEY_E))
+	check(settings.get_binding("wt_interact", KB) == null, "an input another action still has is not handed over")
+	check(InputMap.event_is_action(_pressed_key(KEY_W), "wt_drive"), "which keeps it")
+
+
 func test_unbind_takes_the_input_away_from_the_other_action() -> void:
 	var settings := _make(WimiSettings.ConflictPolicy.UNBIND)
 	settings.set_binding("wt_jump", KB, WimiInputEvents.key(KEY_E))
@@ -676,6 +690,36 @@ func test_window_size_is_held_to_the_presets_and_round_trips() -> void:
 	config.set_value("display", "window_size", "wide")
 	WimiStorage.write_config(_path, config)
 	check_eq(_with_sizes_and_languages().window_size, 0, "text is the first preset")
+
+
+func test_the_default_window_size_is_the_games_choice() -> void:
+	var made: Array[WimiSettings] = []
+	for index: int in [1, 9]:
+		var settings := WimiSettings.new()
+		settings.file_path = _path
+		settings.use_profile_arg = false
+		settings.save_on_quit = false
+		settings.manage_window = false
+		settings.audio_buses = PackedStringArray()
+		settings.window_sizes = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
+		settings.default_window_size = index
+		add_node(settings)
+		made.append(settings)
+	var picky := made[0]
+	check_eq(picky.window_size, 1, "a player who never picked one has the game's own")
+	check_eq(made[1].window_size, 2, "held to the presets")
+	picky.set_window_size(0)
+	picky.reset_all()
+	check_eq(picky.window_size, 1, "a reset goes back to it")
+	picky.set_window_size(0)
+	picky.save()
+	check(picky.load_settings(), "saved and read")
+	check_eq(picky.window_size, 0, "the first preset picked on purpose is kept")
+	var config := WimiStorage.read_config(_path)
+	config.set_value("display", "window_size", 99)
+	WimiStorage.write_config(_path, config)
+	picky.load_settings()
+	check_eq(picky.window_size, 1, "a preset that is not there is the default")
 
 
 func test_without_presets_or_languages_nothing_about_them_is_saved() -> void:
