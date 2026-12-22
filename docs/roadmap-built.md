@@ -339,3 +339,22 @@ order, with what was built.
       the tests, and only the first is played to its end. In about a dozen new stages some blocks never have to flip.
     - **Try by hand:** stages 11, 21, 30 and 39 without reading this first: is each new idea clear?
     - **For you to decide:** the order, and whether any stage is too hard or too easy.
+
+### N21. No third-party sounds, music or tiles
+
+- <a id="n21"></a>N21. **No third-party sounds, music or tiles (M).** Added 22 December 2026, from your answer on N11: "Remove all third
+  party assets, beside's Makaai's".
+  - Out: every sound effect, the four music tracks, the dungeon tileset and the jam's cards, with their credits.
+  - In their place, sounds and simple music made by the game's own scripts. The music is a stand-in until you bring tracks.
+  - Makaai's logo and characters stay. The other old pictures were yours ("They were mine") and left the game in N19.
+  - The engine and GodotSteam (online play) stay: they are software the game runs on, and their credits stay with them.
+  - **Done when:** nothing in the repo or a build was made by anyone but you, Makaai or the game's scripts, bar that software.
+  - ✅ **Built (22 December 2026).** Ten new sound effects and four tunes, all made by scripts; everything from others is deleted.
+    - **How:** `tools/bake_sounds.gd` writes `assets/sound/` from the recipes in `tools/sound_recipes.gd` and the notes in `tools/tunes.gd`.
+      The old tileset was never seen in play; `tools/pixel_art.gd` draws its replacement, for the editor. Uses `wimi_audio` 1.8.0.
+    - **The numbers:** tunes of 42 to 48 seconds; 8.1 MB of music in place of 13.8 MB, about 1.7 MB in a build. 2,326 replayed states, none different.
+    - **Tests:** `sounds_test.gd` (sounds match their recipes, none silent or clipping, the menu loops, stage tunes end). 128 tests pass.
+      Built by Opus 5.6, medium effort.
+    - **Not checked:** nobody has listened to them. Jumps, steps, shots and music are quieter than before on purpose.
+    - **Try by hand:** the menu for a minute, then a stage with a door, a gate and a death.
+    - **For you to decide:** whether the sounds and tunes please you, and your own tracks (prompts in QUESTIONS.md).

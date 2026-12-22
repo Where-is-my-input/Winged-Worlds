@@ -42,7 +42,6 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 #### Open items
 
 **Tier A**
-- N21 (M) - no third-party sounds, music or tiles
 
 **Tier B**
 - N22 (M) - the game in the most used Steam languages
@@ -83,13 +82,7 @@ restarting counts as a death, as it is.
 - <a id="n11"></a>N11. Credits complete, with licences. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n11-credits-complete-with-licences)).
 - <a id="n15"></a>N15. A Windows build. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n15-a-windows-build)).
 
-- <a id="n21"></a>N21. **No third-party sounds, music or tiles (M).** Added 22 December 2026, from your answer on N11: "Remove all third
-  party assets, beside's Makaai's".
-  - Out: every sound effect, the four music tracks, the dungeon tileset and the jam's cards, with their credits.
-  - In their place, sounds and simple music made by the game's own scripts. The music is a stand-in until you bring tracks.
-  - Makaai's logo and characters stay. The other old pictures were yours ("They were mine") and left the game in N19.
-  - The engine and GodotSteam (online play) stay: they are software the game runs on, and their credits stay with them.
-  - **Done when:** nothing in the repo or a build was made by anyone but you, Makaai or the game's scripts, bar that software.
+- <a id="n21"></a>N21. No third-party sounds, music or tiles. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles)).
 
 #### B. Small improvements
 - <a id="n8"></a>N8. Progress and colours are kept between sessions. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n8-progress-and-colours-are-kept-between-sessions)).

@@ -11,22 +11,25 @@ taken in. So save, then say so.
 **Tier A**
 - [N11](docs/roadmap-built.md#n11-credits-complete-with-licences) (what the game can be sold with). One thing only you can settle:
   - Makaai's characters and logo stay, as you said. Has Makaai agreed to them being in a game that is sold?
-- [N21](ROADMAP.md#n21) (the menu music). Do you want to make this track in Suno? It plays on the main menu, stage select and settings, and
+- [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (the menu music). Do you want to make this track in Suno? It plays on the main menu, stage select and settings, and
   loops, about 1:30. It should feel calm and a little mysterious: two worlds waiting. It replaces a simple tune made by a script. Save it as
   `assets/sound/music/menu.mp3`.
   - Prompt: `instrumental chiptune, calm and mysterious, 80 bpm, minor key with a hopeful lift, music box lead over soft square-wave pads, gentle triangle bass, light bells answering a dark low melody, seamless loop, no vocals, no drums`
-- [N21](ROADMAP.md#n21) (stage music, first track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two,
-  and loops, about 2 minutes. It should help thinking: light, curious, never tiring. It replaces a simple tune made by a script. Save it as
+- [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (stage music, first track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two
+  (it plays to its end, then another follows), about 2 minutes. It should help thinking: light, curious, never tiring. It replaces a simple tune made by a script. Save it as
   `assets/sound/music/stage_1.mp3`.
-  - Prompt: `instrumental chiptune puzzle game music, light and curious, 100 bpm, plucky square-wave arpeggios, soft triangle bass, airy sky feeling, minimal percussion, simple memorable melody, seamless loop, no vocals`
-- [N21](ROADMAP.md#n21) (stage music, second track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two,
-  and loops, about 2 minutes. It is the dark world's side: deep and starry, tense but not scary. It replaces a simple tune made by a script.
+  - Prompt: `instrumental chiptune puzzle game music, light and curious, 100 bpm, plucky square-wave arpeggios, soft triangle bass, airy sky feeling, minimal percussion, simple memorable melody, gentle ending, no vocals`
+- [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (stage music, second track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two
+  (it plays to its end, then another follows), about 2 minutes. It is the dark world's side: deep and starry, tense but not scary. It replaces a simple tune made by a script.
   Save it as `assets/sound/music/stage_2.mp3`.
-  - Prompt: `instrumental chiptune puzzle game music, dark and starry, 90 bpm, minor key, low pulsing square bass, sparse echoing bells, slow mysterious melody, dungeon at night, subtle percussion, seamless loop, no vocals`
-- [N21](ROADMAP.md#n21) (stage music, third track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two,
-  and loops, about 2 minutes. It is both worlds together: a bright tune and a dark one answering each other. It replaces a simple tune made by
+  - Prompt: `instrumental chiptune puzzle game music, dark and starry, 90 bpm, minor key, low pulsing square bass, sparse echoing bells, slow mysterious melody, dungeon at night, subtle percussion, gentle ending, no vocals`
+- [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (stage music, third track). Do you want to make this track in Suno? It plays in the stages, by turns with the other two
+  (it plays to its end, then another follows), about 2 minutes. It is both worlds together: a bright tune and a dark one answering each other. It replaces a simple tune made by
   a script. Save it as `assets/sound/music/stage_3.mp3`.
-  - Prompt: `instrumental chiptune puzzle game music, two melodies in dialogue, one bright and high, one dark and low, 110 bpm, call and response, square and triangle waves, playful but focused, light drums, seamless loop, no vocals`
+  - Prompt: `instrumental chiptune puzzle game music, two melodies in dialogue, one bright and high, one dark and low, 110 bpm, call and response, square and triangle waves, playful but focused, light drums, gentle ending, no vocals`
+
+- [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (the new sounds). One choice:
+  - Nobody has listened to them yet. Is any sound or tune in the game too loud, too quiet or unpleasant? They are in [assets/sound](assets/sound), for example [the menu tune](assets/sound/music/menu.wav), [a jump](assets/sound/light_jump_1.wav), [a step](assets/sound/dark_step_1.wav) and [dying](assets/sound/death.wav).
 
 **Tier C**
 - [N23](ROADMAP.md#n23) (the menus' pixel font). Which one may I download? All three are free to sell with under the SIL Open Font License 1.1:
