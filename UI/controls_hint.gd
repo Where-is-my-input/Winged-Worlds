@@ -19,12 +19,12 @@ func _ready() -> void:
 	_settings = get_node("/root/Settings")
 	var halves := HBoxContainer.new()
 	halves.set_anchors_preset(Control.PRESET_FULL_RECT)
-	halves.offset_top = 24.0
+	halves.offset_top = 8.0
 	halves.add_theme_constant_override("separation", 0)
 	halves.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(halves)
-	halves.add_child(_grid if _grid_left else _side_view)
-	halves.add_child(_side_view if _grid_left else _grid)
+	halves.add_child(_backed(_grid if _grid_left else _side_view))
+	halves.add_child(_backed(_side_view if _grid_left else _grid))
 	_settings.device.device_changed.connect(_write.unbind(1))
 	_settings.bindings_changed.connect(_write)
 	_write()
@@ -41,11 +41,30 @@ func _write() -> void:
 	])
 
 
+## A label on a dark backing, so it reads over either world.
+static func _backed(label: Label) -> Control:
+	var place := CenterContainer.new()
+	place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	place.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("0c0a14", 0.78)
+	box.border_color = Color("7a6aa8")
+	box.set_border_width_all(2)
+	box.set_content_margin_all(8)
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	panel.add_theme_stylebox_override("panel", box)
+	panel.add_child(label)
+	place.add_child(panel)
+	return place
+
+
 static func _label() -> Label:
 	var label := Label.new()
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	label.custom_minimum_size = Vector2(0, 76)
+	label.custom_minimum_size = Vector2(300, 0)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

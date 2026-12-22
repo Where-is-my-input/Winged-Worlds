@@ -46,7 +46,7 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier B**
 
 **Tier C**
-- N13 (L) - a better-looking game
+- N13 (L) - a better-looking game (a built; b on trial, waiting on you)
 
 **Tier D**
 - N14 (L) - online multiplayer
@@ -93,6 +93,10 @@ restarting counts as a death, as it is.
   - What the survey saw: most of the screen is empty black, with small stages off-centre; the
     blocks are flat black or white squares, and black ones vanish against the background; nothing
     shows which world flips what; the two worlds look alike; menus use Godot's default buttons.
+  - **a. Framing: built (21 December 2026).** Every stage is centred and as large as its half allows (2, 1.5 or 1
+    times), and the camera stops at the edges of the bigger ones, turrets, keys and goals included. The controls
+    hint has a dark backing. Tests: `framing_test`; 2,326 replayed states as before.
+  - **b. The look: on trial on stages 2 and 11,** waiting for your eyes on the screenshots.
   - Phases, to be split when it starts: **a.** framing, so the stage fills its half (`wimi_camera`);
     **b.** a look for each world, blocks and backgrounds; **c.** feedback on flips, steps, deaths and
     goals; **d.** menus.
@@ -111,6 +115,10 @@ restarting counts as a death, as it is.
     reads the keyboard directly, so input has to be split per player first.
   - **Your answers (21 December 2026):** online on Windows through Steam, with the web version staying
     single-player: "Fine". Two players on the same PC first: "yes".
+  - **a. Framing: built (21 December 2026).** Every stage is centred and as large as its half allows (2, 1.5 or 1
+    times), and the camera stops at the edges of the bigger ones, turrets, keys and goals included. The controls
+    hint has a dark backing. Tests: `framing_test`; 2,326 replayed states as before.
+  - **b. The look: on trial on stages 2 and 11,** waiting for your eyes on the screenshots.
   - Phases, to be split when it starts: **a.** two players on one PC; **b.** the same over a network;
     **c.** Steam lobbies and invites; **d.** disconnects, restarts and stage changes.
   - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
