@@ -265,6 +265,9 @@ var _goodbye: WimiGoodbye = null
 var _lingering: Array[Dictionary] = []
 ## Between hold_messages() and release_messages().
 var _holding: bool = false
+## Between hold_roster() and release_roster(), and what the log wasn't told meanwhile.
+var _roster_held: bool = false
+var _unsaid: PackedStringArray = []
 ## Why leave_session is about to be called, when it isn't this player leaving.
 var _pending_end: int = End.NONE
 
@@ -737,6 +740,37 @@ func allow_silence(seconds: float, peer_id: int = 0) -> void:
 			_limit_silence(id, limit)
 
 
+# --- Keeping a departure to oneself ------------------------------------------------
+
+## Host: from now on no guest is told who left, until release_roster(): for a game in which that somebody went, or
+## when, would give something away. The host's own game is told as ever (peer_left). Meanwhile no roster is sent, a
+## Steam lobby goes on showing the players it had, and the log says nothing. With config.relay_guests off nothing
+## else tells them. For a game that takes nobody in midway: a newcomer would be sent no roster either. Over Steam
+## the members of the lobby can still see each other leave it.
+func hold_roster() -> void:
+	_roster_held = role == Role.HOST
+
+
+## Host: who is here now goes out to everyone. Leaving the session releases it too.
+func release_roster() -> void:
+	if not _roster_held:
+		return
+	_forget_hold()
+	_broadcast_roster()
+	_publish_lobby()
+
+
+func is_holding_roster() -> bool:
+	return _roster_held
+
+
+func _forget_hold() -> void:
+	_roster_held = false
+	for line in _unsaid:
+		print(line)
+	_unsaid.clear()
+
+
 # --- Leaving -------------------------------------------------------------------
 
 ## Out of the session (a host's leaving ends it for everyone).
@@ -1003,6 +1037,7 @@ func _close_peer(told: Array[int] = []) -> void:
 
 
 func _reset_roster() -> void:
+	_forget_hold()
 	var was := role
 	role = Role.OFFLINE
 	dedicated = false
@@ -1084,6 +1119,8 @@ func _use_transport(kind: int) -> void:
 	transport = kind
 	_steam_links.clear()
 	_admitted.clear()
+	if not config.relay_guests:
+		(multiplayer as SceneMultiplayer).server_relay = false
 	(multiplayer as SceneMultiplayer).auth_timeout = config.steam_auth_timeout if kind == Transport.STEAM \
 		else config.enet_auth_timeout
 
@@ -1231,7 +1268,7 @@ func _on_steam_shutting_down() -> void:
 ## What the host's lobby says about the session, kept current as players come
 ## and go.
 func _publish_lobby() -> void:
-	if not _steam_hosting or steam_lobby <= 0:
+	if not _steam_hosting or steam_lobby <= 0 or _roster_held:
 		return
 	var world := ""
 	if lobby_world.is_valid():
@@ -1599,7 +1636,11 @@ func _let_go(peer_id: int, on_purpose: bool) -> void:
 		var info: Dictionary = players[peer_id]
 		players.erase(peer_id)
 		var held := not on_purpose and _hold_place(peer_id, info)
-		print("[net] %s left (peer %d)%s" % [info["name"], peer_id, ": their place is held" if held else ""])
+		var line := "[net] %s left (peer %d)%s" % [info["name"], peer_id, ": their place is held" if held else ""]
+		if _roster_held:
+			_unsaid.append(line)
+		else:
+			print(line)
 		peer_left.emit(peer_id, info)
 		if held and _places.has(peer_id):
 			# Still: the game may have given it up, or left, on hearing.
@@ -1661,7 +1702,7 @@ func _end_session(how: int, reason: String) -> void:
 ## (peer id -> round trip ms, with config.share_pings), which a reader from
 ## before wire 1 skips (it reads only number keys).
 func _broadcast_roster() -> void:
-	if role != Role.HOST or not in_session() or multiplayer.get_peers().is_empty():
+	if role != Role.HOST or _roster_held or not in_session() or multiplayer.get_peers().is_empty():
 		return
 	var names := {}
 	var infos := {}

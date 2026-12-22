@@ -65,6 +65,13 @@ extends Resource
 ## (returned in each entry's "extra").
 @export var extra_lobby_keys: PackedStringArray = PackedStringArray()
 
+@export_group("Between guests")
+## Whether guests hear of each other from the host as they connect and drop, and may send to each other through it
+## (SceneMultiplayer.server_relay, on by default). Off, a guest's only peer is the host and nobody but the host can
+## send it anything; it still knows who is in from the roster. For a game whose guests only ever talk to the host. The
+## same on every build.
+@export var relay_guests: bool = true
+
 @export_group("ENet")
 ## Whether every unreliable message is sent, over ENet, whatever the line does.
 ## Off (the default), ENet drops a share of them on purpose once the round trip
