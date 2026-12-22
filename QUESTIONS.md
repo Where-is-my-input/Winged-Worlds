@@ -30,11 +30,14 @@ taken in. So save, then say so.
 
 - [N21](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles) (the new sounds). One choice:
   - Nobody has listened to them yet. Is any sound or tune in the game too loud, too quiet or unpleasant? They are in [assets/sound](assets/sound), for example [the menu tune](assets/sound/music/menu.wav), [a jump](assets/sound/light_jump_1.wav), [a step](assets/sound/dark_step_1.wav) and [dying](assets/sound/death.wav).
+    - **Claude's choice (22 December 2026):** keep them all as they are: nothing can be judged without ears, and each group has its own volume in Settings. When playtesting, listen for a jump or a step that tires after a few minutes, and for dying being louder than the rest.
 
 **Tier B**
 - [N22](docs/roadmap-built.md#n22-the-game-in-the-most-used-steam-languages) (the twelve languages). Two choices:
   - Is the Portuguese as you would write it? The two halves are "Visão lateral" and "Grade", a stage is "fase", and swapping is "Trocar de mundo".
+    - **Claude's choice (22 December 2026):** "Visão lateral", "fase" and "Trocar de mundo" stay. "Grade" became "Visão de cima": alone on a label it reads as bars or a timetable. An online game is now a "partida" ("abrir o jogo" sounded like starting the program), and the grid's moves are "Passo à esquerda" and so on. Look at Settings > Controls and at the online menu.
   - Do you know native speakers who could read the others before the game is sold? Nobody has yet.
+    - **Claude's choice (22 December 2026):** each language had a second read by a fresh agent, and about 190 texts were reworded across the eleven. It is still a machine's read, so the question of native speakers stays yours. Spanish is one text for Spain and Latin America, with Spain's "mando" and "ratón".
 
 **Tier D**
 - [N14](docs/roadmap-built.md#n14-online-multiplayer) (online play). Two choices:
@@ -42,3 +45,4 @@ taken in. So save, then say so.
   - Until the game has a Steam AppID of its own, friends see "Spacewar" while it is open. Do you want one (Steam charges a fee per game) before showing online play to others?
 - [N16](docs/roadmap-built.md#n16-more-stages) (50 stages). One choice:
   - Is any of the new stages too hard, too easy or in the wrong place? Nobody has played them yet. Say the number stage select shows.
+    - **Claude's choice (22 December 2026):** the order stays. By the shortest solutions it climbs from about 8 moves to about 20, and each new idea starts in a short stage. The one that stands out is stage 37, with 31 moves between shorter ones: play it first, and if it is a wall it can move to after stage 44.
