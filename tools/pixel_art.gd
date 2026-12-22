@@ -112,11 +112,89 @@ const YAEL: Array[String] = [
 ]
 const YAEL_LEG := Rect2i(8, 40, 7, 5)
 
+## Her wing open and raised, from the shoulder at the bottom left. Folded, it is
+## part of the drawing above.
+const YAEL_WING: Array[String] = [
+	".........P......",
+	"........PP......",
+	".......PvQ......",
+	"......PvQQP.....",
+	".....PvQQQPP....",
+	"....PvQQqPQQP...",
+	"...PvQQqQPQQQP..",
+	"..PvQQQqQPQqQPP.",
+	"..PvQQqQPQQqQQPP",
+	".PvQQQqQPQqQQP.P",
+	".PvQQqQPQQqQP...",
+	".PvQQqQPQqQQP...",
+	"PvQQqQPQQ.QP....",
+	"PvQqQPQQ..P.....",
+	"PvQqPQ..........",
+	"PvQPQ...........",
+	"PPQP............",
+	".PP.............",
+]
+## How far it is raised as drawn, and where the shoulder is in it.
+const YAEL_WING_RAISED := 85.0
+const YAEL_WING_SHOULDER := Vector2i(1, 16)
+## Raised this much or more, a wing with an open picture shows it.
+const OPEN_FROM := 40.0
+
+## Free space on each side of a frame, for the wings when they are up.
+const ROOM := Vector2i(14, 3)
+## Every frame, in the order of CharacterLook's list. `rise`: pixels up (below 0 the
+## body sinks on its feet); `legs`: where each goes, the far one first; `wing`: how
+## many degrees it is raised; `sway` and `lift`: how the hair blows; `shut`: the eyes.
+const POSES: Array[Dictionary] = [
+	{},
+	{"rise": -1, "wing": 5.0},
+	{"shut": true},
+	{"wing": 45.0},
+	{"wing": 12.0, "rise": -1},
+	# The walk: contact, down, passing, and the same on the other foot.
+	{"legs": [Vector2i(-3, 0), Vector2i(3, 0)], "sway": 1, "wing": 8.0},
+	{"legs": [Vector2i(-3, -1), Vector2i(1, 0)], "rise": -1, "sway": 1, "wing": 4.0},
+	{"legs": [Vector2i(0, -2), Vector2i(-1, 0)], "rise": 1, "sway": 2, "wing": 14.0},
+	{"legs": [Vector2i(3, 0), Vector2i(-3, 0)], "sway": 1, "wing": 8.0},
+	{"legs": [Vector2i(1, 0), Vector2i(-3, -1)], "rise": -1, "sway": 1, "wing": 4.0},
+	{"legs": [Vector2i(-1, 0), Vector2i(0, -2)], "rise": 1, "sway": 2, "wing": 14.0},
+	# In the air: two beats up, the top, two beats down.
+	{"legs": [Vector2i(-2, -1), Vector2i(2, -2)], "rise": 1, "wing": 60.0, "sway": 1},
+	{"legs": [Vector2i(-2, -1), Vector2i(2, -2)], "rise": 2, "wing": 15.0, "sway": 0},
+	{"legs": [Vector2i(-2, -2), Vector2i(3, -1)], "rise": 1, "wing": 75.0, "sway": 2, "lift": 1},
+	{"legs": [Vector2i(-2, 0), Vector2i(3, -1)], "rise": 1, "wing": 90.0, "sway": 3, "lift": 3},
+	{"legs": [Vector2i(-2, 0), Vector2i(3, -1)], "rise": 1, "wing": 68.0, "sway": 3, "lift": 2},
+	# Landing, hurt, and glad to go.
+	{"legs": [Vector2i(-3, 0), Vector2i(3, 0)], "rise": -2, "wing": 45.0, "sway": 2, "lift": 1},
+	{"legs": [Vector2i(-4, -1), Vector2i(4, -2)], "rise": 1, "wing": 80.0, "sway": 3, "lift": 4, "shut": true},
+	{"legs": [Vector2i(-2, -2), Vector2i(2, -1)], "rise": 2, "wing": 90.0, "sway": 2, "lift": 1, "shut": true},
+]
+
+
+## What the script knows of each: the leg, the row of the hip, the wing (its
+## pixels, where it turns and which way), the hair that hangs free, and the
+## dots that close the eyes.
+static func _alya() -> Dictionary:
+	return {
+		"rows": ALYA, "colors": ALYA_COLORS, "leg": ALYA_LEG, "hip": 33, "hinge": Vector2i(6, 25), "wing_way": 1.0,
+		"wing": func(x: int, y: int) -> bool: return y >= 22 and x <= 7 and ALYA[y][x] in "WvV",
+		"hair": Rect2i(16, 18, 9, 15),
+		"shut": [[Rect2i(4, 17, 4, 4), "s"], [Rect2i(4, 19, 4, 1), "b"]],
+	}
+
+
+static func _yael() -> Dictionary:
+	return {
+		"rows": YAEL, "colors": YAEL_COLORS, "leg": YAEL_LEG, "hip": 38, "hinge": Vector2i(21, 32), "wing_way": -1.0, "open": YAEL_WING,
+		"wing": func(x: int, y: int) -> bool: return (y >= 19 and x >= 25) or (y >= 28 and x >= 21) or (y >= 33 and x >= 22),
+		"shut": [[Rect2i(7, 21, 3, 4), "s"], [Rect2i(7, 23, 3, 1), "b"]],
+	}
+
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	_save("alya", _frames(ALYA, ALYA_COLORS, ALYA_LEG, 33, "o"))
-	_save("yael", _frames(YAEL, YAEL_COLORS, YAEL_LEG, 38, "o"))
+	_save("alya", _frames(_alya()))
+	_save("yael", _frames(_yael()))
 	_save("light_wall", _light_wall())
 	_save("dark_wall", _dark_wall())
 	_save("dark_floor", _dark_floor())
@@ -179,40 +257,123 @@ static func _solid(image: Image, at: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, image.get_size()).has_point(at) and image.get_pixelv(at).a > 0.5
 
 
-## A character's frames side by side: standing, breathing in, two steps, in the
-## air. All the same size, with the feet on the bottom row when standing.
-static func _frames(rows: Array[String], colors: Dictionary, leg: Rect2i, hip: int, outline: String) -> Image:
-	var body := _map(rows, colors)
-	var foot := body.get_region(leg)
-	var upper := body.duplicate() as Image
-	upper.fill_rect(leg, Color.TRANSPARENT)
-	var size := body.get_size() + Vector2i(6, 4)
-	var line := Color(str(colors[outline]))
-	var sheet := _new(size.x * 5, size.y)
-	# For each frame: how far the body rises, and where each leg goes.
-	var poses: Array = [
-		[0, [Vector2i.ZERO]],
-		[-1, [Vector2i.ZERO]],
-		[0, [Vector2i(-3, 0), Vector2i(3, 0)]],
-		[1, [Vector2i.ZERO]],
-		[1, [Vector2i(-2, -2), Vector2i(3, 0)]],
-	]
-	for i in poses.size():
-		var rise: int = poses[i][0]
-		var frame := _new(size.x - 2, size.y - 2)
-		var origin := Vector2i(2, 2)
-		var whole := Rect2i(Vector2i.ZERO, body.get_size())
-		for step: Vector2i in poses[i][1]:
-			frame.blend_rect(foot, Rect2i(Vector2i.ZERO, foot.get_size()), origin + leg.position + step)
-		if rise < 0:
-			# Breathing: what is above the hip sinks one pixel, the feet stay.
-			frame.blend_rect(upper, Rect2i(0, hip, whole.size.x, whole.size.y - hip), origin + Vector2i(0, hip))
-			frame.blend_rect(upper, Rect2i(0, 0, whole.size.x, hip), origin + Vector2i(0, 1))
-		else:
-			frame.blend_rect(upper, whole, origin - Vector2i(0, rise))
-		var drawn := _outlined(frame, line)
-		sheet.blit_rect(drawn, Rect2i(Vector2i.ZERO, drawn.get_size()), Vector2i(size.x * i, 0))
+## A character's frames side by side, in the order of CharacterLook's list. All
+## the same size, the standing one in the middle with its feet where they were
+## before there was room around it (ROOM) for the wings.
+static func _frames(who: Dictionary) -> Image:
+	var size: Vector2i = _map(who["rows"] as Array[String], who["colors"] as Dictionary).get_size() + Vector2i(6, 4) + ROOM * 2
+	var sheet := _new(size.x * POSES.size(), size.y)
+	for i in POSES.size():
+		var frame := _posed(who, POSES[i], size)
+		sheet.blit_rect(frame, Rect2i(Vector2i.ZERO, size), Vector2i(size.x * i, 0))
 	return sheet
+
+
+## One frame. The character is taken apart into legs, wing, hair and the rest;
+## each is moved, given its dark outline and put back.
+static func _posed(who: Dictionary, pose: Dictionary, size: Vector2i) -> Image:
+	var colors: Dictionary = who["colors"]
+	var line := Color(str(colors["o"]))
+	var body := _map(who["rows"] as Array[String], colors)
+	var origin := ROOM + Vector2i(2, 2)
+	var out := _new(size.x, size.y)
+	if pose.get("shut", false):
+		for dot: Array in who["shut"]:
+			body.fill_rect(dot[0] as Rect2i, Color(str(colors[dot[1]])))
+	var leg: Rect2i = who["leg"]
+	var foot := body.get_region(leg)
+	body.fill_rect(leg, Color.TRANSPARENT)
+	var steps: Array = pose.get("legs", [Vector2i.ZERO])
+	for i in steps.size():
+		var layer := _new(size.x - 2, size.y - 2)
+		var drawn := foot.duplicate() as Image
+		if i < steps.size() - 1:
+			_darken(drawn, line)
+		layer.blit_rect(drawn, Rect2i(Vector2i.ZERO, drawn.get_size()), origin + leg.position + (steps[i] as Vector2i))
+		_over(out, _outlined(layer, line))
+	var rise: int = pose.get("rise", 0)
+	var turn: float = pose.get("wing", 0.0)
+	if turn != 0.0:
+		var folded := _cut(body, who["wing"] as Callable)
+		var layer := _new(size.x - 2, size.y - 2)
+		var shoulder := origin + (who["hinge"] as Vector2i) - Vector2i(0, rise)
+		var way: float = who["wing_way"]
+		if who.has("open") and turn >= OPEN_FROM:
+			_turned(_map(who["open"] as Array[String], colors), layer, YAEL_WING_SHOULDER, shoulder, deg_to_rad(turn - YAEL_WING_RAISED) * way)
+		else:
+			_turned(folded, layer, who["hinge"] as Vector2i, shoulder, deg_to_rad(turn) * way)
+		_over(out, _outlined(layer, line))
+	if who.has("hair") and (pose.has("sway") or pose.has("lift")):
+		_blow(body, who["hair"] as Rect2i, int(pose.get("sway", 0)), int(pose.get("lift", 0)))
+	var rest := _new(size.x - 2, size.y - 2)
+	var whole := Rect2i(Vector2i.ZERO, body.get_size())
+	var hip: int = who["hip"]
+	if rise < 0:
+		# Sinking: what is above the hip comes down, the skirt and the feet stay.
+		rest.blend_rect(body, Rect2i(0, hip, whole.size.x, whole.size.y - hip), origin + Vector2i(0, hip))
+		rest.blend_rect(body, Rect2i(0, 0, whole.size.x, hip), origin + Vector2i(0, -rise))
+	else:
+		rest.blend_rect(body, whole, origin - Vector2i(0, rise))
+	_over(out, _outlined(rest, line))
+	return out
+
+
+static func _over(out: Image, layer: Image) -> void:
+	out.blend_rect(layer, Rect2i(Vector2i.ZERO, layer.get_size()), Vector2i.ZERO)
+
+
+## The leg further away.
+static func _darken(image: Image, line: Color) -> void:
+	for y in image.get_height():
+		for x in image.get_width():
+			var color := image.get_pixel(x, y)
+			if color.a > 0.5:
+				image.set_pixel(x, y, color.lerp(line, 0.35))
+
+
+## Takes the pixels `which` says (x, y) out of `body`.
+static func _cut(body: Image, which: Callable) -> Image:
+	var part := _new(body.get_width(), body.get_height())
+	for y in body.get_height():
+		for x in body.get_width():
+			if which.call(x, y):
+				part.set_pixel(x, y, body.get_pixel(x, y))
+				body.set_pixel(x, y, Color.TRANSPARENT)
+	return part
+
+
+## `part` turned round its `hinge`, put at `at` on `out`. Each pixel takes the colour most of it
+## falls on, so lines stay whole.
+static func _turned(part: Image, out: Image, hinge: Vector2i, at: Vector2i, angle: float) -> void:
+	for y in out.get_height():
+		for x in out.get_width():
+			var votes := {}
+			for sub in 9:
+				var from := (Vector2(x - at.x, y - at.y) + Vector2(sub % 3 - 1, sub / 3 - 1) / 3.0).rotated(-angle)
+				var here := Vector2i(from.round()) + hinge
+				var color := part.get_pixelv(here) if _solid(part, here) else Color.TRANSPARENT
+				votes[color] = int(votes.get(color, 0)) + 1
+			var most := Color.TRANSPARENT
+			for color: Color in votes:
+				if color.a > 0.5 and int(votes[color]) > int(votes.get(most, 0)) * (0 if most.a < 0.5 else 1):
+					most = color
+			if 9 - int(votes.get(Color.TRANSPARENT, 0)) >= 5:
+				out.set_pixel(x, y, most)
+
+
+## Hair hanging in `area`, its ends blown `sway` pixels away from the face and
+## `lift` pixels up.
+static func _blow(body: Image, area: Rect2i, sway: int, lift: int) -> void:
+	var hair := body.get_region(area)
+	body.fill_rect(area, Color.TRANSPARENT)
+	var tall := area.size.y
+	for y in tall - lift:
+		var from := roundi(y * (tall - 1.0) / (tall - 1.0 - lift))
+		var shift := roundi(sway * y / float(tall))
+		for x in area.size.x:
+			var color := hair.get_pixel(x, from)
+			if color.a > 0.5:
+				_dot(body, area.position.x + x + shift, area.position.y + y, color)
 
 
 ## Pale marble bricks, one repeat of the pattern.

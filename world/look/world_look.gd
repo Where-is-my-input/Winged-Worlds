@@ -76,6 +76,7 @@ static func _drawn_in(world: Node2D, goal: Node2D, body: Node2D) -> void:
 	var sprites := body.find_children("*", "Sprite2D", true, false)
 	var seen: Sprite2D = sprites[0]
 	var copy: Sprite2D = seen.duplicate(0)
+	copy.frame = CharacterLook.GLAD
 	world.add_child(copy)
 	copy.global_transform = seen.global_transform
 	copy.z_index = 6

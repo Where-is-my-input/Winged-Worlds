@@ -22,7 +22,7 @@ func _ready() -> void:
 		var figure := Sprite2D.new()
 		figure.texture = load(WorldLook.ART % art)
 		figure.texture_filter = TEXTURE_FILTER_NEAREST
-		figure.hframes = 5
+		figure.hframes = CharacterLook.FRAMES
 		figure.scale = Vector2(-BIG if art == "alya" else BIG, BIG)
 		add_child(figure)
 		_figures.append(figure)
@@ -54,11 +54,17 @@ func _process(delta: float) -> void:
 	for i in _figures.size():
 		var figure := _figures[i]
 		var foot := _block(i).position + Vector2(_block(i).size.x / 2.0, 0)
-		figure.frame = CharacterLook.AIR if _hop < 1.0 else (CharacterLook.STAND if fmod(_time + i * 0.3, 1.1) < 0.55 else CharacterLook.BREATHE)
-		figure.position = foot - Vector2(0, figure.texture.get_height() * BIG / 2.0 - BIG + up)
+		figure.frame = _hop_frame() if _hop < 1.0 else CharacterLook.waiting(_time + i * 3.1)
+		figure.position = foot - Vector2(0, (figure.texture.get_height() / 2.0 - CharacterLook.ROOM.y - 1.0) * BIG + up)
 	for i in _names.size():
 		_names[i].position = Vector2(_block(i).get_center().x - 120.0, _block(i).position.y - 246.0)
 	queue_redraw()
+
+
+func _hop_frame() -> int:
+	if _hop > 0.85:
+		return CharacterLook.LAND
+	return CharacterLook.RISE if _hop < 0.4 else CharacterLook.TOP if _hop < 0.6 else CharacterLook.FALL
 
 
 func _block(index: int) -> Rect2:

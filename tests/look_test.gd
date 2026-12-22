@@ -60,7 +60,7 @@ func test_a_step_into_a_wall_raises_no_dust() -> void:
 	await physics_frames(40)
 	await key(KEY_UP, 4)
 	check_eq(_bursts(world), 0, "a wall above")
-	check((grid().find_children("*", "CharacterLook", false, false)[0] as CharacterLook).frame_now() in [CharacterLook.STAND, CharacterLook.BREATHE], "and no walking")
+	check(_look(grid()).frame_now() < CharacterLook.WALK, "and no walking")
 
 
 func test_the_last_exit_is_seen_before_the_next_stage() -> void:
@@ -75,14 +75,94 @@ func test_the_last_exit_is_seen_before_the_next_stage() -> void:
 	check(await scene_is(Stages.path(1)), "then the next stage opens")
 
 
-func test_the_characters_move_their_legs() -> void:
+func test_the_light_character_has_a_picture_for_each_thing_it_does() -> void:
 	await open_stage(2)
 	var body := platformer()
-	var look: CharacterLook = body.find_children("*", "CharacterLook", false, false)[0]
+	var look := _look(body)
 	await wait_until(func() -> bool: return body.is_on_floor())
-	check(look.frame_now() in [CharacterLook.STAND, CharacterLook.BREATHE], "standing")
-	await key(KEY_W, 3)
-	check_eq(look.frame_now(), CharacterLook.AIR, "in the air")
+	await physics_frames(12)
+	check(look.frame_now() < CharacterLook.WALK, "waiting")
+	var seen := await _seen_during(look, 60, func() -> void: await key(KEY_W, 3))
+	for frame: int in [CharacterLook.RISE, CharacterLook.RISE_DOWN, CharacterLook.TOP, CharacterLook.FALL, CharacterLook.LAND]:
+		check(frame in seen, "a jump shows frame %d" % frame)
+	check(seen.find(CharacterLook.RISE) < seen.find(CharacterLook.TOP) and seen.find(CharacterLook.TOP) < seen.find(CharacterLook.FALL), "up, the top, down")
+	# To and fro: the shaft is narrow.
+	seen = await _seen_during(look, 60, func() -> void:
+		for turn in 3:
+			await key(KEY_D, 9)
+			await key(KEY_A, 9))
+	for frame in range(CharacterLook.WALK, CharacterLook.WALK + CharacterLook.WALK_FRAMES):
+		check(frame in seen, "a walk shows frame %d" % frame)
+
+
+func test_the_dark_character_steps_with_one_foot_and_then_the_other() -> void:
+	await open_stage(2)
+	var look := _look(grid())
+	var shown: Array[int] = []
+	for step in 2:
+		look._stepped(grid().position, grid().position)
+		for i in 10:
+			await get_tree().physics_frame
+			if look.frame_now() >= CharacterLook.WALK and not look.frame_now() in shown:
+				shown.append(look.frame_now())
+	check_eq(shown.size(), 6, "the whole walk in two steps")
+	await physics_frames(20)
+	check(look.frame_now() < CharacterLook.WALK, "then it waits")
+
+
+func test_waiting_breathes_blinks_and_beats_a_wing() -> void:
+	var seen: Array[int] = []
+	for i in int(CharacterLook.WAIT_TIME * 60.0):
+		var frame := CharacterLook.waiting(i / 60.0)
+		if not frame in seen:
+			seen.append(frame)
+	seen.sort()
+	check_eq(seen, [CharacterLook.STAND, CharacterLook.BREATHE, CharacterLook.BLINK, CharacterLook.FLUTTER, CharacterLook.FLUTTER_DOWN] as Array[int])
+
+
+func test_every_frame_is_drawn_and_the_feet_stay_on_the_ground() -> void:
+	for who: String in ["alya", "yael"]:
+		var sheet := (load(WorldLook.ART % who) as Texture2D).get_image()
+		var wide := sheet.get_width() / CharacterLook.FRAMES
+		check_eq(sheet.get_width() % CharacterLook.FRAMES, 0, who + ": as many frames as the list")
+		var before: Array[PackedByteArray] = []
+		var ground := 0
+		for frame in CharacterLook.FRAMES:
+			var picture := sheet.get_region(Rect2i(frame * wide, 0, wide, sheet.get_height()))
+			check(not picture.get_data() in before, "%s: frame %d is its own" % [who, frame])
+			before.append(picture.get_data())
+			var used := picture.get_used_rect()
+			check(used.position.x > 0 and used.end.x < wide and used.position.y > 0, "%s: frame %d is not cut off" % [who, frame])
+			if frame == CharacterLook.STAND:
+				ground = used.end.y
+			if frame < CharacterLook.RISE or frame == CharacterLook.LAND:
+				check_eq(used.end.y, ground, "%s: frame %d stands on the ground" % [who, frame])
+
+
+func test_a_death_throws_the_character_out() -> void:
+	var stage := await open_stage(2)
+	grid().call("die")
+	var thrown: Array[Node] = stage._over.find_children("*", "Sprite2D", false, false)
+	check_eq(thrown.size(), 1, "it is seen")
+	check_eq((thrown[0] as Sprite2D).frame, CharacterLook.HURT, "hurt")
+	await wait_until(func() -> bool: return get_tree().paused)
+	await wait_until(func() -> bool: return not get_tree().paused)
+	check_eq(stage._over.find_children("*", "Sprite2D", false, false).size(), 0, "and gone when the stage is back")
+
+
+func _look(body: Node) -> CharacterLook:
+	return body.find_children("*", "CharacterLook", false, false)[0]
+
+
+## Every frame `look` shows over `frames` physics frames, while `doing` runs.
+func _seen_during(look: CharacterLook, frames: int, doing: Callable) -> Array[int]:
+	var seen: Array[int] = []
+	doing.call()
+	for i in frames:
+		await get_tree().physics_frame
+		if not look.frame_now() in seen:
+			seen.append(look.frame_now())
+	return seen
 
 
 func test_every_stage_can_take_the_look() -> void:

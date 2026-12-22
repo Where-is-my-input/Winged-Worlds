@@ -163,7 +163,8 @@ func _half(art: String) -> Control:
 	var figure := TextureRect.new()
 	var frame := AtlasTexture.new()
 	frame.atlas = load(WorldLook.ART % art)
-	frame.region = Rect2(0, 0, frame.atlas.get_width() / 5.0, frame.atlas.get_height())
+	var sheet := Vector2i(frame.atlas.get_size())
+	frame.region = Rect2i(CharacterLook.ROOM, Vector2i(sheet.x / CharacterLook.FRAMES, sheet.y) - CharacterLook.ROOM * 2)
 	figure.texture = frame
 	figure.flip_h = art == "alya"
 	figure.texture_filter = TEXTURE_FILTER_NEAREST

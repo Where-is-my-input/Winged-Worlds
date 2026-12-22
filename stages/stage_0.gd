@@ -83,7 +83,26 @@ func _show_death(body: Node2D) -> void:
 	var light := body.name == &"cb2Platformer"
 	var tones := LIGHT_BITS if light else DARK_BITS
 	PixelBurst.at(_over, at, tones, 40, 190.0, 0.8, 220.0).scale = Vector2(2, 2)
+	_fall_away(body, at)
 	body.visible = false
+
+
+## The character is hurt, thrown up and falls out of the world, over the loading screen.
+func _fall_away(body: Node2D, at: Vector2) -> void:
+	var seen: Sprite2D = body.find_children("*", "Sprite2D", true, false)[0]
+	var copy: Sprite2D = seen.duplicate(0)
+	copy.frame = CharacterLook.HURT
+	copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_over.add_child(copy)
+	copy.global_transform = body.get_viewport().get_canvas_transform() * seen.global_transform
+	copy.position = at
+	# The tree is paused while the stage loads again.
+	var fall := copy.create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	fall.tween_property(copy, "position:y", at.y - 70.0, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	fall.tween_property(copy, "rotation", copy.rotation + 0.5, 0.55)
+	fall.tween_property(copy, "position:y", at.y + 130.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.2)
+	fall.tween_property(copy, "modulate:a", 0.0, 0.2).set_delay(0.35)
+	fall.chain().tween_callback(copy.queue_free)
 
 
 func restart() -> void:

@@ -247,3 +247,22 @@ order, with what was built.
     - **The numbers:** 2,326 replayed states the same as before.
     - **Tests:** two new in `look_test.gd` (every picture is drawn by the script, every piece uses it). Built by
       Opus 5.6 in the owner's session.
+
+### N20. The characters have full animations
+- N20. **The characters have full animations (M).** Added 21 December 2026, from the dashboard:
+  "Make sure the new character sprites also have animations".
+  - Before, each had five frames: two to breathe, two to walk, one in the air (N13).
+  - **Done when:** everything a character does has a moving picture of its own.
+  - ✅ **Built (22 December 2026).** Nineteen frames each, in Makaai's design as it was.
+    - **Waiting:** they breathe, blink, and now and then beat their wing.
+    - **Moving:** a six-frame walk on two legs with the hair swaying; on the grid each step is one foot, then the
+      other. Jumping: the wing beats on the way up, opens at the top, and lifts with the hair on the way down; then
+      a squash on landing. Into a wall, the dark one leans against it and winces.
+    - **Ends:** a death throws the character up, hurt, and out of the world; at the exit they go in glad.
+    - The main menu's two use them as well.
+    - **How:** `tools/pixel_art.gd` takes each character apart (wing, hair, legs, eyes) and poses the parts from one
+      table, `POSES`; `world/look/character_look.gd` picks the frame. The dark one's open wing is a new drawing.
+    - **The numbers:** 2,326 replayed states, none different.
+    - **Tests:** in `look_test.gd`: every action shows its frames, every frame is drawn, whole, and stands on the
+      ground. Built by Opus 5.6 in the owner's session.
+    - **Try by hand:** jump, walk, bump into a wall, die, finish a stage, and wait a few seconds.

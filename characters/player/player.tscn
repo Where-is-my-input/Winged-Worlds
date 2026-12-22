@@ -33,7 +33,7 @@ script = ExtResource("1_w41jy")
 position = Vector2(0, -20)
 scale = Vector2(2, 2)
 texture = ExtResource("2_v06e5")
-hframes = 5
+hframes = 19
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D"]
 shape = SubResource("RectangleShape2D_ghccc")

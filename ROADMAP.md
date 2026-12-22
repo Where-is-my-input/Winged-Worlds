@@ -46,7 +46,6 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier B**
 
 **Tier C**
-- N20 (M) - the characters have full animations
 
 **Tier D**
 - N14 (L) - online multiplayer (phase a, two players on one PC, built; b, over a network, is next)
@@ -93,13 +92,7 @@ restarting counts as a death, as it is.
 - <a id="n13"></a>N13. A better-looking game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n13-a-better-looking-game)).
 - N19. The old pictures leave the game. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n19-the-old-pictures-leave-the-game)).
 
-- <a id="n20"></a>N20. **The characters have full animations (M).** Added 21 December 2026, from the dashboard:
-  "Make sure the new character sprites also have animations".
-  - Today each has five frames: two to breathe, two to walk, one in the air (N13).
-  - A fuller walk, a jump that differs from a fall, a landing, wings that move, a blink when left alone, and a
-    death and an exit of their own. Drawn by `tools/pixel_art.gd`, played by `world/look/character_look.gd`; only
-    pictures change.
-  - **Done when:** everything a character does has a moving picture of its own.
+- N20. The characters have full animations. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n20-the-characters-have-full-animations)).
 
 #### D. New features (last)
 - <a id="n14"></a>N14. **Online multiplayer (L).** Added 21 December 2026, from the dashboard:
