@@ -1,0 +1,113 @@
+class_name BlockLook
+extends Node2D
+## How a block or platform that flips looks: a full block while it is solid, a
+## dashed outline while characters pass through it. The mark in its middle says
+## what flips it: an arrow for a jump, a cross for a step on the grid. It takes
+## the player's two colours, and draws at any size.
+
+## World units to a pixel of the art.
+const PIXEL := 2.0
+const JUMP: Array[String] = ["..#..", ".###.", "##.##", "#...#"]
+const STEP: Array[String] = [".##.", "####", "####", ".##."]
+
+var _block: Node2D
+var _cell: ColorRect
+var _size := Vector2.ZERO
+var _shown := []
+
+
+## Stands in for the flat square of `block` (platform.tscn or blocker.tscn).
+static func dress(block: Node2D) -> BlockLook:
+	var look := BlockLook.new()
+	look._block = block
+	look._cell = block.get_node("cb2Platform/colorCell")
+	look._cell.visible = false
+	look._size = look._cell.size
+	look._cell.get_parent().add_child(look)
+	return look
+
+
+## Whether characters collide with it now. One with a character on it flips
+## only once they leave.
+func is_solid() -> bool:
+	return bool(_block.get("disabled")) == bool(_block.get("waitingSwap"))
+
+
+func _process(_delta: float) -> void:
+	# A stretched platform is drawn longer, not with stretched pixels.
+	var stretch := _block.global_scale.abs()
+	scale = Vector2.ONE / stretch
+	var now := [is_solid(), _cell.color, stretch]
+	if now != _shown:
+		_shown = now
+		queue_redraw()
+
+
+func _draw() -> void:
+	if _shown.is_empty():
+		return
+	var color: Color = _shown[1]
+	var area := Rect2(-_size * (_shown[2] as Vector2) / 2.0, _size * (_shown[2] as Vector2))
+	if _shown[0]:
+		_draw_solid(area, color)
+	else:
+		_draw_ghost(area, color)
+
+
+func _draw_solid(area: Rect2, color: Color) -> void:
+	# Pure black and white have no room for light and shade.
+	var base := color.lerp(Color("5a4f86"), 0.42 if color.get_luminance() < 0.5 else 0.08)
+	var light := base.lerp(Color.WHITE, 0.3 if color.get_luminance() < 0.5 else 0.85)
+	var shade := base.lerp(Color("0c0a14") if color.get_luminance() < 0.5 else Color("5a4f86"), 0.55 if color.get_luminance() < 0.5 else 0.4)
+	var tall := area.size.y > 32.0
+	draw_rect(area, Color("0c0a14"))
+	var inside := area.grow(-PIXEL)
+	draw_rect(inside, shade)
+	draw_rect(Rect2(inside.position, inside.size - Vector2(PIXEL, PIXEL * (3.0 if tall else 1.0))), light)
+	draw_rect(Rect2(inside.position + Vector2.ONE * PIXEL, inside.size - Vector2(PIXEL * 2.0, PIXEL * (4.0 if tall else 2.0))), base)
+	if tall:
+		var panel := inside.grow(-PIXEL * 4.0)
+		draw_rect(panel, shade)
+		draw_rect(Rect2(panel.position + Vector2.ONE * PIXEL, panel.size - Vector2.ONE * PIXEL), base.lerp(light, 0.25))
+	_draw_mark(light.lightened(0.45) if color.get_luminance() < 0.5 else shade.darkened(0.35), PIXEL * (2.0 if tall else 1.0))
+
+
+func _draw_ghost(area: Rect2, color: Color) -> void:
+	var dark := color.get_luminance() < 0.5
+	var under := Color.WHITE if dark else Color("2a3358")
+	var thin := area.size.y <= 32.0
+	# A backing of the other tone, so the outline shows over anything.
+	draw_rect(area, Color(under, 0.12 if dark else 0.42))
+	draw_rect(area.grow(-PIXEL), Color(color, 0.1))
+	_dashes(area, Color(color, 0.95), thin)
+	_draw_mark(Color(color, 0.75), PIXEL * (1.0 if thin else 2.0))
+
+
+func _dashes(line: Rect2, tone: Color, thin: bool) -> void:
+	const DASH := 8.0
+	var across := int(line.size.x / DASH)
+	for i in range(0, across + 1, 2):
+		var x := line.position.x + i * DASH
+		var long := minf(DASH, line.end.x - x)
+		if long > 0.0:
+			draw_rect(Rect2(x, line.position.y, long, PIXEL), tone)
+			draw_rect(Rect2(x, line.end.y - PIXEL, long, PIXEL), tone)
+	if thin:
+		for x: float in [line.position.x, line.end.x - PIXEL]:
+			draw_rect(Rect2(x, line.position.y, PIXEL, line.size.y), tone)
+		return
+	for i in range(0, int(line.size.y / DASH) + 1, 2):
+		var y := line.position.y + i * DASH
+		var long := minf(DASH, line.end.y - y)
+		if long > 0.0:
+			draw_rect(Rect2(line.position.x, y, PIXEL, long), tone)
+			draw_rect(Rect2(line.end.x - PIXEL, y, PIXEL, long), tone)
+
+
+func _draw_mark(tone: Color, pixel: float) -> void:
+	var rows := JUMP if _block.get("world") == Global.WORLD.PLATFORMER else STEP
+	var from := -Vector2(rows[0].length(), rows.size()) * pixel / 2.0
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "#":
+				draw_rect(Rect2(from + Vector2(x, y) * pixel, Vector2.ONE * pixel), tone)

@@ -34,8 +34,10 @@ func loadStage() -> void:
 	Global.timer.stop()
 	loading.visible = true
 	get_tree().paused = true
-	platformer_subviewport.add_child(platformer.instantiate())
-	topdown_subviewport.add_child(topdown.instantiate())
+	for half: Array in [[platformer_subviewport, platformer], [topdown_subviewport, topdown]]:
+		var world: Node2D = (half[1] as PackedScene).instantiate()
+		(half[0] as SubViewport).add_child(world)
+		WorldLook.dress(world)
 	await get_tree().create_timer(0.5).timeout
 	get_tree().paused = false
 	loading.visible = false

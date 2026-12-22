@@ -27,6 +27,13 @@ CC BY and CC BY-SA need the author, the licence and a link wherever the game is 
 file goes with every build. A changed version of a CC BY-SA file has to be shared under the same
 licence.
 
+## Made for the game
+
+| File | Work | Made with |
+|---|---|---|
+| `assets/img/pixel/` `light_wall`, `dark_wall`, `dark_floor`, `sky`, `night`, `spikes`, `door`, `door_tall`, `key`, `goal`, `turret`, `charge`, `bullet` | The new pixel art | Drawn by `tools/pixel_art.gd` |
+| `assets/img/pixel/` `alya`, `yael` | The two characters, redrawn as pixel art from Makaai's `solo_alya` and `solo_yael` (their agreement covers these too, see below) | Drawn by `tools/pixel_art.gd` |
+
 ## Not settled: must be before the game is sold
 
 | File | What is missing |

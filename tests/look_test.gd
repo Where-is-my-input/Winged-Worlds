@@ -1,0 +1,45 @@
+extends "res://tests/game_case.gd"
+## The new pixel art, on the stages that have it.
+
+
+func test_a_block_looks_solid_exactly_when_it_is() -> void:
+	for number: int in [2, 11]:
+		await open_stage(number)
+		for turn in 4:
+			if turn > 0:
+				await key(KEY_W if turn % 2 else KEY_RIGHT, 4)
+				await physics_frames(20)
+				await wait_playable()
+			var looks := get_tree().root.find_children("*", "BlockLook", true, false)
+			check(looks.size() >= 4, "stage %d: its blocks are dressed" % number)
+			for look: BlockLook in looks:
+				var shape: CollisionShape2D = look.get_parent().get_node("CollisionShape2D")
+				if look.is_solid() == shape.disabled:
+					check(false, "stage %d, turn %d: %s looks solid %s, is %s" % [number, turn, look._block.name, look.is_solid(), not shape.disabled])
+		get_tree().unload_current_scene()
+		await settle()
+
+
+func test_the_characters_move_their_legs() -> void:
+	await open_stage(2)
+	var body := platformer()
+	var look: CharacterLook = body.find_children("*", "CharacterLook", false, false)[0]
+	await wait_until(func() -> bool: return body.is_on_floor())
+	check(look.frame_now() in [CharacterLook.STAND, CharacterLook.BREATHE], "standing")
+	await key(KEY_W, 3)
+	check_eq(look.frame_now(), CharacterLook.AIR, "in the air")
+
+
+func test_every_stage_can_take_the_look() -> void:
+	# The others get it once the owner likes these two: no piece may trip it.
+	for index in Stages.ORDER.size():
+		var stage: Node = (load(Stages.path(index)) as PackedScene).instantiate()
+		for half: String in ["platformer", "topdown"]:
+			var world: Node2D = (stage.get(half) as PackedScene).instantiate()
+			get_tree().root.add_child(world)
+			WorldLook.dress(world)
+			var scenery: Sprite2D = world.get_node("Scenery")
+			check_eq(scenery.texture.get_size(), Vector2(world.get_node("TileMap").get_used_rect().size * WorldLook.CELL), "%s %s: painted" % [Stages.ORDER[index], half])
+			world.free()
+		stage.free()
+	await settle()
