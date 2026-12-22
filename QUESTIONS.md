@@ -9,8 +9,7 @@ committed: the questions of items landed meanwhile wait, and are added once your
 taken in. So save, then say so.
 
 **The game**
-- [The whole roadmap](ROADMAP.md#work-queue-ranked-21-december-2026) (where the game is going). This decides the rest:
-  - Is it the jam entry, polished and kept free on the web, or a game to grow and sell (Steam, more stages)?
+- [The whole roadmap](ROADMAP.md#work-queue-ranked-21-december-2026) (the order). One choice:
   - The order in the roadmap is a first draft. Is it right, or what comes first?
 
 **Tier A**
@@ -31,3 +30,6 @@ taken in. So save, then say so.
   - Is it co-op with one player in each world? That is what the game suggests, and what the item assumes.
   - The game exports only to the web today, and Steam or direct-IP play doesn't run in a browser. Is a Windows version with Steam online fine, with the web version staying single-player?
   - Should two players on the same PC (two pads, or keyboard and pad) come first? It is much smaller and tests the same idea.
+- [N16](ROADMAP.md#n16) (more stages). Two choices:
+  - About how many stages should the finished game have? It has 19 today.
+  - Are there new ideas you want in them, or should Claude propose some for you to pick from?

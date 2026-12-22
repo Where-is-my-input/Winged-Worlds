@@ -20,6 +20,9 @@ Size: **S** is up to a day, **M** a few days, **L** a week or more.
 The questions for you are in [QUESTIONS.md](QUESTIONS.md). Answer there. **Nothing is built until
 you have ranked this list:** it is a first draft from a survey of the game.
 
+**Where the game is going (your answer, 21 December 2026):** "grow and sell". It is no longer only a
+jam entry: it grows into a game to be sold.
+
 ### Work queue (ranked 21 December 2026)
 Work goes **top to bottom, one task at a time**. Claude's agents and Codex's tasks count
 together. An item that touches the same systems as one in flight, or builds on one, waits for it.
@@ -46,12 +49,13 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 - N5 (S) - one death counts once
 - N6 (S) - the clock shows the right time
 - N7 (S) - clear out debug leftovers and error spam (after N3)
+- N11 (S) - credits complete, with licences that allow selling, and a game over that says how to leave
+- N15 (S) - a Windows build (after N1)
 
 **Tier B**
 - N8 (S) - progress and colours are kept between sessions (after N4)
 - N9 (M) - the settings menu (after N3)
 - N10 (S) - the left stick moves the platformer, and controls can be changed (after N9)
-- N11 (S) - credits complete, with licences, and a game over that says how to leave
 - N12 (M) - stages from one list, on the current tile map node (after N2)
 
 **Tier C**
@@ -59,6 +63,7 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 
 **Tier D**
 - N14 (L) - online multiplayer (after N3, N5)
+- N16 (L) - more stages (after N12, N13)
 
 **Tier E**
 
@@ -68,6 +73,9 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 scratch copy on Godot 4.8: what is broken or blocks playing went to A, what is unfinished to B.
 N13 and N14 are your two requests from the dashboard that day: N13 is a bigger improvement (C) and
 N14 a new feature (D).
+
+**Added 21 December 2026, later:** your answer that this is a game to "grow and sell". N15 and N16 are
+new, and N11 moved from B to A: what can't be sold has to be known before new art is made.
 
 #### A. Top priority: performance, bugs and broken controls
 - <a id="n1"></a>N1. **Move the project to Godot 4.8 (S).** Added 21 December 2026, from the survey.
@@ -108,6 +116,19 @@ N14 a new feature (D).
     They need a still platform there.
   - **Done when:** a full run leaves a clean log.
 
+- <a id="n11"></a>N11. **Credits complete, with licences (S).** Added 21 December 2026, from the survey.
+  - The menu music, `fr4s - 8bit2.mp3`, isn't in the credits. "Dark Ambient" and "Concentration"
+    are, but no file has those names. No licence is written down for anything.
+  - Write `CREDITS.md`, match every file to its source, and list what can't be traced for you.
+  - The game over screen leaves only with Esc, X, Backspace or B, and doesn't say so.
+  - **Raised to tier A (21 December 2026):** the game is to be sold, so every file needs a licence that
+    allows it. The jam's card images on the menu go too, and anything that can't be sold is replaced.
+  - **Done when:** every asset has a source and a licence, or is on a list for you.
+- <a id="n15"></a>N15. **A Windows build (S).** Added 21 December 2026, from your answer: "grow and sell".
+  - The only export preset is Web. Add a Windows one, with its icon and version, and check the pack with
+    `wimi_release`. Nothing is uploaded: the store page, the price and the dates are yours.
+  - **Done when:** the exported game plays from menu to game over outside the editor.
+
 #### B. Small improvements
 - <a id="n8"></a>N8. **Progress and colours are kept between sessions (S).** Added 21 December 2026, from the survey.
   - Nothing is saved: closing the game loses the stage reached, the unlocked stage select and the
@@ -123,12 +144,6 @@ N14 a new feature (D).
     Module: `wimi_input`.
   - **Done when:** both worlds play on stick or buttons, keys can be rebound, and the first stage
     shows the controls for the device in use.
-- <a id="n11"></a>N11. **Credits complete, with licences (S).** Added 21 December 2026, from the survey.
-  - The menu music, `fr4s - 8bit2.mp3`, isn't in the credits. "Dark Ambient" and "Concentration"
-    are, but no file has those names. No licence is written down for anything.
-  - Write `CREDITS.md`, match every file to its source, and list what can't be traced for you.
-  - The game over screen leaves only with Esc, X, Backspace or B, and doesn't say so.
-  - **Done when:** every asset has a source and a licence, or is on a list for you.
 - <a id="n12"></a>N12. **Stages from one list, on the current tile map node (M).** Added 21 December 2026, from the survey.
   - The order is a hand-written list in `load_screen.gd`, its numbers two off from the file names. One
     list should feed the order, stage select and the tests.
@@ -161,6 +176,11 @@ N14 a new feature (D).
   - Neither Steam nor direct IP runs in a browser, and the game exports only to the web today, so
     this needs a Windows build.
   - **Done when:** two PCs finish the game together.
+
+- <a id="n16"></a>N16. **More stages (L).** Added 21 December 2026, from your answer: "grow and sell".
+  - 19 stages is a jam-sized game. How many more, and with which new ideas, is asked in
+    [QUESTIONS.md](QUESTIONS.md). The tests of N2 grow to show that each new stage can be finished.
+  - **Done when:** the number you choose is in, in an order that teaches one idea at a time.
 
 #### E. Lower priority for now
 

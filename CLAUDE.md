@@ -6,7 +6,8 @@ A puzzle game played in two worlds at once, on a split screen: a side-view platf
 world, and each step on the grid flips the ones tied to it in the platformer.** A stage ends when
 both characters reach their hole; a death in either world restarts both. Made in August 2024
 for Godot Wild Jam 72 (theme "Light and Dark"; wild cards "Dynamic Perspective" and "What the
-Duck"). Code by Ikkisoad, art by Makaai. The only export preset is Web.
+Duck"), and now growing into a game to be sold. Code by Ikkisoad, art by Makaai. The only export
+preset is Web (N15).
 
 The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md](QUESTIONS.md).
 
