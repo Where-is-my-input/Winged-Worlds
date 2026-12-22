@@ -1,2 +1,5 @@
 # Godot 4+ specific ignores
 .godot/
+
+# Test logs, exports and scratch copies
+build/
