@@ -42,6 +42,7 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 #### Open items
 
 **Tier A**
+- N25 (S) - a licences page, and only what the game needs in the builds
 
 **Tier B**
 
@@ -69,6 +70,8 @@ restarting counts as a death, as it is.
 
 **Added 22 December 2026, from your answers:** N21, N22 and N23. Two players keep sharing the solo game's run, as it is.
 
+**Added 22 December 2026, from a review:** N24 (built the same day) and N25, both in A: the game is to be sold, and licences come first.
+
 #### A. Top priority: performance, bugs and broken controls
 - <a id="n1"></a>N1. Move the project to Godot 4.8. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n1-move-the-project-to-godot-48)).
 - <a id="n2"></a>N2. First tests. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n2-first-tests)).
@@ -81,6 +84,16 @@ restarting counts as a death, as it is.
 - <a id="n15"></a>N15. A Windows build. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n15-a-windows-build)).
 
 - <a id="n21"></a>N21. No third-party sounds, music or tiles. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n21-no-third-party-sounds-music-or-tiles)).
+
+- <a id="n24"></a>N24. What an independent review found. ✅ Built 22 December 2026 ([notes](docs/roadmap-built.md#n24-what-an-independent-review-found)).
+- <a id="n25"></a>N25. **A licences page, and only what the game needs in the builds (S).** Added 22 December 2026, from the review of N24.
+  - GodotSteam and Godot are under the MIT licence, which asks for its notice to go with every copy. The Windows build leaves
+    `addons/godotsteam/license.md` out, and the font's licences are inside the pack, where no player can read them.
+  - A Licences page opened from the credits, scrolled with a pad, on `WimiLicences` (in `wimi_ui`): Godot, GodotSteam, the font and
+    the three it is made from. `license.md` joins the Windows preset's `include_filter`.
+  - `system/debu*.tscn` and `stage_1` with its two halves leave both builds (`exclude_filter`).
+  - Not built with N24: it has to be checked in an exported build, and the PC was too busy for one.
+  - **Done when:** a player can read every licence in both builds, and no debug scene is in them.
 
 #### B. Small improvements
 - <a id="n8"></a>N8. Progress and colours are kept between sessions. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n8-progress-and-colours-are-kept-between-sessions)).
@@ -113,7 +126,8 @@ Bugs and gaps found while building something else, not fixed on the way.
 - `system/debug.tscn` and the `debug_*` scenes can't be reached from the game any more.
 - A tap on the grid shorter than one physics frame (1/60 s) is lost: `CharacterBody2D.gd` only reads what is held.
 - Most of the scripts in `world/` are untyped; type them as items touch them.
-- In a browser, a setting is written when Settings closes: closing the tab with the menu still open loses the change (`wimi_settings` has `save_on_change`).
+- `CLAUDE.md`, "Shared modules", does not name `wimi_net` and GodotSteam, which online play is built on.
+- Spanish is one text for Spain and Latin America ("mando", "ratón"); Steam lists the two apart.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

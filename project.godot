@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Winged Worlds"
-config/version="0.7.3"
+config/version="0.7.4"
 run/main_scene="res://UI/main_menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/img/logo/WINGED_WORLDS3.png"

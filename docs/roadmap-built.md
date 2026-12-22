@@ -392,3 +392,23 @@ order, with what was built.
     - **Tests:** `language_test.gd` checks that the font has every letter of every language, that no size is uneven and that nothing is cut.
       Every screen was looked at in all twelve, and one at full HD. Built by Opus 5.6 in the owner's session.
     - **Try by hand:** the game at your own screen's size: at sizes that aren't a whole multiple, some strokes are one screen pixel thicker.
+
+### N24. What an independent review found
+
+- <a id="n24"></a>N24. **What an independent review found (S).** Added 22 December 2026, from a second reading of the code and of the eleven translations.
+  - ✅ **Built (22 December 2026).**
+    - **Address field, online:** Backspace deletes, and X, W and S can be typed. They ended the typing, and a second Backspace left the screen.
+    - **Left trigger:** holding or slowly letting go of it restarts once. It could restart again and count a second death. Pause bound to a trigger too.
+    - **Quit** on the main menu (not in a browser): in full screen a controller had no way out of the game.
+    - **Pause:** Esc always pauses, and Start does when no button is bound to it, so a stage can always be left.
+    - **Settings** are written half a second after a change: closing the browser's tab lost what was changed since Settings was opened.
+    - **The ending** counts as soon as the last stage is over, even if the other player drops before the results.
+    - **Online:** the host no longer believes a guest who says the host's own character arrived or took a key. No message changed.
+    - **The colours** of a finished game sit side by side, so the menu fits; the picker shows only what has no English words.
+    - **Texts:** about 190 reworded. Chinese no longer says 开房间 (slang for a hotel room), "Window mode" no longer names one of its own
+      options, and "open the game" no longer sounds like starting the program in seven languages. In Portuguese an online game is a "partida".
+    - **Modules:** `wimi_ui` 1.17.3 (the address field, shared back), `wimi_net` 1.13.0 (updated, nothing it adds is used).
+    - **Tests:** eight new: restart, pause, menus, online, settings and `wimi_ui`. Only the suites this touches were run, the PC being busy.
+      Found and built by Opus 5.6.
+    - **Not checked:** nothing was looked at on screen, a real trigger, the colour picker in use, and the new texts by native speakers.
+    - **Try by hand:** finish the game once and open a colour; hold the left trigger; type an address online.
