@@ -18,7 +18,7 @@ Size: **S** is up to a day, **M** a few days, **L** a week or more.
 
 ### Waiting on you
 The questions for you are in [QUESTIONS.md](QUESTIONS.md). Answer there. You had tier A started as
-listed on 21 December 2026; the order from tier B on is still a first draft for you to change.
+listed on 21 December 2026, then tier B; for the rest you said "any order".
 
 **Where the game is going (your answer, 21 December 2026):** "grow and sell". It is no longer only a
 jam entry: it grows into a game to be sold.
@@ -44,17 +44,13 @@ systems, are reviewed before they're reported. Each item gets a fresh agent with
 **Tier A**
 
 **Tier B**
-- N8 (S) - progress and colours are kept between sessions (after N4)
-- N9 (M) - the settings menu (after N3)
-- N10 (S) - the left stick moves the platformer, and controls can be changed (after N9)
-- N12 (M) - stages from one list, on the current tile map node (after N2)
 
 **Tier C**
-- N13 (L) - a better-looking game (after N12)
+- N13 (L) - a better-looking game
 
 **Tier D**
-- N14 (L) - online multiplayer (after N3, N5)
-- N16 (L) - more stages (after N12, N13)
+- N14 (L) - online multiplayer
+- N16 (L) - more stages (after N13)
 
 **Tier E**
 
@@ -68,6 +64,10 @@ N14 a new feature (D).
 **Added 21 December 2026, later:** your answer that this is a game to "grow and sell". N15 and N16 are
 new, and N11 moved from B to A: what can't be sold has to be known before new art is made.
 
+**Added 21 December 2026, from your answers:** N17 and N18, two small changes from what you said on N4 and
+N6, built with tier B. Your answers on N13 and N14 are in those items. `stage_1` stays out on purpose, and
+restarting counts as a death, as it is.
+
 #### A. Top priority: performance, bugs and broken controls
 - <a id="n1"></a>N1. Move the project to Godot 4.8. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n1-move-the-project-to-godot-48)).
 - <a id="n2"></a>N2. First tests. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n2-first-tests)).
@@ -80,27 +80,12 @@ new, and N11 moved from B to A: what can't be sold has to be known before new ar
 - <a id="n15"></a>N15. A Windows build. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n15-a-windows-build)).
 
 #### B. Small improvements
-- <a id="n8"></a>N8. **Progress and colours are kept between sessions (S).** Added 21 December 2026, from the survey.
-  - Nothing is saved: closing the game loses the stage reached, the unlocked stage select and the
-    chosen colours. Module: `wimi_storage`.
-  - **Done when:** the menu offers to continue, and unlocks survive a restart, on the web too.
-- <a id="n9"></a>N9. **The settings menu (M).** Added 21 December 2026, from the survey.
-  - The menu has a Settings button, hidden, with nothing behind it. Music has its own volume bus;
-    sound effects don't. Modules: `wimi_settings`, `wimi_ui`.
-  - Music and effects volume, and window mode. Menu text goes through `tr()` here.
-  - **Done when:** volumes and window mode change, and are kept.
-- <a id="n10"></a>N10. **The left stick moves the platformer, and controls can be changed (S).** Added 21 December 2026, from the survey.
-  - On a controller the platformer moves only with the D-pad. No screen shows the controls either.
-    Module: `wimi_input`.
-  - **Done when:** both worlds play on stick or buttons, keys can be rebound, and the first stage
-    shows the controls for the device in use.
-- <a id="n12"></a>N12. **Stages from one list, on the current tile map node (M).** Added 21 December 2026, from the survey.
-  - The order is a hand-written list in `load_screen.gd`, its numbers two off from the file names. One
-    list should feed the order, stage select and the tests.
-  - Stages use `TileMap`, which Godot has replaced with `TileMapLayer`.
-  - The grid steps by jumping 64 px and undoing it on a collision. `wimi_grid` does this with a
-    smooth move; try it here, before the new art.
-  - **Done when:** adding a stage is one line, and every stage plays as before.
+- <a id="n8"></a>N8. Progress and colours are kept between sessions. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n8-progress-and-colours-are-kept-between-sessions)).
+- <a id="n9"></a>N9. The settings menu. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n9-the-settings-menu)).
+- <a id="n10"></a>N10. The left stick moves the platformer, and controls can be changed. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n10-the-left-stick-moves-the-platformer-and-controls-can-be-changed)).
+- <a id="n12"></a>N12. Stages from one list, on the current tile map node. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n12-stages-from-one-list-on-the-current-tile-map-node)).
+- <a id="n17"></a>N17. Stages open as they are reached. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n17-stages-open-as-they-are-reached)).
+- <a id="n18"></a>N18. The clock stops only while loading. ✅ Built 21 December 2026 ([notes](docs/roadmap-built.md#n18-the-clock-stops-only-while-loading)).
 
 #### C. Bigger improvements
 - <a id="n13"></a>N13. **A better-looking game (L).** Added 21 December 2026, from the dashboard:
@@ -112,19 +97,21 @@ new, and N11 moved from B to A: what can't be sold has to be known before new ar
     **b.** a look for each world, blocks and backgrounds; **c.** feedback on flips, steps, deaths and
     goals; **d.** menus.
   - Assets are generated by script or in Blender and listed in `CREDITS.md`; nothing is downloaded.
+  - **Your answers (21 December 2026):** "The logo stays, everything else can be remade. The characters should
+    still be the same, but with updated visuals". "Proper pixel art, but keep the light and dark theme".
+    Choosing the two colours after finishing the game stays.
   - **Done when:** you like the screenshots of phase b on two stages, then every stage has it.
 
 #### D. New features (last)
 - <a id="n14"></a>N14. **Online multiplayer (L).** Added 21 December 2026, from the dashboard:
   "Also add online multiplayer".
-  - Assumed until you say otherwise: co-op, one player in each world, on the stages there are.
+  - Co-op, one player in each world (**your answer, 21 December 2026:** "yes"), on the stages there are.
   - Modules: `wimi_net` (Steam and direct IP, on Steam's test AppID 480), and the `steam-online` skill.
     The host runs both worlds. Today the worlds talk through global signals and each character
     reads the keyboard directly, so input has to be split per player first.
   - Phases, to be split when it starts: **a.** two players on one PC; **b.** the same over a network;
     **c.** Steam lobbies and invites; **d.** disconnects, restarts and stage changes.
-  - Neither Steam nor direct IP runs in a browser, and the game exports only to the web today, so
-    this needs a Windows build.
+  - Neither Steam nor direct IP runs in a browser: online play is for the Windows build (N15).
   - **Done when:** two PCs finish the game together.
 
 - <a id="n16"></a>N16. **More stages (L).** Added 21 December 2026, from your answer: "grow and sell".
@@ -139,7 +126,7 @@ Bugs and gaps found while building something else, not fixed on the way.
 
 - `system/debug.tscn` and the `debug_*` scenes can't be reached from the game any more.
 - Files nothing uses: `WINGED_WORLDS.png`, `sprite_boss_3.png`, `jump_07.wav` to `jump_11.wav`.
-- The scripts are untyped; type them as items touch them.
+- Most of the scripts in `world/` are untyped; type them as items touch them.
 
 ## Later
 Ideas outside the queue, not to be started until you say so.

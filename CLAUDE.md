@@ -13,11 +13,13 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 
 ## How it is put together
 
-- `system/global.gd` (autoload `Global`): the signals between the worlds, the current stage,
-  deaths, the clock, the two colours and the music.
+- `system/global.gd` (autoload `Global`): the signals between the worlds, the run being played (stage,
+  deaths, clock), the two colours and the music. `system/progress.gd` keeps the run, the stages reached
+  and the colours in `user://progress.json`.
+- `system/game_settings.gd` (autoload `Settings`): volumes, window and controls, and the device in use.
 - `UI/main_menu.tscn` starts the game; `system/load_screen.tscn` (`load_screen.gd`) picks the stage
-  from `Global.currentStage`. **Numbers are offset:** `currentStage` 0 is `stage_2.tscn`, 18 is
-  `stage_20.tscn`, anything else is the game over screen. `stage_1` is not in the game's order.
+  at `Global.currentStage` in `system/stages.gd`, the one list of the order: **a new stage is one line
+  there.** Numbers are offset: 0 is `stage_2.tscn`; past the last is game over. `stage_1` is out on purpose.
 - `stages/stage_N.tscn` inherits `stage_0.tscn` (two SubViewports) and names one scene from
   `stages/platformer/` and one from `stages/topdow/`. Some stages swap the two sides.
 - **`world` on a platform, blocker, spike or door is the world whose signal it listens to,** not the
@@ -25,9 +27,11 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 - `stages/stage_0.gd` loads, restarts and ends a stage. While `busy`, deaths, goals and pausing are ignored.
 - A block with a character on it is `locked`: it flips only once they leave.
 - Keys (`world/interactables/button.tscn`) open the doors with the same `triggerValue`.
-- Controls: platformer on A/D and W or Space (pad: D-pad); grid on the arrows (pad: face
-  buttons); restart on R (pad: left trigger); pause on Esc or P (pad: Start); Alt+Enter for full
-  screen.
+- The grid character is on the next tile at once and only its `Picture` slides (`wimi_grid`), so rules and
+  physics see whole tiles. Sounds go on the `SFX` bus, music on `BGM`.
+- Default controls: platformer on A/D and W or Space (pad: D-pad or left stick); grid on the arrows (pad: face
+  buttons or right stick); restart on R (pad: left trigger); pause on Esc or P (pad: Start); Alt+Enter for full
+  screen. Players can change them: show `Settings.shown_input()`, not a fixed key.
 
 ## Running Godot
 
@@ -45,7 +49,7 @@ The queue is in [ROADMAP.md](ROADMAP.md), the owner's questions in [QUESTIONS.md
 
 ```
 bash addons/wimi_test/run_tests.sh                 # import + compile check + every suite
-bash addons/wimi_test/run_tests.sh --test=res://tests   # the game's own suites, about 15 s
+bash addons/wimi_test/run_tests.sh --test=res://tests   # the game's own suites, about 40 s; WIMI_TEST_PARTS=3 before it splits them
 bash addons/wimi_test/run_tests.sh --test=<name>   # one suite
 ```
 
@@ -55,7 +59,7 @@ world has moved, which looks like broken input and isn't.
 ## Shared modules
 
 Installed: `wimi_test`, `wimi_ui` (the pause menu and stage select, themed by `UI/game_theme.gd`) and
-`wimi_debug` (the clock). The roadmap items name the others that apply. They come from
+`wimi_debug` (the clock), `wimi_settings`, `wimi_input`, `wimi_storage` and `wimi_grid`. The roadmap items name the others that apply. They come from
 `J:\GitHub Repositories\wimi-components`:
 
 ```

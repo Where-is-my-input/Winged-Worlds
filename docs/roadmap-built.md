@@ -114,3 +114,84 @@ order, with what was built.
     - **Tests:** the exe starts and stays up. The packed game went from the menu through every stage to game over, stage select
       and back on simulated pad input, with the goals of each stage triggered rather than played.
     - **Not done:** the file isn't signed, so Windows may warn about it.
+
+## B. Small improvements
+
+### N8. Progress and colours are kept between sessions
+
+- <a id="n8"></a>N8. **Progress and colours are kept between sessions (S).** Added 21 December 2026, from the survey.
+  - Nothing is saved: closing the game loses the stage reached, the unlocked stage select and the
+    chosen colours. Module: `wimi_storage`.
+  - **Done when:** the menu offers to continue, and unlocks survive a restart, on the web too.
+  - ✅ **Built (21 December 2026).** The menu offers **Continue** when a run has at least one stage behind
+    it, with its deaths and clock. Finishing the game, the stages reached and the two colours are kept.
+    Opening a new game replaces the run to continue only once its first stage is done.
+    - Stages are kept by name in `user://progress.json` (`system/progress.gd`, on `wimi_storage` 1.8.0), so a
+      new order does not move the player. A broken file falls back to its backup, or starts afresh.
+    - **Tests:** `progress_test.gd`.
+    - **Try by hand:** close the window in the middle of a stage, open the game again and continue.
+
+### N9. The settings menu
+
+- <a id="n9"></a>N9. **The settings menu (M).** Added 21 December 2026, from the survey.
+  - The menu has a Settings button, hidden, with nothing behind it. Music has its own volume bus;
+    sound effects don't. Modules: `wimi_settings`, `wimi_ui`.
+  - Music and effects volume, and window mode. Menu text goes through `tr()` here.
+  - **Done when:** volumes and window mode change, and are kept.
+  - ✅ **Built (21 December 2026).** Settings, in the main menu and the pause menu: volume for everything,
+    music and sound effects (a new `SFX` bus), window mode, vertical sync, frame limit, and controls (N10).
+    Kept in `user://settings.cfg`. Alt+Enter changes the same window setting.
+    - On `wimi_settings` 1.7.2 and `wimi_input` 1.2.0; `system/game_settings.gd` is the autoload `Settings`.
+    - Menu text goes through Godot's translation. The game has English only so far.
+    - **Tests:** `settings_test.gd`.
+    - **For you to decide:** which languages the game is sold in.
+
+### N10. The left stick moves the platformer, and controls can be changed
+
+- <a id="n10"></a>N10. **The left stick moves the platformer, and controls can be changed (S).** Added 21 December 2026, from the survey.
+  - On a controller the platformer moves only with the D-pad. No screen shows the controls either.
+    Module: `wimi_input`.
+  - **Done when:** both worlds play on stick or buttons, keys can be rebound, and the first stage
+    shows the controls for the device in use.
+  - ✅ **Built (21 December 2026).** The left stick walks and, pushed well up, jumps; the right stick steps on
+    the grid. The D-pad and face buttons still work. Every control can be changed in Settings, and the
+    first stage shows them for the keyboard or the controller, whichever was used last.
+    - A half-pushed stick walks at full speed, and one step on the grid is always one tile.
+    - **Tests:** `settings_test.gd`. Simulated controller input; no real controller was used.
+    - **Try by hand:** whether jumping with the stick happens by accident (it takes 80% up).
+
+### N12. Stages from one list, on the current tile map node
+
+- <a id="n12"></a>N12. **Stages from one list, on the current tile map node (M).** Added 21 December 2026, from the survey.
+  - The order is a hand-written list in `load_screen.gd`, its numbers two off from the file names. One
+    list should feed the order, stage select and the tests.
+  - Stages use `TileMap`, which Godot has replaced with `TileMapLayer`.
+  - The grid steps by jumping 64 px and undoing it on a collision. `wimi_grid` does this with a
+    smooth move; try it here, before the new art.
+  - **Done when:** adding a stage is one line, and every stage plays as before.
+  - ✅ **Built (21 December 2026).** `system/stages.gd` lists the stages; the order, stage select, saved
+    progress and tests read it. Every tile map is a `TileMapLayer`. The grid character slides from tile to
+    tile, on `wimi_grid` 1.1.0.
+    - Only the picture and the camera slide (0.16 s): the character is on the next tile at once, so
+      puzzles and bullets keep their timing.
+    - **The numbers:** all 39,381 tiles are the same before and after. The same random inputs (3 runs of 40
+      on each of the 20 stages) left the old and the new game in the same state all 2,326 times.
+    - The replay caught a wall that could be walked through on stage 13 with a direction held while it
+      loaded. It is fixed in the module, and a test holds it.
+    - **Tests:** `stages_test.gd`, `progress_test.gd`, and the module's own.
+
+### N17. Stages open as they are reached
+
+- <a id="n17"></a>N17. **Stages open as they are reached (S).** Added 21 December 2026, from your answer on N4: "as they
+  are reached".
+  - ✅ **Built (21 December 2026).** Stage select is in the menus from the second stage on, with the stages not
+    reached yet greyed out. Finishing the game opens all of them, and the colours as before.
+    - **Tests:** `stage_select_test.gd`, `progress_test.gd`.
+
+### N18. The clock stops only while loading
+
+- <a id="n18"></a>N18. **The clock stops only while loading (S).** Added 21 December 2026, from your answer on N6: "fine only
+  on loads".
+  - ✅ **Built (21 December 2026).** The clock runs on in the pause menu, and stops while a stage loads and
+    between stages. It also stops when the run is left for the menu.
+    - **Tests:** `clock_test.gd`.
