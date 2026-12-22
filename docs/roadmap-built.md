@@ -141,7 +141,7 @@ order, with what was built.
   - ✅ **Built (21 December 2026).** Settings, in the main menu and the pause menu: volume for everything,
     music and sound effects (a new `SFX` bus), window mode, vertical sync, frame limit, and controls (N10).
     Kept in `user://settings.cfg`. Alt+Enter changes the same window setting.
-    - On `wimi_settings` 1.7.2 and `wimi_input` 1.2.0; `system/game_settings.gd` is the autoload `Settings`.
+    - On `wimi_settings` 1.7.2 and `wimi_input` 1.2.1; `system/game_settings.gd` is the autoload `Settings`.
     - Menu text goes through Godot's translation. The game has English only so far.
     - **Tests:** `settings_test.gd`.
     - **For you to decide:** which languages the game is sold in.
